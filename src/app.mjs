@@ -178,6 +178,6 @@ if (FAST > 1) window.probe = { bubble, reset, R, stack }; // 점검용
 let show; const tease = async () => { for (const s of TURN) { if (at() !== 'first') return; G.turn(s); await new Promise((ok) => setTimeout(ok, 260)); } setTimeout(() => { if (at() === 'first') G.all(0); }, 1900); };
 enter(0); show = setInterval(tease, 7300); setTimeout(tease, 2750);
 const P = new URLSearchParams(location.search), sent = R.find((r) => r.id === +P.get('r'));
-if (sent) { const p = PLACES[+P.get('p')] ? +P.get('p') : 0; enter(p); $('.sub').textContent = `친구가 ${PLACES[p].name}에서 들킨 자리입니다`; $('#go').textContent = '내가 앉아 보기'; $('#go').onclick = () => play({ r: sent, a: +P.get('a'), p }); } else { $('#go').onclick = () => play(); if (P.get('r')) toast('이번 주에는 빠진 얘기예요. 새 자리에 앉으세요.'); }
+if (sent) { const p = PLACES[+P.get('p')] ? +P.get('p') : 0; enter(p); $('.sub').innerHTML = `<b>친구가 ${PLACES[p].name}에서 들킨 자리입니다</b>`; $('#go').textContent = '내가 앉아 보기'; $('#go').onclick = () => play({ r: sent, a: +P.get('a'), p }); } else { $('#go').onclick = () => play(); if (P.get('r')) toast('이번 주에는 빠진 얘기예요. 새 자리에 앉으세요.'); }
 $('#snd').onclick = (e) => { const v = e.target.getAttribute('aria-pressed') !== 'true'; e.target.setAttribute('aria-pressed', v); e.target.textContent = v ? '소리 켬' : '소리 끔'; S.set(v); };
 $('#slow').setAttribute('aria-pressed', slow); $('#slow').onclick = (e) => { slow = !slow; store.set('slow', slow); e.target.setAttribute('aria-pressed', slow); if (slow) toast('아무리 늦어도 안 쳐다봅니다'); };

@@ -32,7 +32,6 @@ button{font:inherit;letter-spacing:inherit;color:inherit;border:0;background:non
 [data-at=first] #panel{inset:0;align-content:end}
 h1{position:absolute;inset:11cqw 0 auto;line-height:0}
 h1 img{width:72cqw;height:auto;animation:pop .35s cubic-bezier(.2,1.5,.5,1)}
-.sub{font-family:T,H,sans-serif;font-weight:600;letter-spacing:-.02em;font-size:clamp(16px,4.5cqw,23px);margin-bottom:8px}
 .yel,.line{display:block;width:100%;padding:.62em .6em .66em;border-radius:10px;font-size:clamp(20px,6.4cqw,32px);line-height:1.15}
 .yel{background:var(--yel);color:#0a0a0a}
 .yel:active,.line:active{translate:0 2px;filter:brightness(.9)}
@@ -137,14 +136,14 @@ dialog{margin:auto;border-radius:16px}
 /* 끝 화면 단추는 모두 같은 높이, 같은 글씨 크기 */
 #caught .act button,#stage[data-at=end] #panel button{min-height:clamp(52px,15cqw,66px);padding:0 .4em;font-size:clamp(19px,5.6cqw,26px)}
 #caught .act,#caught .two{gap:10px}
-/* 첫 화면 세 마디: 내 말풍선과 같은 모양. 하나씩 탁, 탁, 탁 */
-.sub{justify-self:center;position:relative;max-width:100%;margin-bottom:12px;padding:.5em 1em .56em;border:3px solid #0a0a0a;border-radius:1.4em;background:#fff;color:#0a0a0a;font-family:inherit;font-weight:900;font-size:clamp(16px,4.7cqw,23px);line-height:1.36;letter-spacing:-.03em;text-align:center;text-wrap:balance;word-break:keep-all;animation:pop .2s .15s cubic-bezier(.2,1.6,.5,1) backwards}
-.sub:after{content:"";position:absolute;left:50%;top:calc(100% - 3px);border:10px solid transparent;border-top-color:#fff;border-bottom:0;translate:-50% 0}
-.sub b{display:block;font-weight:900;animation:say .16s backwards cubic-bezier(.2,1.7,.5,1)}
-.sub b:nth-child(1){animation-delay:.35s}.sub b:nth-child(2){animation-delay:1.25s}.sub b:nth-child(3){animation-delay:2.35s}
-@keyframes say{from{opacity:0;translate:0 4px}}
+/* 첫 화면 세 마디: 만화 칸 글처럼 네모 셋이 어긋나게 하나씩 붙는다. 마지막이 붙으면 다들 쳐다본다 */
+.sub{display:grid;width:100%;margin-bottom:14px;font-size:clamp(18px,5.3cqw,27px);line-height:1.3;word-break:keep-all}
+.sub b{width:max-content;max-width:100%;padding:.28em .6em .34em;border:3px solid #0a0a0a;background:#fff;color:#0a0a0a;font-weight:900;animation:cut .12s backwards}
+.sub b:nth-child(1){justify-self:start;animation-delay:.35s}.sub b:nth-child(2){justify-self:center;margin-top:-5px;animation-delay:1.25s}
+.sub b:nth-child(3){justify-self:end;margin-top:-5px;background:#0a0a0a;color:#fff;border-color:#fff;animation-delay:2.35s}.sub b:only-child{justify-self:center}
+@keyframes cut{from{opacity:0;translate:-14px 0}}
 #mine i{visibility:hidden}
-@media(prefers-reduced-motion:reduce){.sub,.sub b{animation:none}}
+@media(prefers-reduced-motion:reduce){.sub b{animation:none}}
 #said{position:absolute;inset:0;transform-origin:50% 42%;pointer-events:none}
 /* 속으로 하는 말 */
 .think{justify-self:center;position:relative;max-width:100%;padding:.6em 1.15em .66em;margin-bottom:16px;border-radius:1.7em;background:#dfe9e6;color:#0a0a0a;font-size:clamp(16px,4.7cqw,23px);line-height:1.4;text-wrap:balance;animation:up .25s backwards}

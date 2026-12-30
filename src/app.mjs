@@ -1,5 +1,6 @@
 import data from '../data/rounds.json';
 import { AT, PLACES, TIP } from './places.mjs';
+import { RULE, deal, shuffle } from './deal.mjs';
 import * as G from './gaze.mjs';
 import * as S from './sound.mjs';
 const $ = (s, r = document) => r.querySelector(s), R = data.rounds, stage = $('#stage'), panel = $('#panel'), said = $('#said'), cam = $('#cam'), vig = $('#vig'), lids = $('#lids'), caught = $('#caught');
@@ -9,18 +10,9 @@ let run = 0, slow = store.get('slow') ?? false;
 const FAST = +new URLSearchParams(location.search).get('빨리') || 1; // 점검용
 const wait = (ms, me = run) => new Promise((ok, no) => setTimeout(() => (me === run ? ok() : no('그만')), ms / FAST));
 const rng = (s) => () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
-const shuffle = (a, f) => { a = [...a]; for (let k = a.length - 1; k > 0; k--) { const j = (f() * (k + 1)) | 0; [a[k], a[j]] = [a[j], a[k]]; } return a; };
 const today = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
-// 열 번 끼어든다. 뒤로 갈수록 듣는 말이 줄고(HEAR), 지나간 말풍선은 사라지고(FADE), 보기는 더 그럴듯해지고(MIX), 짧아진다(SECS)
-const TURNS = 10, HEAR = [4, 4, 4, 3, 3, 3, 3, 2, 2, 2], FADE = 5, SECS = [12, 11, 10, 9, 8.5, 8, 7, 6.5, 6, 5.5];
-const MIX = (n) => (n < 2 ? [0, 1, 2] : n < 5 ? [0, 2, 3] : [0, 1, 3]);
-// 안 해 본 얘기부터 열 개. 헷갈리는 얘기(hard)는 뒤로 보낸다
-function deal(f, skip = []) {
-  const p = shuffle(R, f), q = [...p.filter((r) => !skip.includes(r.id)), ...p.filter((r) => skip.includes(r.id))], hard = q.filter((r) => r.hard).slice(0, 5);
-  return [...q.filter((r) => !r.hard).slice(0, TURNS - hard.length), ...hard]; // 뒤쪽 다섯
-}
-// 의심: 눈금은 안 보여 준다. 수상한 말을 한 순간에만 쌓인 만큼 쳐다보고, 다음 얘기에서는 다시 웃는다. 여섯이면 끝
-const FULL = 6, COST = { 0: 0, 1: 1, 2: 3, 3: 2, '-1': 2 };
+const HEAR = RULE.hear, FADE = RULE.late, SECS = RULE.secs, MIX = RULE.mix, FULL = RULE.full, COST = RULE.cost;
+// 의심: 눈금은 안 보여 준다. 수상한 말을 한 순간에만 쌓인 만큼 쳐다보고, 다음 얘기에서는 다시 웃는다. 다섯이면 끝
 // 사람이면 바로 떠올리는데 AI는 아무도 안 꼽은 이름을 말했을 때
 const ODD = [['……방금 그거, 누가 말했어요?', '……지금 좀 이상했는데'], ['……꼭 사람처럼 말하네요', '……그건 인간들이나 하는 소린데'], ['……어디서 인간 냄새 안 나요?', '……설마 여기 인간이 있어요?']];
 const at = (name) => (name ? (stage.dataset.at = name) : stage.dataset.at);
@@ -46,7 +38,7 @@ function bubble(who, text, cls = '', pile = false) {
   b.style.left = cx + '%'; if (pile) stack(); else b.style.top = Math.min(y, FLOOR - tall) + '%';
   if (!cls) G.tail([cx * 10.24, (parseFloat(b.style.top) + tall) * 15.36], TIP[who]); return b;
 }
-async function speak(who, text, pile) { G.talk(who); bubble(who, text, '', pile); S.talk(who, text.length); if (Math.random() < .5 && doubt < 3) S.laugh(1); await wait(slow ? 2600 : 850 + text.length * 55); G.talk(-1); G.clear(); }
+async function speak(who, text, pile) { G.talk(who); bubble(who, text, '', pile); S.talk(who, text.length); if (Math.random() < .5 && doubt < 3) S.laugh(1); await wait(slow ? 2600 : 650 + text.length * 48); G.talk(-1); G.clear(); }
 const TURN = [3, 1, 4, 2, 0, 5]; // 고개가 돌아오는 순서
 // 한 자리. 고른 번호(0 잘 맞음, 1 애매함, 2 헛다리)를 돌려준다. 못 고르면 -1
 async function sit(r, n, first) {
@@ -68,7 +60,7 @@ async function mine(text) { panel.innerHTML = `<div id="mine">${h(text)}</div>`;
 const topic = (r) => { const p = document.createElement('p'), me = run; p.className = 'typed'; p.setAttribute('aria-label', r.q); panel.append(p); let k = 0; const t = setInterval(() => { if (me !== run || k >= r.q.length) return clearInterval(t); p.textContent = r.q.slice(0, ++k); }, 28 / FAST); };
 async function passed(r) {
   stare(); S.laugh(5); said.replaceChildren(); const who = TURN[5 - (r.id % 2)]; bubble(who, r.re[0]); G.talk(who); stage.classList.add('haha'); setTimeout(() => stage.classList.remove('haha'), 700); topic(r);
-  await wait(400); await Promise.race([wait(1500 + r.re[0].length * 50), tap()]);
+  await wait(400); await Promise.race([wait(1100 + r.re[0].length * 40), tap()]);
 }
 const tap = () => new Promise((ok) => stage.addEventListener('pointerdown', ok, { once: true }));
 // 애매한 말: 웃음이 살짝 식고 한 사람이 쳐다본다
@@ -81,7 +73,7 @@ const odd = () => ODD[doubt < 3 ? 0 : doubt < 5 ? 1 : 2][Math.random() * 2 | 0];
 async function frozen(r, k) {
   S.drop(); stage.classList.add('still'); said.replaceChildren(); G.clear(); G.talk(-1); G.hold(); await wait(k < 0 ? 300 : 900);
   cam.style.transition = 'transform 4.5s cubic-bezier(.3,0,.4,1)'; cam.style.transform = 'scale(1.07)'; vig.style.transition = 'opacity 3s'; vig.style.opacity = .85;
-  const left = TURN.slice(0, doubt).filter((s) => !G.turned(s)); for (let n = 0; n < left.length; n++) { S.turn(n); G.turn(left[n], FAST); await wait([620, 480, 360, 260, 180, 180][n]); }
+  const left = TURN.slice(0, doubt < FULL ? doubt : 6).filter((s) => !G.turned(s)); for (let n = 0; n < left.length; n++) { S.turn(n); G.turn(left[n], FAST); await wait([620, 480, 360, 260, 180, 180][n]); }
   await wait(400); panel.innerHTML = ''; bubble(5, k < 0 ? '……왜 대답이 없으세요?' : k === 3 ? odd() : r.re[2], 'low'); S.talk(5, 4); await wait(700); topic(r);
   await Promise.race([wait(2600), tap()]);
 }
@@ -112,14 +104,14 @@ async function play(one) {
   run++; S.wake(); caught.hidden = true; $('#place').hidden = true; if (location.search && !one) history.replaceState(null, '', FAST > 1 ? '?빨리=' + FAST : location.pathname);
   const day = today(), fresh = store.get('day') !== day, seen = store.get('seen') ?? [], slips = []; let streak = 0; doubt = 0;
   // 보낸 링크로 왔으면 친구가 들킨 얘기부터 앉는다
-  const list = deal(fresh && !one ? rng(day) : Math.random, one ? [...seen, one.r.id] : seen); if (one) list.splice(0, 1, one.r); store.set('day', day);
+  const list = deal(R, fresh && !one ? rng(day) : Math.random, one ? [...seen, one.r.id] : seen); if (one) list.splice(0, 1, one.r); store.set('day', day);
   const from = one ? one.p : fresh ? 0 : (Math.random() * PLACES.length) | 0;
   try {
     for (let n = 0; n < list.length; n++) {
       const pk = (from + (n >> 1)) % PLACES.length, r = list[n];
       if (n === 0) await blink(async () => { clearInterval(show); panel.innerHTML = ''; at('play'); await enter(pk); reset(); await wait(420); }); else if (!(n % 2)) await place(pk);
       S.room(); const k = await sit(r, n, n === 0 && (!store.get('done') || !!one));
-      streak = k ? 0 : streak + 1; doubt = Math.min(FULL, Math.max(0, doubt + COST[k] + (k > 0 && n >= FADE ? 1 : 0) - (streak && streak % 2 === 0 ? 1 : 0))); if (k) slips.push({ r, k }); // 두 번 이어서 잘 넘기면 한 사람이 고개를 돌린다
+      [doubt, streak] = RULE.next(doubt, streak, k, n); if (k) slips.push({ r, k }); // 두 번 이어서 잘 넘기면 한 사람이 고개를 돌린다
       await mine(k < 0 ? '……' : r.me[k]); store.set('done', 1); store.set('seen', [...seen, ...list.slice(0, n + 1).map((x) => x.id)].slice(-Math.floor(R.length * .7)));
       if (k === 0) await passed(r); else if (k === 1 && doubt < FULL) await meh(r); else await frozen(r, k);
       if (one && n === 0) { toast(one.a > 0 && r.me[one.a] ? `친구는 “${r.me[one.a]}”라고 했다` : '친구는 여기서 말을 못 했다'); await wait(900); }

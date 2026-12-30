@@ -93,7 +93,6 @@ dialog .yel{margin-top:16px;font-size:18px}
 dialog .line{margin-top:8px;font-size:17px;border-color:#0a0a0a;color:#0a0a0a}
 #toast{position:fixed;inset:auto 0 90px;margin:auto;width:max-content;max-width:90%;padding:.7em 1.1em;border-radius:99px;background:#fff;color:#0a0a0a;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.on{opacity:1}
-@media(prefers-reduced-motion:reduce){.shake,#caught img{animation:none}#cam{transition:none}}
 @media(max-height:720px){#caught img{max-height:43%}#caught .talk{gap:5px;margin-top:-17%}#caught .word{font-size:clamp(20px,6.4cqw,32px)}#caught .yel{padding:.46em}#caught .line{padding:.4em}}
 .more{font-family:T,H,sans-serif;font-weight:600;font-size:14px;color:#fff;opacity:.8;text-underline-offset:4px;padding:8px}
 .nth{font-size:clamp(15px,4.2cqw,20px);color:var(--yel)}

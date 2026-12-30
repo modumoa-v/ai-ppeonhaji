@@ -146,3 +146,4 @@ dialog{margin:auto;border-radius:16px}
 @keyframes say{from{opacity:0;scale:1.35}}
 #mine i{visibility:hidden}
 @media(prefers-reduced-motion:reduce){.sub,.sub b{animation:none}}
+#said{position:absolute;inset:0;transform-origin:50% 42%;pointer-events:none}

@@ -25,7 +25,7 @@ const pics = (k) => ['', '-heads', '-stare'].map((x) => { const i = new Image();
 async function enter(k) { here = k; const p = PLACES[k], [bg, hd] = pics(k); $('#bg').src = bg.src; G.seat($('#over'), p.eyes, $('#heads'), hd.src); if (PLACES[k + 1]) pics(k + 1); const ok = await Promise.all([bg, hd].map((i) => i.decode().then(() => true, () => false))); if (ok.includes(false)) oops(); }
 // 그림이 안 오면 검은 화면으로 두지 않고 말해 준다
 function oops() { const o = $('#oops'); run++; o.hidden = false; $('button', o).onclick = () => location.reload(); }
-function reset() { said.replaceChildren(); said.style.removeProperty('--small'); G.clear(); cam.style.cssText = ''; vig.style.cssText = ''; stage.classList.remove('still'); stare(); }
+function reset() { said.replaceChildren(); said.style.cssText = ''; G.clear(); cam.style.cssText = ''; vig.style.cssText = ''; stage.classList.remove('still'); stare(); }
 // 의심은 속으로만 쌓인다. 얘기가 바뀌면 다들 다시 웃는다
 let doubt = 0; const stare = () => G.all(0);
 // 말풍선: 왼쪽 사람은 왼쪽 줄, 오른쪽 사람은 오른쪽 줄에 위에서부터 쌓는다
@@ -42,7 +42,7 @@ function stack() {
 function bubble(who, text, cls = '', pile = false) {
   const b = document.createElement('span'), [x, y] = AT[who], side = who > 2 ? 1 : 0; b.textContent = text; b.className = cls; b.dataset.side = side; said.append(b);
   const box = $('#scene'), w = b.offsetWidth / box.offsetWidth * 50, tall = b.offsetHeight / box.offsetHeight * 100, cx = cls ? 50 : side ? Math.min(99 - w, Math.max(50.6 + w, x)) : Math.max(1 + w, Math.min(49.4 - w, x));
-  b.style.left = cx + '%'; if (pile) stack(); else b.style.top = Math.min(y, FLOOR - tall) + '%';
+  b.style.left = cx + '%'; if (pile) stack(); else if (cls) b.style.top = '61%'; else b.style.top = Math.min(y, FLOOR - tall) + '%';
   if (!cls) G.tail([cx * 10.24, (parseFloat(b.style.top) + tall) * 15.36], TIP[who]); return b;
 }
 async function speak(who, text, pile) { G.talk(who); bubble(who, text, '', pile); S.talk(who, text.length); if (Math.random() < .5 && doubt < 3) S.laugh(1); await wait(slow ? 2600 : 650 + text.length * 48); G.talk(-1); G.clear(); }
@@ -98,8 +98,9 @@ const odd = () => ODD[doubt < 3 ? 0 : doubt < 5 ? 1 : 2][Math.random() * 2 | 0];
 // 헛다리: 웃음이 뚝 끊기고, 한 명씩 고개를 돌린다
 async function frozen(r, k) {
   pace = 1; // 얼어붙는 순간은 서두르지 않는다
-  S.drop(); stage.classList.add('still'); said.replaceChildren(); G.clear(); G.talk(-1); G.hold(); await wait(k < 0 ? 300 : 900);
-  cam.style.transition = 'transform 4.5s cubic-bezier(.3,0,.4,1)'; cam.style.transform = 'scale(1.07)'; vig.style.transition = 'opacity 3s'; vig.style.opacity = .85;
+  S.drop(); stage.classList.add('still'); G.clear(); G.talk(-1); G.hold(); await wait(k < 0 ? 300 : 900);
+  cam.style.transition = 'transform 4.5s cubic-bezier(.3,0,.4,1)'; cam.style.transform = 'scale(1.07)'; said.style.transition = cam.style.transition; said.style.transform = 'scale(.9346)'; // 얼굴만 다가오고 말은 제자리
+  vig.style.transition = 'opacity 3s'; vig.style.opacity = .85;
   const left = TURN.slice(0, doubt < FULL ? doubt : 6).filter((s) => !G.turned(s)); for (let n = 0; n < left.length; n++) { S.turn(n); G.turn(left[n], FAST); await wait([620, 480, 360, 260, 180, 180][n]); }
   await wait(400); panel.innerHTML = ''; bubble(5, k < 0 ? '……왜 대답이 없으세요?' : k > 2 ? odd() : r.re[2], 'low'); S.talk(5, 4); await wait(700); topic(r);
   await Promise.race([wait(2600), tap()]);

@@ -23,9 +23,11 @@ for (const [, [q, t, says, mine, ok, meh, no, HS]] of TALK.entries()) {
   // 넷이 안 맞으면 하나를 빼고 셋으로 앉힌다
   if (!fit(0, []) && L.length > 3) { const all = L; for (let k = 0; k < all.length && !seats; k++) { L = all.filter((_, j) => j !== k); fit(0, []); } }
   if (!seats) { bad.push(`자리가 안 맞음 ${q} / ${L.map((l) => l.name + l.hit.length).join(' ')}`); continue; }
-  const n = M.map((m) => m.hit.length); if (n[0] < 3 || n[1] < 1 || n[1] > 2 || n[2] !== 0) bad.push(`몇 곳이 말했나 ${q} / ${M.map((m) => m.name + m.hit.length).join(' ')}`);
+  const n = M.map((m) => m.hit.length); if (n[0] < 3 || n[1] > 1 || n[2] !== 0) bad.push(`몇 곳이 말했나 ${q} / ${M.map((m) => m.name + m.hit.length).join(' ')}`);
   // 사람 함정: 답 이름에도, 답변 본문에도 한 번도 없어야 한다
   const d = JSON.parse(fs.readFileSync(FILE.get(r.slug))), all = d.responses.map((x) => norm2((x.response_text ?? '') + ' ' + (x.entities ?? []).map((e) => e.name).join(' ')));
+  // 애매한 말을 아무도 안 꺼낸 이름으로 쓸 때는 답변 본문에도 없어야 한다
+  if (!n[1] && all.some((x) => x.includes(norm2(M[1].name)))) bad.push(`본문에 있는 이름 ${q} / ${M[1].name}`);
   const used = [...M, ...L].map((x) => x.name), ok3 = [...HS.map((c) => ({ d: 2, ...c })), ...(MORE[q] ?? []).map(([name, line, d, more = '']) => ({ name, line, d, more: more.split(' ').filter((w) => norm2(w)) }))].filter((c) => !DIM.has(t + '|' + c.name)).filter((c, k, a) => a.findIndex((x) => norm2(x.name) === norm2(c.name)) === k && !used.includes(c.name) && [c.name, ...c.more].every((w) => !all.some((x) => x.includes(norm2(w))))); if (ok3.length < 3) { dim.push(t); continue; } if (!ok3.length) { bad.push(`함정이 없음 ${q} / ${HS.map((c) => c.name)}`); continue; }
   for (const H of ok3) { if (!H.line.includes(H.name) || H.line.length > 27) bad.push('사람 함정 말 ' + H.line); M.push({ ...H, hit: [] }); n.push(0); }
   if (WEEKLY && bad.length > before) continue;

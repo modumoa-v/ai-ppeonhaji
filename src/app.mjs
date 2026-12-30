@@ -49,7 +49,7 @@ async function speak(who, text, pile) { G.talk(who); bubble(who, text, '', pile)
 const TURN = [3, 1, 4, 2, 0, 5]; // 고개가 돌아오는 순서
 // 한 자리. 고른 말 {k 번호, text}를 돌려준다. 못 고르면 k가 -1, 삼켜서 넘어가면 글자
 async function sit(r, n, first, bag) {
-  reset(); at('play'); panel.innerHTML = ''; S.laugh(3 - (doubt >> 1)); await wait(500);
+  reset(); at('play'); panel.innerHTML = ''; S.music(pace); S.laugh(3 - (doubt >> 1)); await wait(500);
   const heard = shuffle(r.lines, Math.random).slice(-HEAR[n]), last = store.get('last') ?? {};
   for (const [s, , line] of heard) await speak(s, line, true);
   let left = hand(r, n, Math.random, heard, last[r.id]); const good = left.find((x) => !x.k); store.set('last', { ...last, [r.id]: [...(last[r.id] ?? []), ...left.map((x) => x.key)].slice(-24) });
@@ -125,7 +125,7 @@ const toast = (t) => { const e = $('#toast'); e.textContent = t; e.className = '
 const send = (r, k, pk, nth, fresh) => give(`AI 여섯 사이에 끼었다가 ${fresh ? '오늘의 자리 ' : ''}${nth}번째 말에서 들켰다.${k < 0 ? ' 대답을 못 했다.' : ` “${r.me[k]}”`} 너는?`, new URL(`q/${r.slug}/?a=${k}&p=${pk}`, location.origin + location.pathname).href);
 async function give(text, url) { try { if (navigator.share) return await navigator.share({ text, url }); await navigator.clipboard.writeText(`${text}\n${url}`); toast('복사했어요. 친구한테 붙여 넣으세요.'); } catch (e) { if (e.name !== 'AbortError') toast('복사가 안 됐어요.'); } }
 async function out(slips) {
-  at('end'); doubt = 0; reset(); S.laugh(6);
+  at('end'); doubt = 0; reset(); S.music(); S.laugh(6);
   panel.innerHTML = '<div id="mine">AI 하는 말 뻔하지</div><p class="ask">끝까지 안 들켰다</p><button class="yel" id="send">친구도 앉혀 보기</button><button class="line" id="again">다시 하기</button><p class="src">출처: <a href="https://www.genrank.com" target="_blank" rel="noopener">GenRank.com</a></p>';
   $('#again').onclick = () => play(); $('#send').onclick = () => give('AI 여섯 사이에서 인간인 거 끝까지 안 들켰다. AI 하는 말 뻔하지.', location.origin + location.pathname);
 }
@@ -161,7 +161,7 @@ async function practice() {
   run++; S.wake(); clearInterval(show); doubt = 0; pace = 1; const r = R.find((x) => x.q.includes('배달 서비스')) ?? R.find((x) => !x.lv && x.n[0] > 4) ?? R[0];
   let left = shuffle([0, 3].map((k) => ({ k, text: r.me[k] })), Math.random);
   try {
-    await place(0, '깜빡 졸았다'); S.laugh(3); await wait(500);
+    await place(0, '깜빡 졸았다'); S.music(); S.laugh(3); await wait(500);
     for (const [s, , line] of r.lines.slice(0, 3)) await speak(s, line, true);
     // 무엇을 듣고 알아챘는지: 들은 이름에 줄이 그어진다
     r.lines.slice(0, 3).forEach(([, name, line], k) => { const b = said.children[k]; if (line.includes(name)) { b.innerHTML = pen(line.replace(name, `*${name}*`)); b.style.setProperty('--d', k * .28 + 's'); } });
@@ -170,7 +170,7 @@ async function practice() {
       const { k, text } = await choose(r, left, 0, {}); left = left.filter((x) => x.k !== k); await mine(text);
       if (k) { doubt = 2; await frozen(r, k); await think(`${r.pick[k]}? *아무도 안 꺼낸* 이름이다. 사람인 게 티 났다.`); } else { await passed(r); await think(`${r.pick[0]}! *AI ${NUM[r.n[0]]} 곳*이 꺼낸 이름이다. 안 들켰다.`); }
       if (!left.length) break;
-      stage.classList.remove('still'); cam.style.cssText = vig.style.cssText = said.style.cssText = ''; [...said.children].slice(3).forEach((b) => b.remove()); G.clear(); stare(); panel.innerHTML = '';
+      stage.classList.remove('still'); cam.style.cssText = vig.style.cssText = said.style.cssText = ''; [...said.children].slice(3).forEach((b) => b.remove()); G.clear(); stare(); panel.innerHTML = ''; S.music();
       await think(k ? '이번엔 *AI가 할 만한 말*로.' : '*사람 티*를 내면 어떻게 될까.');
     }
     doubt = 0; reset(); panel.innerHTML = '<p class="think"><u>티가 쌓이면</u> 들킨다.<br><u>대답이 늦어도</u> 쳐다본다.<br>곤란한 말 하나는 <u>삼킬 수 있다.</u></p><button class="yel" id="real">이제 진짜로</button>'; $('#real').onclick = () => play();
@@ -184,5 +184,7 @@ let show; const tease = async () => { for (const s of TURN) { if (at() !== 'firs
 const open = (k) => Promise.race([enter(k), new Promise((ok) => setTimeout(ok, 2500))]).then(() => requestAnimationFrame(() => { stage.classList.add('in'); if (at() !== 'first') return; show = setInterval(tease, 7300); setTimeout(tease, 2750); }));
 const P = new URLSearchParams(location.search), sent = R.find((r) => r.id === +P.get('r'));
 if (sent) { const p = PLACES[+P.get('p')] ? +P.get('p') : 0; open(p); $('.sub').innerHTML = `<b>친구가 ${PLACES[p].name}에서 들킨 자리입니다</b>`; $('#go').textContent = '내가 앉아 보기'; $('#go').onclick = () => play({ r: sent, a: +P.get('a'), p }); } else { open(0); $('#go').onclick = () => play(); if (P.get('r')) toast('이번 주에는 빠진 얘기예요. 새 자리에 앉으세요.'); }
+// 소리는 브라우저가 첫 손길 뒤에만 내 준다. 되는 곳에서는 바로, 아니면 처음 닿는 순간부터
+const hello = () => { S.wake(); if (at() === 'first') S.music(); }; hello(); addEventListener('pointerdown', hello, { once: true }); addEventListener('keydown', hello, { once: true });
 $('#snd').onclick = (e) => { const v = e.target.getAttribute('aria-pressed') !== 'true'; e.target.setAttribute('aria-pressed', v); e.target.textContent = v ? '소리 켬' : '소리 끔'; S.set(v); };
 $('#slow').setAttribute('aria-pressed', slow); $('#slow').onclick = (e) => { slow = !slow; store.set('slow', slow); e.target.setAttribute('aria-pressed', slow); if (slow) toast('아무리 늦어도 안 쳐다봅니다'); };

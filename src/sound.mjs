@@ -8,7 +8,7 @@ export const wake = () => { try {
   c.resume();
 } catch {} };
 export const set = (v) => { on = v; if (out) out.gain.value = v ? .62 : 0; };
-const tone = (f, d, { type = 'sine', v = .2, to = f, at = 0 } = {}) => { if (!c || !on) return; const t = c.currentTime + at, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, to), t + d); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .014); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(out); o.start(t); o.stop(t + d + .02); };
+const tone = (f, d, { type = 'sine', v = .2, to = f, at = 0, via = out } = {}) => { if (!c || !on) return; const t = c.currentTime + at, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, to), t + d); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .014); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(via ?? out); o.start(t); o.stop(t + d + .02); };
 export const talk = (seat, n) => { const f = [120, 215, 105, 150, 240, 132][seat]; for (let k = 0; k < Math.min(n, 5); k++) tone(f * (1 + (k % 2) * .16), .075, { type: 'triangle', v: .22, at: k * .085, to: f * .92 }); };
 export const beat = () => { tone(62, .13, { v: .55, to: 42 }); tone(56, .15, { v: .4, to: 38, at: .17 }); navigator.vibrate?.(18); };
 export const me = () => { tone(190, .11, { type: 'triangle', v: .22, to: 230 }); tone(230, .16, { type: 'triangle', v: .22, to: 180, at: .1 }); };
@@ -19,8 +19,26 @@ export const laugh = (n = 3) => { for (let p = 0; p < n; p++) { const f = [170, 
 // 고개 돌아가는 소리: 목에서 나는 낮은 끼익
 export const turn = (k = 0) => { tone(88 - k * 5, .34, { type: 'triangle', v: .26, to: 58 - k * 4 }); tone(44, .3, { v: .5, to: 34 }); navigator.vibrate?.(14); };
 // 웃음이 뚝 끊긴 뒤의 울림
-export const drop = () => { tone(1900, 1.5, { v: .018, to: 1880 }); tone(48, 1.2, { v: .5, to: 26 }); };
+export const drop = () => { quiet(); tone(1900, 1.5, { v: .018, to: 1880 }); tone(48, 1.2, { v: .5, to: 26 }); };
 // 꿀꺽
 export const gulp = () => { tone(260, .16, { v: .3, to: 90 }); tone(120, .2, { v: .4, to: 60, at: .17 }); };
 // 내가 말하는 소리 한 토막
 export const syl = (k) => tone(200 + (k % 3) * 22, .07, { type: 'triangle', v: .14, to: 190 });
+// 살금살금 눈치 보는 곡. 낮은 줄 튕기는 소리에 높은 소리가 가끔 대꾸한다. 0이 낮은 라, 1이 반음
+const LOW = [0, , , -5, , 0, , 3, 5, , 3, , 0, , -2, , 0, , , -5, , 0, , 3, 7, , 6, , 5, , -5, ,], HIGH = { 5: 24, 6: 27, 13: 26, 14: 24, 21: 24, 22: 27, 23: 31, 29: 30, 30: 29 };
+let line, timer, step = 0, next = 0, beatlen = .254;
+export const pluck = (k, at) => {
+  const a = LOW[k % 32], b = HIGH[k % 32], hz = (n) => 110 * 2 ** (n / 12);
+  if (a !== undefined) { tone(hz(a), .3, { type: 'triangle', v: .3, at, via: line }); tone(hz(a) * 2, .12, { v: .07, at, via: line }); }
+  if (b !== undefined) tone(hz(b), .17, { type: 'triangle', v: .075, at, via: line });
+  if (k % 8 === 4) tone(1300, .035, { v: .06, to: 700, at, via: line });
+};
+export const music = (pace = 1) => {
+  beatlen = .254 * pace; if (!c || line) return; line = c.createGain(); line.connect(out); next = 0;
+  const go = () => { if (c.state !== 'running') return; if (next < c.currentTime) next = c.currentTime + .06; while (next < c.currentTime + .35) { pluck(step, next - c.currentTime + (step % 2) * beatlen * .16); step = (step + 1) % 32; next += beatlen; } };
+  go(); timer = setInterval(go, 90);
+};
+// 뚝 끊긴다
+export const quiet = () => { if (!line) return; clearInterval(timer); line.gain.setTargetAtTime(0, c.currentTime, .012); const old = line; setTimeout(() => old.disconnect(), 300); line = null; step = 0; };
+// 다른 창을 보는 동안은 쉰다
+globalThis.document?.addEventListener('visibilitychange', () => { if (c) document.hidden ? c.suspend() : c.resume(); });

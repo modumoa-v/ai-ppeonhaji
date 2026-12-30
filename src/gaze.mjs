@@ -13,6 +13,8 @@ export function seat(root, spots, box, src) {
 const put = (k, v) => { state[k] = v; heads[k].dataset.v = v; eyes[k].setAttribute('visibility', v === 2 ? 'visible' : 'hidden'); };
 export const all = (v) => { timers.forEach(clearTimeout); timers = []; for (let k = 0; k < 6; k++) { put(k, v); heads[k].classList.remove('hold', 'say'); } };
 export const turn = (k, fast = 1) => { if (state[k]) return; put(k, 1); timers.push(setTimeout(() => put(k, 2), 190 / fast)); };
+// 의심을 거두고 천천히 돌아간다
+export const back = (k) => { put(k, 1); timers.push(setTimeout(() => { heads[k].classList.remove('hold'); put(k, 0); }, 300)); };
 export const turned = (k) => state[k] > 0;
 export const hold = () => heads.forEach((d) => d.classList.add('hold'));
 export const talk = (who) => heads.forEach((d, k) => d.classList.toggle('say', k === who));

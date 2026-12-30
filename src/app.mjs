@@ -140,7 +140,7 @@ async function play(one) {
   try {
     for (let n = 0; n < list.length; n++) {
       const pk = (from + (n >> 1)) % PLACES.length, r = list[n]; pace = slow ? 1 : RULE.pace(n);
-      if (n === 0) { clearInterval(show); await place(pk, '깜빡 졸았다'); } else if (!(n % 2)) await place(pk);
+      if (n === 0) { await place(pk, '깜빡 졸았다'); } else if (!(n % 2)) await place(pk);
       const did = await sit(r, n, n === 0 && (!store.get('done') || !!one), bag);
       if (typeof did === 'string') { been(list.slice(0, n + 1)); await slid(r, did); continue; }
       const k = did.k, c = COST(r, k, n);
@@ -158,7 +158,7 @@ async function play(one) {
 const pen = (t) => h(t).replace(/\*(.+?)\*/g, '<u>$1</u>');
 async function think(text) { $('.think')?.remove(); const p = document.createElement('p'); p.className = 'think'; p.innerHTML = pen(text); panel.append(p); await wait(350); await Promise.race([wait(1000 + text.length * 70), tap()]); }
 async function practice() {
-  run++; S.wake(); S.quiet(); clearInterval(show); doubt = 0; pace = 1; const r = R.find((x) => x.q.includes('배달 서비스')) ?? R.find((x) => !x.lv && x.n[0] > 4) ?? R[0];
+  run++; S.wake(); S.quiet(); doubt = 0; pace = 1; const r = R.find((x) => x.q.includes('배달 서비스')) ?? R.find((x) => !x.lv && x.n[0] > 4) ?? R[0];
   let left = shuffle([0, 3].map((k) => ({ k, text: r.me[k] })), Math.random);
   try {
     await place(0, '깜빡 졸았다'); S.room(); S.laugh(3); await wait(500);
@@ -178,21 +178,23 @@ async function practice() {
 }
 $('#try').onclick = practice;
 if (FAST > 1) window.probe = { bubble, reset, R, stack }; // 점검용
-// 첫 화면: 웃고 떠들다가 한 명씩 이쪽을 본다
-let show; const tease = async () => { for (const s of TURN) { if (at() !== 'first') return; G.turn(s); await new Promise((ok) => setTimeout(ok, 260)); } setTimeout(() => { if (at() === 'first') G.all(0); }, 1900); };
-// 화면을 누르면 노래와 웃음이 나오면서 두 마디가 날아온다. 마지막 마디에 뚝 끊기고 다들 쳐다본 뒤, 다시 웃으면서 끼어들기 단추가 나온다. 기다리기 싫으면 또 누른다
-const go = $('#go'), seated = () => { stage.classList.add('in'); show = setInterval(tease, 9000); };
+// 첫 화면: 누르면 노래와 웃음이 나오면서 두 마디가 천천히 날아온다. 셋째 마디에 다 멈추고, 뭐지 싶을 때 한 사람씩 이쪽을 본다.
+// 한참 쳐다보다가, 먼저 본 사람부터 한 명씩 의심을 거두고 다시 웃는다. SAY는 대사가 멈추는 때, LOOK은 눈이 마주치는 때, BACK은 고개를 거두는 때(초)
+const SAY = [1.3, 3.3, 5.4], LOOK = [6.7, 7.4, 8, 8.5, 8.95, 10], BACK = [12.6, 13.4, 14.1, 14.7, 15.2, 17];
+const go = $('#go'), subs = [...document.querySelectorAll('.sub b')], till = (t0, t) => new Promise((ok) => setTimeout(ok, t0 + t * 1000 - performance.now())), first = () => at() === 'first';
+async function stared(t0, from = 0) { for (const [k, s] of TURN.entries()) { await till(t0, LOOK[k] - from - .19); if (!first()) return; S.turn(k); G.turn(s); }
+  for (const [k, s] of TURN.entries()) { await till(t0, BACK[k] - from); if (!first()) return; G.back(s); S.chuckle(s, .05 + k * .012); }
+  await till(t0, BACK[5] + .7 - from); if (first()) { S.music(); S.laugh(4); } }
 async function begin() {
-  const me = run, still = () => me === run && at() === 'first', nap = (ms) => new Promise((ok) => setTimeout(ok, ms)); let on = false;
-  stage.removeEventListener('click', start); S.wake(); S.music(); S.laugh(4); go.disabled = true; go.textContent = '눈치껏 끼어들기'; seated();
-  const ready = () => { if (on || !still()) return; on = true; stage.classList.add('now'); go.disabled = false; go.onclick = () => play(); };
+  stage.removeEventListener('click', start); go.disabled = true; go.textContent = '눈치껏 끼어들기'; S.wake(); S.music(); S.laugh(4);
+  const t0 = performance.now(); subs.forEach((b, k) => (b.style.animationDelay = SAY[k] - .2 + 's')); stage.classList.add('in');
+  const ready = () => { if (!go.disabled) return; subs.forEach((b) => (b.style.animationDelay = '')); stage.classList.add('now'); go.disabled = false; go.onclick = () => play(); };
   setTimeout(() => stage.addEventListener('pointerup', () => setTimeout(ready, 60), { once: true }), 400);
-  await nap(1200); if (still()) S.laugh(3); await nap(1150); if (!still()) return;
-  S.drop(); for (const [k, s] of TURN.entries()) { if (!still()) return; S.turn(k); G.turn(s); await nap(110); }
-  await nap(500); ready(); await nap(900); if (still()) { G.all(0); S.music(); S.laugh(4); }
+  for (const t of [2, 3.9]) { await till(t0, t); if (!first()) return; S.laugh(3); }
+  await till(t0, SAY[2]); if (!first()) return; S.drop(); G.hold(); stared(t0); await till(t0, LOOK[5] + .7); ready();
 }
 const start = (e) => { if (!e.target.closest('#opt')) begin(); };
 const P = new URLSearchParams(location.search), sent = R.find((r) => r.id === +P.get('r'));
-if (sent) { const p = PLACES[+P.get('p')] ? +P.get('p') : 0; enter(p); seated(); stage.classList.add('now'); $('.sub').innerHTML = `<b>친구가 ${PLACES[p].name}에서 들킨 자리입니다</b>`; go.textContent = '내가 앉아 보기'; go.onclick = () => play({ r: sent, a: +P.get('a'), p }); } else { enter(0); stage.addEventListener('click', start); if (P.get('r')) toast('이번 주에는 빠진 얘기예요. 새 자리에 앉으세요.'); }
+if (sent) { const p = PLACES[+P.get('p')] ? +P.get('p') : 0; enter(p); stage.classList.add('in', 'now'); stared(performance.now(), 4); $('.sub').innerHTML = `<b>친구가 ${PLACES[p].name}에서 들킨 자리입니다</b>`; go.textContent = '내가 앉아 보기'; go.onclick = () => play({ r: sent, a: +P.get('a'), p }); } else { enter(0); stage.addEventListener('click', start); if (P.get('r')) toast('이번 주에는 빠진 얘기예요. 새 자리에 앉으세요.'); }
 $('#snd').onclick = (e) => { const b = e.currentTarget, y = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', y); b.setAttribute('aria-label', y ? '소리 끄기' : '소리 켜기'); S.set(y); };
 $('#slow').setAttribute('aria-pressed', slow); $('#slow').onclick = (e) => { slow = !slow; store.set('slow', slow); e.target.setAttribute('aria-pressed', slow); if (slow) toast('아무리 늦어도 안 쳐다봅니다'); };

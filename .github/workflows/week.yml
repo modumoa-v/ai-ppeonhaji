@@ -1,0 +1,48 @@
+# 날마다 GenRank의 새 주를 확인한다. 새 주 답이 다 모이면 다시 세어 화면을 바꾸고, 모자라면 어제 화면을 그대로 둔다.
+# 비밀 값: GENRANK_API_KEY, CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID. 저장소 변수: SITE(정식 주소)
+name: 새 주 확인
+on:
+  schedule: [{ cron: '20 21 * * *' }] # 한국 시각 오전 6시 20분
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: { group: week }
+jobs:
+  week:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm install --no-audit --no-fund
+      # GenRank 원문은 저장소에 올리지 않는다. 공개 저장소의 캐시는 남도 읽을 수 있어 잠근 파일만 남긴다
+      - uses: actions/cache/restore@v4
+        with: { path: raw.enc, key: 'raw-${{ github.run_id }}', restore-keys: raw- }
+      - name: 받고 다시 세기
+        env: { GENRANK_API_KEY: '${{ secrets.GENRANK_API_KEY }}' }
+        run: |
+          if [ -z "$GENRANK_API_KEY" ]; then echo "::notice::GENRANK_API_KEY 가 없어 받지 않습니다."; exit 0; fi
+          if [ -f raw.enc ]; then openssl enc -d -aes-256-cbc -pbkdf2 -pass env:GENRANK_API_KEY -in raw.enc | tar xz || echo "예전 답을 못 풀어 다시 받습니다."; fi
+          mkdir -p raw/latest
+          node tools/week.mjs 90
+          tar cz raw/latest | openssl enc -aes-256-cbc -salt -pbkdf2 -pass env:GENRANK_API_KEY -out raw.enc
+          if [ "$(ls raw/latest | wc -l)" -ge 140 ]; then node tools/table.mjs && node tools/rounds.mjs --주; else echo "아직 다 못 받았습니다. 내일 이어서 받습니다."; fi
+      - uses: actions/cache/save@v4
+        if: hashFiles('raw.enc') != ''
+        with: { path: raw.enc, key: 'raw-${{ github.run_id }}' }
+      - run: npm run build
+        env: { SITE: '${{ vars.SITE }}', OPEN: '1' }
+      - run: npm test
+      - name: 자료 남기기
+        run: |
+          git add data/rounds.json
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "GenRank 새 주 자료"
+          git push
+      - name: 배포
+        env: { CLOUDFLARE_API_TOKEN: '${{ secrets.CLOUDFLARE_API_TOKEN }}', CLOUDFLARE_ACCOUNT_ID: '${{ secrets.CLOUDFLARE_ACCOUNT_ID }}' }
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "${{ vars.SITE }}" ]; then echo "::warning::배포에 쓸 값이 없어 건너뜁니다."; exit 0; fi
+          npx --yes wrangler@4 deploy

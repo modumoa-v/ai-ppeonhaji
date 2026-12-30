@@ -41,6 +41,10 @@ h1 img{width:72cqw;height:auto;animation:pop .35s cubic-bezier(.2,1.5,.5,1)}
 #picks .yel{font-size:clamp(16px,4.75cqw,26px);padding:.78em .5em .82em;text-wrap:balance;animation:up .22s backwards cubic-bezier(.2,1.3,.5,1)}
 #picks .yel:nth-child(2){animation-delay:.05s}#picks .yel:nth-child(3){animation-delay:.1s}
 @keyframes up{from{translate:0 40px;opacity:0}}
+#gulp{justify-self:center;font-family:T,H,sans-serif;font-weight:600;font-size:clamp(15px,4.1cqw,19px);padding:9px 16px 10px;border:1.5px dashed #fff9;border-radius:99px}
+#gulp[aria-pressed=true]{border-style:solid}
+.gulping #picks .yel{background:none;color:#fff;box-shadow:inset 0 0 0 2px var(--yel);animation:none;text-decoration:line-through;text-decoration-color:#ffee0099}
+#mine.gulp{animation:gulp .85s forwards cubic-bezier(.5,0,.9,.4)}#mine.gulp:after{display:none}@keyframes gulp{30%{scale:1.05}to{scale:.05;translate:0 60px;opacity:0}}
 #mine{justify-self:center;position:relative;max-width:100%;padding:.3em .8em .36em;border:4px solid #0a0a0a;border-radius:1.2em;background:#fff;color:#0a0a0a;font-size:clamp(20px,6.2cqw,36px);line-height:1.2;text-wrap:balance;animation:pop .18s cubic-bezier(.2,1.6,.5,1)}
 #mine:after{content:"";position:absolute;left:50%;top:calc(100% - 3px);border:14px solid transparent;border-top-color:#fff;border-bottom:0;translate:-50% 0}
 .ask{font-size:clamp(20px,6cqw,31px);line-height:1.22;text-wrap:balance}
@@ -80,16 +84,37 @@ h1 img{width:72cqw;height:auto;animation:pop .35s cubic-bezier(.2,1.5,.5,1)}
 dialog{max-height:82dvh;overflow:auto;margin:auto auto 0;width:min(100%,520px);max-width:none;border:0;border-radius:16px 16px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));background:#fff;color:#0a0a0a}
 dialog::backdrop{background:#000a}
 dialog article{padding:0 0 14px;margin:0 0 14px;border-bottom:2px solid #0a0a0a}
-dialog h2{font-size:14.5px;line-height:1.35;opacity:.65}
+dialog h2{font-size:15.5px;line-height:1.35;opacity:.65}
 dialog .q{font-size:20px;line-height:1.3;margin:3px 0 5px}
 dialog .y{font-size:16px;line-height:1.35}
-dialog .n{font-size:13.5px;line-height:1.45;margin-top:7px;opacity:.75}
+dialog .n{font-size:14.5px;line-height:1.45;margin-top:7px;opacity:.75}
 dialog .n a{color:inherit;text-underline-offset:3px}
 dialog .yel{margin-top:16px;font-size:18px}
 #toast{position:fixed;inset:auto 0 90px;margin:auto;width:max-content;max-width:90%;padding:.7em 1.1em;border-radius:99px;background:#fff;color:#0a0a0a;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){.shake,#caught img{animation:none}#cam{transition:none}}
 @media(max-height:720px){#caught img{max-height:43%}#caught .talk{gap:5px;margin-top:-17%}#caught .word{font-size:clamp(20px,6.4cqw,32px)}#caught .yel{padding:.46em}#caught .line{padding:.4em}}
+.more{font-family:T,H,sans-serif;font-weight:600;font-size:14px;color:#fff;opacity:.8;text-underline-offset:4px;padding:8px}
+.nth{font-size:clamp(15px,4.2cqw,20px);color:var(--yel)}
+#oops,.nojs{position:absolute;inset:0;z-index:9;display:grid;place-content:center;gap:18px;padding:24px;text-align:center;background:var(--ink);font-size:22px;line-height:1.4}
+#oops[hidden]{display:none}.nojs{position:fixed;display:block;inset:auto 0 0}.nojs a{color:var(--yel)}
+/* 질문마다 있는 쪽 */
+body.page{height:auto;overflow:auto;word-break:keep-all}html:has(.page){height:auto}
+.page main,.page .logo{display:block;max-width:560px;margin:auto;padding:0 18px}.page .logo{padding-top:16px;line-height:0}.page .logo img{width:124px;height:auto}
+.page main{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+.page h1{position:static;margin:14px 0 18px;font-size:clamp(27px,7.6vw,40px);line-height:1.2;letter-spacing:-.04em;text-wrap:balance}
+.page small,.page .lead,.page .n,.page .was,.page nav a,.pair p{font-family:T,H,sans-serif;font-weight:600;letter-spacing:-.02em}
+.chat{list-style:none;padding:0;display:grid;gap:9px}.chat li{display:grid;justify-items:start;gap:3px}.chat .r{justify-items:end}
+.chat small{font-size:13px;opacity:.75;padding:0 6px}.chat span{max-width:88%;padding:.5em .9em .54em;border-radius:1.4em;background:#fff;color:#0a0a0a;font-size:17px;line-height:1.25}
+.pair{display:grid;gap:10px;margin:20px 0 14px}.pair p{padding:14px 16px 15px;border:2px solid #fff;border-radius:14px;font-size:15px}.pair small{display:block;font-size:14px;opacity:.85}.pair b{display:block;font-family:H,sans-serif;font-weight:900;font-size:31px;line-height:1.25;letter-spacing:-.04em}
+.pair .hum{border-color:var(--yel)}.pair .hum b{color:var(--yel)}.page .was{margin:0 0 12px;font-size:15px}
+.page a.yel{text-align:center;text-decoration:none;font-size:22px}.page .n{margin:14px 0 26px;font-size:15px;line-height:1.5}.page .n a,.page .src a{color:inherit;text-underline-offset:3px}
+.page h2{font-size:18px;margin-bottom:4px}.page nav a{display:block;padding:12px 0;border-top:1px solid #fff4;color:#fff;font-size:16px;text-decoration:none}.page .src{margin-top:22px;line-height:1.6}
+.page .lead{margin:-8px 0 18px;font-size:16px;line-height:1.45}
+.names{list-style:none;padding:0}.names a{display:block;padding:12px 0 13px;border-top:1px solid #fff4;color:#fff;text-decoration:none}.names small{display:block;font-size:14px;opacity:.8}.names b{font-size:27px;line-height:1.25;color:var(--yel)}
+.stick{position:sticky;bottom:calc(14px + env(safe-area-inset-bottom))}
+@media(min-width:900px){.page main:has(.names){max-width:1000px}.names{display:grid;grid-template-columns:1fr 1fr 1fr;column-gap:28px}.stick{max-width:420px;margin:18px auto}}
+.page:has(.names) .logo{max-width:1000px}
 /* 넓은 화면: 왼쪽은 만화 한 칸, 오른쪽은 내 차례 */
 @media(min-aspect-ratio:1/1) and (min-width:760px){
 #stage{--sq:min(100dvh,56vw);max-width:none;display:block}

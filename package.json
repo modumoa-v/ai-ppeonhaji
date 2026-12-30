@@ -1,0 +1,12 @@
+{
+  "name": "ai-ppeonhaji",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "scripts": {
+    "week": "node tools/week.mjs && node tools/table.mjs && node tools/rounds.mjs --주",
+    "build": "node tools/build.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "devDependencies": { "rolldown": "^1.0.0" }
+}

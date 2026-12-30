@@ -16,3 +16,5 @@ export const laugh = (n = 3) => { for (let p = 0; p < n; p++) { const f = [170, 
 export const turn = (k = 0) => { tone(88 - k * 5, .34, { type: 'sawtooth', v: .1, to: 58 - k * 4 }); tone(44, .3, { v: .5, to: 34 }); navigator.vibrate?.(14); };
 // 웃음이 뚝 끊긴 뒤의 울림
 export const drop = () => { hush(); tone(1900, 1.5, { v: .018, to: 1880 }); tone(48, 1.2, { v: .5, to: 26 }); };
+// 꿀꺽
+export const gulp = () => { tone(260, .16, { v: .3, to: 90 }); tone(120, .2, { v: .4, to: 60, at: .17 }); };

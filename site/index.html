@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko">
 <meta charset="utf-8">
-<meta name="robots" content="noindex">
+<!--head-->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#04191c">
 <title>AI 하는 말 뻔하지</title>
@@ -20,12 +20,15 @@
     <h1><img src="pic/title.webp" alt="AI 하는 말 뻔하지" width="960" height="617"></h1>
     <p class="sub">여기서 인간은 나뿐이다. 들키면 끝</p>
     <button class="yel" id="go">눈치껏 끼어들기</button>
+    <a class="more" href="q/">사람은 다 아는데 AI는 안 꺼낸 이름 <!--count-->개</a>
   </section>
   <section id="caught" hidden></section>
   <div id="place" hidden></div>
+  <div id="oops" hidden><p>그림이 안 왔어요.<br>인터넷을 확인해 주세요.</p><button class="yel">다시 부르기</button></div>
   <div id="lids"><i></i><i></i></div>
   <nav id="opt"><button id="snd" aria-pressed="true">소리 켬</button><button id="slow" aria-pressed="false">천천히</button></nav>
 </main>
 <dialog id="who"></dialog>
 <div id="toast" role="status"></div>
-<script type="module" src="app.js"></script>
+<noscript><p class="nojs">자바스크립트를 켜야 자리에 앉을 수 있어요. <a href="q/">AI들이 한 답은 여기서 볼 수 있어요.</a></p></noscript>
+<script type="module" src="app.js" onerror="document.querySelector('#oops').hidden=false;document.querySelector('#oops button').onclick=()=>location.reload()"></script>

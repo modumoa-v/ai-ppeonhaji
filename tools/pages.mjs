@@ -1,0 +1,57 @@
+// 질문마다 한 쪽, 모음 한 쪽, 404, 사이트맵을 dist/ 에 쓴다. 자바스크립트 없이도 다 읽힌다
+import fs from 'node:fs';
+import { AI } from '../src/places.mjs';
+const { week, rounds: R } = JSON.parse(fs.readFileSync('data/rounds.json')), day = week.replaceAll('-', '.');
+export const SITE = process.env.SITE ?? 'https://yong-anchangsal.deck-0513906f.workers.dev/mot/', OPEN = process.env.OPEN === '1';
+const h = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const NUM = ['없음', '한 곳', '두 곳', '세 곳', '네 곳', '다섯 곳', '여섯 곳'], gen = (r) => `https://www.genrank.com/ko-kr/q/${r.slug}`;
+export const head = ({ title, desc, path, img }) => `${OPEN ? '' : '<meta name="robots" content="noindex">\n'}<title>${h(title)}</title>
+<meta name="description" content="${h(desc)}">
+<link rel="canonical" href="${SITE}${path}">
+<meta property="og:type" content="website"><meta property="og:locale" content="ko_KR"><meta property="og:site_name" content="AI 하는 말 뻔하지">
+<meta property="og:title" content="${h(title)}"><meta property="og:description" content="${h(desc)}"><meta property="og:url" content="${SITE}${path}">
+<meta property="og:image" content="${SITE}og/${img}.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">`;
+const page = (up, meta, body) => `<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#04191c">
+${meta}
+<link rel="stylesheet" href="${up}style.css">
+<body class="page">
+<a class="logo" href="${up}"><img src="${up}pic/title.webp" alt="AI 하는 말 뻔하지" width="960" height="617"></a>
+${body}
+`;
+const jong = (w) => { const c = w.charCodeAt(w.length - 1) - 0xac00; return c >= 0 && c < 11172 && c % 28 > 0; };
+const src = (r) => `<p class="src">${day} 주에 AI가 한 답이고, 대사는 지어낸 것. 많이 말했다고 더 좋다는 뜻은 아니다. 출처: <a href="${r ? gen(r) : 'https://www.genrank.com'}">GenRank.com</a></p>`;
+const write = (f, s) => { fs.mkdirSync('dist/' + f.split('/').slice(0, -1).join('/'), { recursive: true }); fs.writeFileSync('dist/' + f, s); };
+export function pages() {
+  R.forEach((r, i) => {
+    const [good, odd, , human] = r.pick, next = [1, 2, 3].map((k) => R[(i + k * 31) % R.length]);
+    const title = `${r.q} AI는 ${good}, 안 나온 이름은 ${human}`, desc = `${r.q} 물었더니 AI ${NUM[r.n[0]]}이 ${good}${jong(good) ? '을' : '를'} 말했다. ${human}${jong(human) ? '은' : '는'} 어느 AI의 답에도 없었다.`;
+    const was = r.prev && r.prev[0] !== r.n[0] ? `<p class="was">지난주에는 ${NUM[r.prev[0]]}</p>` : '';
+    write(`q/${r.slug}/index.html`, page('../../', head({ title, desc, path: `q/${r.slug}/`, img: r.slug }), `<script>{const q=new URLSearchParams(location.search);if(q.has('a'))location.replace('../../?r=${r.id}&a='+encodeURIComponent(q.get('a'))+'&p='+encodeURIComponent(q.get('p')||0))}</script>
+<main>
+<h1>${h(r.q).replace(/ 줘$/, '&nbsp;줘')}</h1>
+<ul class="chat">${r.lines.map(([s, name, line], k) => `<li class="${k % 2 ? 'r' : 'l'}"><small>${AI[s]}의 답, ${h(name)}</small><span>${h(line)}</span></li>`).join('')}</ul>
+<div class="pair"><p><small>AI들 사이에서 웃고 넘어가는 말</small><b>${h(good)}</b>AI ${NUM[r.n[0]]}이 말했다</p><p class="hum"><small>꺼내면 들키는 말</small><b>${h(human)}</b>어느 AI의 답에도 없다</p></div>${was}
+<a class="yel" href="../../?r=${r.id}">이 자리에 끼어 앉기</a>
+<p class="n">${h(odd)}${jong(odd) ? '은' : '는'} ${NUM[r.n[1]]}만 말했다. <a href="${gen(r)}">GenRank에서 AI별 답 보기</a></p>
+<nav><h2>옆자리 얘기</h2>${next.map((x) => `<a href="../${x.slug}/">${h(x.q)}</a>`).join('')}<a href="../">얘기 ${R.length}개 다 보기</a></nav>
+${src(r)}
+</main>`));
+  });
+  write('q/index.html', page('../', head({ title: `사람은 다 아는데 AI는 안 꺼낸 이름 ${R.length}개`, desc: `${R.slice(0, 4).map((r) => r.pick[3]).join(', ')}. 사람이면 바로 떠올리는데 ${day} 주 AI들의 답에는 한 번도 안 나온 이름을 모았다.`, path: 'q/', img: 'home' }), `<main>
+<h1>사람은 다 아는데 AI는 안 꺼낸 이름</h1>
+<p class="lead">AI에게 물었더니 어느 답에도 안 나왔다. 이 이름을 꺼내면 들킨다.</p>
+<ul class="names">${R.map((r) => `<li><a href="${r.slug}/"><small>${h(r.q)}</small><b>${h(r.pick[3])}</b></a></li>`).join('')}</ul>
+<a class="yel stick" href="../">눈치껏 끼어들기</a>
+${src()}
+</main>`));
+  write('404.html', page(new URL(SITE).pathname, `<title>빈자리입니다</title><meta name="robots" content="noindex">`, `<main><h1>여기는 빈자리예요</h1><p class="lead">주소가 바뀌었거나 이번 주에 빠진 얘기예요.</p><a class="yel" href="${new URL(SITE).pathname}">다른 자리에 앉기</a></main>`));
+  fs.writeFileSync('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['', 'q/', ...R.map((r) => `q/${r.slug}/`)].map((p) => `<url><loc>${SITE}${p}</loc><lastmod>${week}</lastmod></url>`).join('\n')}\n</urlset>\n`);
+  fs.writeFileSync('dist/robots.txt', `User-agent: *\nAllow: /\nSitemap: ${SITE}sitemap.xml\n`);
+  const f = 'dist/index.html', ld = head({ title: 'AI 하는 말 뻔하지', desc: 'AI 여섯이 떠드는 자리에 끼어 앉았다. 인간은 나뿐이다. 말 한마디 잘못하면 다들 고개를 돌려 쳐다본다.', path: '', img: 'home' });
+  fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace(/<title>[\s\S]*?<meta name="description"[^>]*>\n/, '').replace('<!--head-->', () => ld).replace('<!--count-->', R.length));
+  return R.length;
+}

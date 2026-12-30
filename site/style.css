@@ -133,3 +133,6 @@ h1{position:static}h1 img{width:min(88cqw,620px)}
 #caught .act{margin-top:18px}
 dialog{margin:auto;border-radius:16px}
 }
+/* 끝 화면 단추는 모두 같은 높이, 같은 글씨 크기 */
+#caught .act button,#stage[data-at=end] #panel button{min-height:clamp(52px,15cqw,66px);padding:0 .4em;font-size:clamp(19px,5.6cqw,26px)}
+#caught .act,#caught .two{gap:10px}

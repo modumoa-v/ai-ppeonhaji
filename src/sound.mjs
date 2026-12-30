@@ -3,13 +3,13 @@ let c, on = true, out, hum;
 export const wake = () => { try {
   if (!c) {
     c = new AudioContext({ latencyHint: .1 }); // 바쁜 기기에서도 안 끊기게 조금 미리 만들어 둔다
-    out = c.createGain(); out.gain.value = .74; // 여럿이 겹쳐도 깨지지 않게 줄이고, 거친 윗소리를 깎고, 튀는 곳을 눌러 준다
+    out = c.createGain(); out.gain.value = 1.35; // 여럿이 겹쳐도 깨지지 않게 줄이고, 거친 윗소리를 깎고, 튀는 곳을 눌러 준다
     const high = c.createBiquadFilter(), low = c.createBiquadFilter(), press = c.createDynamicsCompressor(); low.type = 'lowpass'; low.frequency.value = 4500; press.threshold.value = -5; press.knee.value = 6; press.ratio.value = 14; press.attack.value = .012; press.release.value = .3; high.type = 'highpass'; high.frequency.value = 80; // 작은 스피커를 떨게만 하는 너무 낮은 음은 덜어 낸다
     out.connect(high).connect(low).connect(press).connect(c.destination);
   }
   return c.resume();
 } catch {} };
-export const set = (v) => { on = v; if (out) out.gain.value = v ? .74 : 0; };
+export const set = (v) => { on = v; if (out) out.gain.value = v ? 1.35 : 0; };
 const tone = (f, d, { type = 'sine', v = .2, to = f, at = 0, via = out, rise = .014 } = {}) => { if (!c || !on) return; const t = c.currentTime + .03 + at, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, to), t + d); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + rise); g.gain.exponentialRampToValueAtTime(.0001, t + d); g.gain.linearRampToValueAtTime(0, t + d + .015); o.connect(g).connect(via ?? out); o.start(t); o.stop(t + d + .02); };
 // 말소리: 폰 스피커가 부드럽게 낼 수 있는 높이로, 둥글게 이어서 웅얼거린다
 export const talk = (seat, n) => { const f = [208, 330, 185, 262, 370, 233][seat]; for (let k = 0; k < Math.min(n, 5); k++) { const g = f * (1 + (k % 2) * .14); tone(g, .13, { v: .2, at: k * .095, to: g * .94, rise: .03 }); tone(g * 2, .1, { v: .035, at: k * .095, to: g * 1.9, rise: .03 }); } };
@@ -22,7 +22,7 @@ export const laugh = (n = 3) => { for (let p = 0; p < n; p++) { const f = [170, 
 // 한 사람만 작게 웃는다. 의심이 풀릴수록(v) 커진다
 export const chuckle = (seat, v) => { const f = [135, 290, 150, 230, 330, 170][seat]; for (let q = 0; q < 3; q++) tone(f * (1.1 - q * .05), .1, { type: 'triangle', v, at: .3 + q * .15, to: f * (.9 - q * .04) }); };
 // 고개 돌아가는 소리: 목에서 나는 낮은 끼익
-export const turn = (k = 0) => { tone(228 - k * 9, .26, { type: 'triangle', v: .15, to: 168 - k * 7, rise: .03 }); navigator.vibrate?.(14); };
+export const turn = (k = 0) => { tone(228 - k * 9, .26, { type: 'triangle', v: .27, to: 168 - k * 7, rise: .03 }); navigator.vibrate?.(14); };
 // 웃음이 뚝 끊긴 뒤의 울림
 export const drop = () => { quiet(); hush(); tone(1900, 1.5, { v: .018, to: 1880 }); };
 // 틀린 순간: 뚜둥

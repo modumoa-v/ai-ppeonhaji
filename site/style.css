@@ -16,7 +16,7 @@ button{font:inherit;letter-spacing:inherit;color:inherit;border:0;background:non
 #heads{position:absolute;left:0;width:100%;top:33.203%;height:27.344%}
 #heads i{position:absolute;inset:0;background-size:100% 300%;animation:ha var(--t) infinite alternate ease-in-out}
 #heads i[data-v="1"]{background-position:0 50%;animation:none}#heads i[data-v="2"]{background-position:0 100%;animation:none}
-#heads i.say{animation-duration:.16s;animation-name:say}#heads i.hold{animation-play-state:paused}
+#heads i.say{animation:say .16s infinite alternate ease-in-out!important}#heads i.hold{animation-play-state:paused}
 @keyframes ha{to{transform:scaleY(1.022)}}@keyframes say{to{transform:scaleY(1.035)}}
 .haha #cam{animation:haha .23s 3}@keyframes haha{50%{translate:0 -1.6%}}
 .still #scene{filter:saturate(.62) brightness(.93);transition:filter .5s}
@@ -43,7 +43,7 @@ h1{position:absolute;inset:7% 0 auto;color:#0a0a0a;font-size:clamp(56px,18.6cqw,
 #mine:after{content:"";position:absolute;left:50%;top:calc(100% - 3px);border:14px solid transparent;border-top-color:#fff;border-bottom:0;translate:-50% 0}
 .was{color:var(--yel);font-size:clamp(14px,4.1cqw,20px)}
 .ask{font-size:clamp(20px,6cqw,31px);line-height:1.22;text-wrap:balance}
-.fact{font-size:clamp(13px,3.7cqw,18px);opacity:.8}
+.fact{font-size:clamp(15px,4.3cqw,21px)}
 /* 들킴 */
 #caught{position:absolute;inset:0;background:var(--ink);display:flex;flex-direction:column;overflow:hidden}
 #caught[hidden]{display:none}
@@ -52,6 +52,9 @@ h1{position:absolute;inset:7% 0 auto;color:#0a0a0a;font-size:clamp(56px,18.6cqw,
 #caught .talk{position:relative;z-index:1;flex:1;margin-top:-15%;padding:0 16px calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px}
 #caught .word{max-width:100%;padding:.3em .75em .36em;border:5px solid #0a0a0a;border-radius:1.3em;background:#fff;color:#0a0a0a;font-size:clamp(23px,7.4cqw,44px);line-height:1.18;letter-spacing:-.05em;text-wrap:balance}
 #caught .verdict{font-size:clamp(16px,4.6cqw,24px);line-height:1.35;text-wrap:balance}
+#caught ul{list-style:none;padding:0;display:grid;gap:7px;font-size:clamp(16px,4.7cqw,24px);line-height:1.25;text-wrap:balance}
+#caught li small{display:block;font-size:.76em;color:var(--yel)}
+dialog dd small{opacity:.6;font-size:.8em}
 #caught .late{animation:fade .35s backwards}
 @keyframes fade{from{opacity:0;translate:0 8px}}
 #caught .act{margin-top:auto;width:100%;display:grid;gap:8px}

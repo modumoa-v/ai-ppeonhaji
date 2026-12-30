@@ -1,17 +1,14 @@
-import { ro, ra, i, eun } from './ko.mjs';
 // 여섯 자리: 0 왼쪽 앞, 1 왼쪽 가운데, 2 왼쪽 뒤, 3 오른쪽 뒤, 4 오른쪽 가운데, 5 오른쪽 앞
 export const AI = ['ChatGPT', 'Claude', 'Gemini', '구글 AI 개요', '네이버 AI 브리핑', '네이버 AI탭'];
-export const ORDER = [2, 3, 1, 4, 0, 5]; // 먼 자리부터 내 쪽으로 다가온다
 export const TIP = [[95, 560], [238, 705], [398, 728], [640, 705], [792, 715], [938, 555]];
 export const AT = [[23, 24.5], [28, 14.5], [31, 4.5], [69, 6.5], [73, 16.5], [77, 26.5]];
 const EYES = [[75, 694, 40, 38], [152, 730, 31, 33], [219, 803, 24, 21], [279, 821, 21, 19], [380, 795, 22, 16], [434, 807, 19, 14], [614, 796, 18, 15], [663, 779, 19, 16], [749, 831, 21, 19], [808, 810, 23, 20], [892, 743, 32, 27], [975, 703, 37, 31]];
-// t = "신혼여행 가기 좋은 나라" 같은 물음의 알맹이, x = 내가 한 말
 export const PLACES = [
-  { key: 'room', ask: '“막내 씨는요?”', name: '월요일 회의', eyes: EYES, say: (t, x) => `그럼 ${eun(t)} ${ro(x)} 확정하겠습니다.` },
-  { key: 'interview', ask: '“지원자님은요?”', name: '최종 면접', eyes: EYES, say: (t, x) => `${eun(t)} ${ra(x)}고요. 네, 잘 들었습니다.` },
-  { key: 'family', ask: '“우리 새 식구는요?”', name: '상견례', eyes: EYES, say: (t, x) => `그 댁에서는 ${i(t)} ${ra(x)}고 가르치셨군요.` },
-  { key: 'live', ask: '“게스트분은요?”', name: '생방송', eyes: EYES, say: (t, x) => `방금 들어온 소식입니다. ${i(t)} ${ro(x)} 밝혀졌습니다.` },
-  { key: 'alien', ask: '“지구 대표는요?”', name: '지구 대표 회의', eyes: EYES, say: (t, x) => `기록했다. 지구에서 ${eun(t)} ${x}.` },
+  { key: 'room', ask: '“막내 씨는요?”', name: '월요일 회의', eyes: EYES },
+  { key: 'interview', ask: '“지원자님은요?”', name: '최종 면접', eyes: EYES },
+  { key: 'family', ask: '“우리 새 식구는요?”', name: '상견례', eyes: EYES },
+  { key: 'live', ask: '“게스트분은요?”', name: '생방송', eyes: EYES },
+  { key: 'alien', ask: '“지구 대표는요?”', name: '지구 대표 회의', eyes: EYES },
 ];
 // 머리만 갈아 끼우는 자리(1024x1536). 세 그림의 몸과 배경은 꼭 겹친다
 export const HEADS = [

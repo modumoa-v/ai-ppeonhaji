@@ -1,7 +1,7 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
 import { RULE, deal, hand, swallow } from '../src/deal.mjs';
 const { week, rounds: R } = JSON.parse(fs.readFileSync('data/rounds.json'));
-test('얘기마다 맞는 말은 세 곳 넘게, 엉뚱한 말과 사람 함정은 아무도 안 말했다', () => { assert.match(week, /^\d{4}-\d\d-\d\d$/); for (const r of R) { assert.ok(r.n[0] >= 3 && r.n[1] >= 1 && r.n[1] <= 2 && r.n.length > 3 && r.n.slice(2).every((x) => !x), r.q); assert.equal(new Set([...r.pick, ...r.lines.map((l) => l[1])]).size, r.pick.length + r.lines.length, r.q); assert.ok(r.lines.length > 2 && new Set(r.lines.map((l) => l[0])).size === r.lines.length, r.q); } });
+test('얘기마다 맞는 말은 세 곳 넘게, 엉뚱한 말과 사람 함정은 아무도 안 말했다', () => { assert.match(week, /^\d{4}-\d\d-\d\d$/); for (const r of R) { assert.ok(r.n[0] >= 3 && r.n[1] <= 1 && r.n.length > 3 && r.n.slice(2).every((x) => !x), r.q); assert.equal(new Set([...r.pick, ...r.lines.map((l) => l[1])]).size, r.pick.length + r.lines.length, r.q); assert.ok(r.lines.length > 2 && new Set(r.lines.map((l) => l[0])).size === r.lines.length, r.q); } });
 test('한 판은 서로 다른 일곱 얘기이고 뒤로 갈수록 어렵다', () => { for (let k = 0; k < 300; k++) { const d = deal(R, Math.random, R.filter(() => Math.random() < .7).map((r) => r.id)); assert.equal(new Set(d.map((r) => r.id)).size, 7); assert.deepEqual(d.map((r) => r.lv), RULE.lv); } });
 test('다 맞히면 안 들키고, 다 틀리면 들킨다', () => { let a = [0, 0], b = [0, 0]; RULE.lv.forEach((_, n) => { a = RULE.next(...a, 0, n); b = RULE.next(...b, 1, n); }); assert.equal(a[0], 0); assert.equal(b[0], RULE.full); });
 test('빌드한 쪽: 첫 HTML에 내용과 제목, 공유 그림, GenRank 링크가 있고 키가 없다', { skip: !fs.existsSync('dist/q') }, () => {

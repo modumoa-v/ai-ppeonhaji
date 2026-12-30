@@ -28,10 +28,10 @@ export const syl = (k) => tone(200 + (k % 3) * 22, .07, { type: 'triangle', v: .
 const LOW = [0, , , -5, , 0, , 3, 5, , 3, , 0, , -2, , 0, , , -5, , 0, , 3, 7, , 6, , 5, , -5, ,], HIGH = { 5: 24, 6: 27, 13: 26, 14: 24, 21: 24, 22: 27, 23: 31, 29: 30, 30: 29 };
 let line, timer, step = 0, next = 0, beatlen = .254;
 export const pluck = (k, at) => {
-  const a = LOW[k % 32], b = HIGH[k % 32], hz = (n) => 110 * 2 ** (n / 12);
-  if (a !== undefined) { tone(hz(a), .3, { type: 'triangle', v: .3, at, via: line }); tone(hz(a) * 2, .12, { v: .07, at, via: line }); }
-  if (b !== undefined) tone(hz(b), .17, { type: 'triangle', v: .075, at, via: line });
-  if (k % 8 === 4) tone(1300, .035, { v: .06, to: 700, at, via: line });
+  const a = LOW[k % 32], b = HIGH[k % 32], hz = (n) => 220 * 2 ** (n / 12); // 폰 스피커가 낼 수 있는 높이
+  if (a !== undefined) { tone(hz(a), .3, { type: 'triangle', v: .34, at, via: line }); tone(hz(a) * 2, .14, { v: .16, at, via: line }); }
+  if (b !== undefined) tone(hz(b), .2, { type: 'triangle', v: .2, at, via: line });
+  if (k % 8 === 4) tone(1300, .04, { v: .12, to: 700, at, via: line });
 };
 export const music = (pace = 1) => {
   beatlen = .254 * pace; if (!c || line) return; line = c.createGain(); line.connect(out); next = 0;

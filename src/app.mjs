@@ -180,11 +180,13 @@ $('#try').onclick = practice;
 if (FAST > 1) window.probe = { bubble, reset, R, stack }; // 점검용
 // 첫 화면: 웃고 떠들다가 한 명씩 이쪽을 본다
 let show; const tease = async () => { for (const s of TURN) { if (at() !== 'first') return; G.turn(s); await new Promise((ok) => setTimeout(ok, 260)); } setTimeout(() => { if (at() === 'first') G.all(0); }, 1900); };
-// 그림이 뜨고 화면이 보일 때부터 첫 말이 날아온다
-const open = (k) => Promise.race([enter(k), new Promise((ok) => setTimeout(ok, 2500))]).then(() => requestAnimationFrame(() => { stage.classList.add('in'); if (at() !== 'first') return; show = setInterval(tease, 7300); setTimeout(tease, 2750); }));
+// 시작하기를 누르면 노래가 나오면서 세 마디가 날아오고, 다들 쳐다본 뒤에 끼어들기 단추가 나온다. 기다리기 싫으면 아무 데나 누른다
+const go = $('#go'), seated = () => { stage.classList.add('in'); show = setInterval(tease, 7300); };
+function begin() {
+  S.wake(); S.music(); go.disabled = true; go.textContent = '눈치껏 끼어들기'; seated(); setTimeout(tease, 2750);
+  const ready = () => { stage.classList.add('now'); go.disabled = false; go.onclick = () => play(); }; setTimeout(ready, 2900); setTimeout(() => stage.addEventListener('pointerup', () => setTimeout(ready, 60), { once: true }), 400);
+}
 const P = new URLSearchParams(location.search), sent = R.find((r) => r.id === +P.get('r'));
-if (sent) { const p = PLACES[+P.get('p')] ? +P.get('p') : 0; open(p); $('.sub').innerHTML = `<b>친구가 ${PLACES[p].name}에서 들킨 자리입니다</b>`; $('#go').textContent = '내가 앉아 보기'; $('#go').onclick = () => play({ r: sent, a: +P.get('a'), p }); } else { open(0); $('#go').onclick = () => play(); if (P.get('r')) toast('이번 주에는 빠진 얘기예요. 새 자리에 앉으세요.'); }
-// 소리는 브라우저가 첫 손길 뒤에만 내 준다. 되는 곳에서는 바로, 아니면 처음 닿는 순간부터
-const hello = () => { S.wake(); if (at() === 'first') S.music(); }; hello(); addEventListener('pointerdown', hello, { once: true }); addEventListener('keydown', hello, { once: true });
-$('#snd').onclick = (e) => { const v = e.target.getAttribute('aria-pressed') !== 'true'; e.target.setAttribute('aria-pressed', v); e.target.textContent = v ? '소리 켬' : '소리 끔'; S.set(v); };
+if (sent) { const p = PLACES[+P.get('p')] ? +P.get('p') : 0; enter(p); seated(); stage.classList.add('now'); $('.sub').innerHTML = `<b>친구가 ${PLACES[p].name}에서 들킨 자리입니다</b>`; go.textContent = '내가 앉아 보기'; go.onclick = () => play({ r: sent, a: +P.get('a'), p }); } else { enter(0); go.onclick = begin; if (P.get('r')) toast('이번 주에는 빠진 얘기예요. 새 자리에 앉으세요.'); }
+$('#snd').onclick = (e) => { const b = e.currentTarget, y = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', y); b.setAttribute('aria-label', y ? '소리 끄기' : '소리 켜기'); S.set(y); };
 $('#slow').setAttribute('aria-pressed', slow); $('#slow').onclick = (e) => { slow = !slow; store.set('slow', slow); e.target.setAttribute('aria-pressed', slow); if (slow) toast('아무리 늦어도 안 쳐다봅니다'); };

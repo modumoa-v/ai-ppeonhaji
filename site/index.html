@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#04191c">
+<title>나만 못 들었다</title>
+<meta name="description" content="졸다 깼더니 다들 대답 중이고 다음이 내 차례다. 질문은 나만 못 들었다. 앞사람 말만 듣고 눈치껏 대답해 보세요.">
+<link rel="stylesheet" href="style.css">
+<body>
+<main id="stage" data-at="first">
+  <div id="cam"><div id="scene">
+    <img id="bg" src="pic/room.webp" alt="회의실에 앉은 여섯 사람이 말없이 나를 보고 있다" width="1024" height="1536">
+    <svg id="over" viewBox="0 0 1024 1536" aria-hidden="true"></svg>
+    <div id="said"></div>
+  </div></div>
+  <div id="dusk"></div><div id="vig"></div>
+  <section id="panel" aria-live="polite">
+    <h1>나만<br>못 들었다</h1>
+    <p class="sub">다들 대답하는데, 질문을 못 들었다</p>
+    <button class="yel" id="go">눈치껏 대답하기</button>
+  </section>
+  <section id="caught" hidden></section>
+  <div id="place" hidden></div>
+  <div id="lids"><i></i><i></i></div>
+  <nav id="opt"><button id="snd" aria-pressed="true">소리 켬</button><button id="slow" aria-pressed="false">천천히</button></nav>
+</main>
+<dialog id="who"></dialog>
+<div id="toast" role="status"></div>
+<script type="module" src="app.js"></script>

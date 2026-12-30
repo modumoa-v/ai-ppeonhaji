@@ -8,7 +8,8 @@ const h = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': 
 const store = { get: (k) => { try { return JSON.parse(localStorage.getItem('mot.' + k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem('mot.' + k, JSON.stringify(v)); } catch {} } };
 let run = 0, slow = store.get('slow') ?? false;
 const FAST = +new URLSearchParams(location.search).get('빨리') || 1; // 점검용
-const wait = (ms, me = run) => new Promise((ok, no) => setTimeout(() => (me === run ? ok() : no('그만')), ms / FAST));
+let pace = 1;
+const wait = (ms, me = run) => new Promise((ok, no) => setTimeout(() => (me === run ? ok() : no('그만')), ms * pace / FAST));
 const rng = (s) => () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
 const today = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
 const HEAR = RULE.hear, FADE = RULE.late, SECS = RULE.secs, FULL = RULE.full, COST = RULE.cost;
@@ -91,6 +92,7 @@ async function meh(r, k) {
 const odd = () => ODD[doubt < 3 ? 0 : doubt < 5 ? 1 : 2][Math.random() * 2 | 0];
 // 헛다리: 웃음이 뚝 끊기고, 한 명씩 고개를 돌린다
 async function frozen(r, k) {
+  pace = 1; // 얼어붙는 순간은 서두르지 않는다
   S.drop(); stage.classList.add('still'); said.replaceChildren(); G.clear(); G.talk(-1); G.hold(); await wait(k < 0 ? 300 : 900);
   cam.style.transition = 'transform 4.5s cubic-bezier(.3,0,.4,1)'; cam.style.transform = 'scale(1.07)'; vig.style.transition = 'opacity 3s'; vig.style.opacity = .85;
   const left = TURN.slice(0, doubt < FULL ? doubt : 6).filter((s) => !G.turned(s)); for (let n = 0; n < left.length; n++) { S.turn(n); G.turn(left[n], FAST); await wait([620, 480, 360, 260, 180, 180][n]); }
@@ -131,7 +133,7 @@ async function play(one) {
   const from = one ? one.p : fresh ? 0 : (Math.random() * PLACES.length) | 0;
   try {
     for (let n = 0; n < list.length; n++) {
-      const pk = (from + (n >> 1)) % PLACES.length, r = list[n];
+      const pk = (from + (n >> 1)) % PLACES.length, r = list[n]; pace = slow ? 1 : RULE.pace(n);
       if (n === 0) await blink(async () => { clearInterval(show); panel.innerHTML = ''; at('play'); await enter(pk); reset(); await wait(420); }); else if (!(n % 2)) await place(pk);
       S.room(); const did = await sit(r, n, n === 0 && (!store.get('done') || !!one), bag);
       if (typeof did === 'string') { been(list.slice(0, n + 1)); await slid(r, did); continue; }

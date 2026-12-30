@@ -153,6 +153,26 @@ async function play(one) {
     await out(slips);
   } catch (e) { if (e !== '그만') throw e; }
 }
+// 연습 한 번: 설명 대신 쉬운 자리에서 티를 한 번 내 보고 한 번 넘겨 본다. 속으로 하는 말만 짧게 붙는다
+async function think(text) { $('.think')?.remove(); const p = document.createElement('p'); p.className = 'think'; p.textContent = text; panel.append(p); await wait(350); await Promise.race([wait(1000 + text.length * 70), tap()]); }
+async function practice() {
+  run++; S.wake(); clearInterval(show); doubt = 0; pace = 1; const r = R.find((x) => x.q.includes('배달 서비스')) ?? R.find((x) => !x.lv && x.n[0] > 4) ?? R[0];
+  let left = shuffle([0, 3].map((k) => ({ k, text: r.me[k] })), Math.random);
+  try {
+    await place(0, '깜빡 졸았다'); S.room(); S.laugh(3); await wait(500);
+    for (const [s, , line] of r.lines.slice(0, 3)) await speak(s, line, true);
+    await think(`${r.t} 얘기네.`);
+    while (left.length) {
+      const { k, text } = await choose(r, left, 0, {}); left = left.filter((x) => x.k !== k); await mine(text);
+      if (k) { doubt = 2; await frozen(r, k); await think('여섯 중 아무도 안 한 말이다. 사람인 게 티 났다.'); } else { await passed(r); await think(`AI ${NUM[r.n[0]]} 곳이 한 말이다. 안 들켰다.`); }
+      if (!left.length) break;
+      stage.classList.remove('still'); cam.style.cssText = vig.style.cssText = said.style.cssText = ''; [...said.children].slice(3).forEach((b) => b.remove()); G.clear(); stare(); panel.innerHTML = '';
+      await think(k ? '이번엔 AI가 할 만한 말로.' : '사람 티를 내면 어떻게 될까.');
+    }
+    doubt = 0; reset(); panel.innerHTML = '<p class="think">티가 쌓이면 들킨다.<br>대답이 늦어도 쳐다본다.<br>곤란한 말 하나는 삼킬 수 있다.</p><button class="yel" id="real">이제 진짜로</button>'; $('#real').onclick = () => play();
+  } catch (e) { if (e !== '그만') throw e; }
+}
+$('#try').onclick = practice;
 if (FAST > 1) window.probe = { bubble, reset, R, stack }; // 점검용
 // 첫 화면: 웃고 떠들다가 한 명씩 이쪽을 본다
 let show; const tease = async () => { for (const s of TURN) { if (at() !== 'first') return; G.turn(s); await new Promise((ok) => setTimeout(ok, 260)); } setTimeout(() => { if (at() === 'first') G.all(0); }, 1900); };

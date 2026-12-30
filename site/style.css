@@ -146,3 +146,7 @@ dialog{margin:auto;border-radius:16px}
 #mine i{visibility:hidden}
 @media(prefers-reduced-motion:reduce){.sub,.sub b{animation:none}}
 #said{position:absolute;inset:0;transform-origin:50% 42%;pointer-events:none}
+/* 속으로 하는 말 */
+.think{justify-self:center;position:relative;max-width:100%;padding:.6em 1.15em .66em;margin-bottom:16px;border-radius:1.7em;background:#dfe9e6;color:#0a0a0a;font-size:clamp(16px,4.7cqw,23px);line-height:1.4;text-wrap:balance;animation:up .25s backwards}
+.think:before,.think:after{content:"";position:absolute;left:50%;background:inherit;border-radius:50%}.think:before{width:11px;height:11px;bottom:-9px;translate:-9px 0}.think:after{width:6px;height:6px;bottom:-17px;translate:2px 0}
+button.more{text-decoration:underline;font-size:16px;opacity:1}

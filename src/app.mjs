@@ -52,6 +52,9 @@ async function speak(who, b) {
 // 내 말에 붙는 한마디는 얼굴 아래 빈 탁자에 띄운다. re는 그 사람 쪽에, low는 가운데 검게
 function bubble(who, text, cls) { said.querySelectorAll('.re,.low').forEach((b) => b.remove()); const b = make(who, text, cls); b.style.top = '61%'; if (cls === 're') { across(b, who > 2 ? 72 : 28, 3, 97); b.style.setProperty('--p', who > 2 ? '80%' : '20%'); } else b.style.left = '50%'; return b; }
 const TURN = [3, 1, 4, 2, 0, 5]; // 고개가 돌아오는 순서
+// 자리마다 나온 이름과 고른 이름을 모아 뒀다가 판이 끝나거나 나갈 때 한 번만, 누구인지 없이 보낸다(worker/pick.mjs). 연습과 점검은 안 센다
+let picks = []; const count = (end) => { const d = JSON.stringify({ end, picks }), any = picks.length; picks = []; try { if (any && FAST === 1 && !/^(localhost|127\.)/.test(location.hostname)) navigator.sendBeacon(new URL('pick', $('script[src*="app.js"]').src), d); } catch {} };
+addEventListener('pagehide', () => count(-1));
 // 한 자리. 고른 말 {k 번호, text}를 돌려준다. 못 고르면 k가 -1, 삼켜서 넘어가면 글자
 async function sit(r, n, first, bag) {
   reset(); at('play'); panel.innerHTML = ''; S.room(); S.laugh(3 - (doubt >> 1)); await wait(500);
@@ -59,7 +62,7 @@ async function sit(r, n, first, bag) {
   for (const [k, b] of lay(heard).entries()) await speak(heard[k][0], b);
   let left = hand(r, n, Math.random, heard, last[r.id]); const good = left.find((x) => !x.k); store.set('last', { ...last, [r.id]: [...(last[r.id] ?? []), ...left.map((x) => x.key)].slice(-24) });
   for (;;) {
-    const k = await choose(r, left, first ? 0 : SECS[n], bag); if (!k.gulp) return k;
+    const k = await choose(r, left, first ? 0 : SECS[n], bag); picks.push([r.id, left.map((x) => x.key), left.findIndex((x) => x.k === k.k), k.k === 0 ? 1 : 0, k.gulp ? 1 : 0]); if (!k.gulp) return k;
     // 삼켰다
     bag.gulp = false; left = left.filter((x) => x.k !== k.k); const how = swallow(k.k), who = r.id % 2 ? 1 : 4; panel.innerHTML = `<div id="mine" class="gulp">${h(k.text)}</div>`; S.gulp(); await wait(850);
     if (how === 'said') { panel.innerHTML = ''; bubble(who, good.text, 're'); G.talk(who); S.talk(who, 5); await wait(1500); G.talk(-1); return 'said'; }
@@ -149,7 +152,7 @@ async function out(slips) {
 const been = (l) => { const ids = l.map((x) => x.id); store.set('seen', [...(store.get('seen') ?? []).filter((x) => !ids.includes(x)), ...ids]); };
 async function play(one) {
   run++; S.wake(); S.quiet(); caught.hidden = true; $('#place').hidden = true; if (location.search && !one) history.replaceState(null, '', FAST > 1 ? '?빨리=' + FAST : location.pathname);
-  const day = today(), fresh = store.get('day') !== day, seen = store.get('seen') ?? [], slips = [], bag = { gulp: true }; let streak = 0; doubt = 0;
+  const day = today(), fresh = store.get('day') !== day, seen = store.get('seen') ?? [], slips = [], bag = { gulp: true }; let streak = 0; doubt = 0; picks = [];
   // 보낸 링크로 왔으면 친구가 들킨 얘기부터 앉는다
   const list = deal(R, fresh && !one ? rng(day) : Math.random, one ? [...seen, one.r.id] : seen); if (one) list.splice(0, 1, one.r); store.set('day', day);
   const from = one ? one.p : fresh ? 0 : (Math.random() * PLACES.length) | 0;
@@ -164,8 +167,9 @@ async function play(one) {
       await mine(did.text, r); store.set('done', 1); been(list.slice(0, n + 1));
       if (k === 0) await passed(r, did.other); else if (c === 1 && doubt < FULL) await meh(r, k); else await frozen(r, k);
       if (one && n === 0) { toast(one.a > 0 && r.me[one.a] ? `친구는 “${r.me[one.a]}”라고 했다` : '친구는 여기서 말을 못 했다'); await wait(900); }
-      if (doubt >= FULL) return await shown(slips, n + 1, fresh && !one);
+      if (doubt >= FULL) { count(n + 1); return await shown(slips, n + 1, fresh && !one); }
     }
+    count(0);
     await out(slips);
   } catch (e) { if (e !== '그만') throw e; }
 }

@@ -73,7 +73,12 @@ function choose(r, ks, secs, bag) {
     if (secs) { const ms = secs * 1000 / FAST; TURN.forEach((s, k) => T.push(setTimeout(() => { S.turn(k); G.turn(s, FAST); }, ms * (.45 + .5 * k / TURN.length)))); T.push(setTimeout(() => { gulp = false; stop(-1); }, ms)); }
   });
 }
-async function mine(text) { panel.innerHTML = `<div id="mine">${h(text)}</div>`; S.me(); await wait(text === '……' ? 500 : 900); }
+// 내 말은 내 입으로 하듯 한 글자씩 나온다
+async function mine(text) {
+  panel.innerHTML = `<div id="mine" aria-label="${h(text)}"><span></span><i>${h(text)}</i></div>`; const [now, rest] = $('#mine').children; S.me();
+  for (let k = 1; k <= text.length; k++) { now.textContent = text.slice(0, k); rest.textContent = text.slice(k); if (k % 5 === 4) S.syl(k); await wait(text[k - 1] === ' ' ? 60 : 34); }
+  await wait(text === '……' ? 350 : 300);
+}
 // AI에게 실제로 던진 질문을 채팅창에 치듯 보여 준다
 const topic = (r) => { const p = document.createElement('p'), me = run; p.className = 'typed'; p.setAttribute('aria-label', r.q); p.innerHTML = `<span></span><i>${h(r.q)}</i>`; panel.append(p); let k = 0; const t = setInterval(() => { if (me !== run || k >= r.q.length) return clearInterval(t); p.firstChild.textContent = r.q.slice(0, ++k); p.lastChild.textContent = r.q.slice(k); }, 28 / FAST); };
 async function passed(r, other) {
@@ -150,7 +155,7 @@ async function play(one) {
 if (FAST > 1) window.probe = { bubble, reset, R, stack }; // 점검용
 // 첫 화면: 웃고 떠들다가 한 명씩 이쪽을 본다
 let show; const tease = async () => { for (const s of TURN) { if (at() !== 'first') return; G.turn(s); await new Promise((ok) => setTimeout(ok, 260)); } setTimeout(() => { if (at() === 'first') G.all(0); }, 1900); };
-enter(0); show = setInterval(tease, 6500); setTimeout(tease, 1700);
+enter(0); show = setInterval(tease, 7300); setTimeout(tease, 2500);
 const P = new URLSearchParams(location.search), sent = R.find((r) => r.id === +P.get('r'));
 if (sent) { const p = PLACES[+P.get('p')] ? +P.get('p') : 0; enter(p); $('.sub').textContent = `친구가 ${PLACES[p].name}에서 들킨 자리입니다`; $('#go').textContent = '내가 앉아 보기'; $('#go').onclick = () => play({ r: sent, a: +P.get('a'), p }); } else { $('#go').onclick = () => play(); if (P.get('r')) toast('이번 주에는 빠진 얘기예요. 새 자리에 앉으세요.'); }
 $('#snd').onclick = (e) => { const v = e.target.getAttribute('aria-pressed') !== 'true'; e.target.setAttribute('aria-pressed', v); e.target.textContent = v ? '소리 켬' : '소리 끔'; S.set(v); };

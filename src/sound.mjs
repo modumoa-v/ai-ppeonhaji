@@ -18,3 +18,5 @@ export const turn = (k = 0) => { tone(88 - k * 5, .34, { type: 'sawtooth', v: .1
 export const drop = () => { hush(); tone(1900, 1.5, { v: .018, to: 1880 }); tone(48, 1.2, { v: .5, to: 26 }); };
 // 꿀꺽
 export const gulp = () => { tone(260, .16, { v: .3, to: 90 }); tone(120, .2, { v: .4, to: 60, at: .17 }); };
+// 내가 말하는 소리 한 토막
+export const syl = (k) => tone(200 + (k % 3) * 22, .07, { type: 'square', v: .06, to: 190 });

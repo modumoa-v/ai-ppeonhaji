@@ -83,13 +83,6 @@ h1 img{width:72cqw;height:auto;animation:pop .35s cubic-bezier(.2,1.5,.5,1)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 dialog{max-height:82dvh;overflow:auto;margin:auto auto 0;width:min(100%,520px);max-width:none;border:0;border-radius:16px 16px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));background:#fff;color:#0a0a0a}
 dialog::backdrop{background:#000a}
-dialog article{padding:0 0 14px;margin:0 0 14px;border-bottom:2px solid #0a0a0a}
-dialog h2{font-size:15.5px;line-height:1.35;opacity:.65}
-dialog .q{font-size:20px;line-height:1.3;margin:3px 0 5px}
-dialog .y{font-size:16px;line-height:1.35}
-dialog .n{font-size:14.5px;line-height:1.45;margin-top:7px;opacity:.75}
-dialog .n a{color:inherit;text-underline-offset:3px}
-dialog .yel{margin-top:16px;font-size:18px}
 dialog .line{margin-top:8px;font-size:17px;border-color:#0a0a0a;color:#0a0a0a}
 #toast{position:fixed;inset:auto 0 90px;margin:auto;width:max-content;max-width:90%;padding:.7em 1.1em;border-radius:99px;background:#fff;color:#0a0a0a;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.on{opacity:1}
@@ -148,3 +141,14 @@ dialog{margin:auto;border-radius:16px}
 .think:before,.think:after{content:"";position:absolute;left:50%;background:inherit;border-radius:50%}.think:before{width:11px;height:11px;bottom:-9px;translate:-9px 0}.think:after{width:6px;height:6px;bottom:-17px;translate:2px 0}
 /* 첫 화면에서 네모 단추는 하나뿐이다. 연습은 글자로 두되 크게, 노란 밑줄 */
 #try{justify-self:center;min-height:52px;padding:0 1em;color:#fff;font-size:clamp(18px,5.3cqw,25px);text-decoration:underline 3px var(--yel);text-underline-offset:7px}
+/* 왜 들켰지: 질문 하나에 이름 둘 */
+dialog article{padding:0 0 14px;margin:0 0 14px;border-bottom:1px solid #0002;text-align:center}
+dialog h2{font-size:15px;line-height:1.35;margin-bottom:6px;text-wrap:balance}dialog h2 a{color:inherit;opacity:.65;text-underline-offset:4px;text-decoration-thickness:1px}dialog .src{text-align:center;line-height:1.5}
+dialog article div{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+dialog article p{display:grid;gap:3px;align-content:start}dialog article small{font-size:13px;opacity:.6}
+dialog article b{font-size:clamp(20px,6vw,25px);line-height:1.2;text-wrap:balance}dialog article i{font-style:normal;font-size:17px}
+dialog article p:first-child i{color:#d92b17}
+/* 연습에서 낱말에 긋는 형광펜 */
+.think u,#said u{text-decoration:none;background:linear-gradient(var(--yel),var(--yel)) 0 92%/0 .42em no-repeat;animation:pen .32s var(--d,.3s) forwards ease-out}
+.think u:nth-of-type(2){--d:.75s}.think u:nth-of-type(3){--d:1.2s}@keyframes pen{to{background-size:100% .42em}}
+dialog .top{margin-bottom:16px;text-align:center;font-size:20px}dialog article+article small{display:none}

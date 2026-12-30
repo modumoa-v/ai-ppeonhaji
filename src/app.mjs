@@ -114,12 +114,12 @@ async function shown(slips, nth, fresh) {
   caught.hidden = false; stage.classList.add('shake'); setTimeout(() => stage.classList.remove('shake'), 320); const pk = here;
   $('#send').onclick = () => send(r, k, pk, nth, fresh); $('#again').onclick = () => play(); $('#why').onclick = () => why(slips);
 }
-// 끝난 뒤에만 까닭을 보여 준다
-const NUM = ['없음', '한', '두', '세', '네', '다섯', '여섯'], told = (r, my) => [...new Set([0, Math.max(0, my), 1])].map((k) => [r.pick[k], k]).map(([p, k]) => `${p} ${r.n[k] ? NUM[r.n[k]] + ' 곳' : '없음'}`).join(', ');
-const WHY = { '-1': () => '대답을 못 했다', 1: (r) => `이 이름을 말한 AI는 ${NUM[r.n[1]]} 곳뿐`, 2: (r) => r.re[2].replace('……', ''), 3: (r, k) => (r.d[k] > 1 ? '그럴듯했지만, 말한 AI는 없었다' : '인간은 바로 떠올려도, 말한 AI는 없었다') };
+// 끝난 뒤에만 까닭을 보여 준다: 틀린 자리마다 내가 꺼낸 이름과 AI가 꺼낸 이름, 몇 곳이 말했는지만 나란히
+const NUM = ['없음', '한', '두', '세', '네', '다섯', '여섯'];
 function why(slips) {
-  const d = $('#who'); d.innerHTML = `${slips.map(({ r, k }) => `<article><h2>${h(r.q)}</h2>${k < 0 ? '' : `<p class="q">“${h(r.me[k])}”</p>`}<p class="y">${h(WHY[Math.min(3, k)](r, k))}</p><p class="n">AI 여섯이 한 답에서 ${h(told(r, k))}. <a href="https://www.genrank.com/ko-kr/q/${r.slug}" target="_blank" rel="noopener">GenRank에서 보기</a></p></article>`).join('')}<p class="src">${data.week.replaceAll('-', '.')} 주에 AI 여섯 곳이 한 답. 대사는 지어낸 것. 출처: GenRank.com<br><a href="q/">사람은 다 아는데 AI는 안 꺼낸 이름 ${R.length}개</a></p><button class="yel" data-send>친구도 앉혀 보기</button><button class="line">닫기</button>`;
-  d.showModal(); d.scrollTop = 0; d.onclick = (e) => { if (e.target.closest('[data-send]')) $('#send').click(); else if (e.target === d || e.target.closest('.line')) d.close(); };
+  const d = $('#who'), side = (who, name, n) => `<p><small>${who}</small><b>${h(name)}</b><i>${n}</i></p>`;
+  d.innerHTML = `<p class="top">AI 여섯 중 몇 곳이 말했나</p>${slips.map(({ r, k }) => `<article><h2><a href="https://www.genrank.com/ko-kr/q/${r.slug}" target="_blank" rel="noopener" title="GenRank에서 보기">${h(r.q)}</a></h2><div>${side('나', k < 0 ? '……' : r.pick[k], k < 0 ? '대답 못 함' : r.n[k] + '곳')}${side('AI', r.pick[0], r.n[0] + '곳')}</div></article>`).join('')}<p class="src">출처: GenRank.com, ${data.week.replaceAll('-', '.')} 주. 대사는 지어낸 것</p><button class="line">닫기</button>`;
+  d.showModal(); d.scrollTop = 0; d.onclick = (e) => { if (e.target === d || e.target.closest('.line')) d.close(); };
 }
 const toast = (t) => { const e = $('#toast'); e.textContent = t; e.className = 'on'; setTimeout(() => (e.className = ''), 1800); };
 const send = (r, k, pk, nth, fresh) => give(`AI 여섯 사이에 끼었다가 ${fresh ? '오늘의 자리 ' : ''}${nth}번째 말에서 들켰다.${k < 0 ? ' 대답을 못 했다.' : ` “${r.me[k]}”`} 너는?`, new URL(`q/${r.slug}/?a=${k}&p=${pk}`, location.origin + location.pathname).href);
@@ -154,22 +154,26 @@ async function play(one) {
   } catch (e) { if (e !== '그만') throw e; }
 }
 // 연습 한 번: 설명 대신 쉬운 자리에서 티를 한 번 내 보고 한 번 넘겨 본다. 속으로 하는 말만 짧게 붙는다
-async function think(text) { $('.think')?.remove(); const p = document.createElement('p'); p.className = 'think'; p.textContent = text; panel.append(p); await wait(350); await Promise.race([wait(1000 + text.length * 70), tap()]); }
+// *낱말*에는 형광펜이 그어진다
+const pen = (t) => h(t).replace(/\*(.+?)\*/g, '<u>$1</u>');
+async function think(text) { $('.think')?.remove(); const p = document.createElement('p'); p.className = 'think'; p.innerHTML = pen(text); panel.append(p); await wait(350); await Promise.race([wait(1000 + text.length * 70), tap()]); }
 async function practice() {
   run++; S.wake(); clearInterval(show); doubt = 0; pace = 1; const r = R.find((x) => x.q.includes('배달 서비스')) ?? R.find((x) => !x.lv && x.n[0] > 4) ?? R[0];
   let left = shuffle([0, 3].map((k) => ({ k, text: r.me[k] })), Math.random);
   try {
     await place(0, '깜빡 졸았다'); S.laugh(3); await wait(500);
     for (const [s, , line] of r.lines.slice(0, 3)) await speak(s, line, true);
-    await think(`${r.t} 얘기네.`);
+    // 무엇을 듣고 알아챘는지: 들은 이름에 줄이 그어진다
+    r.lines.slice(0, 3).forEach(([, name, line], k) => { const b = said.children[k]; if (line.includes(name)) { b.innerHTML = pen(line.replace(name, `*${name}*`)); b.style.setProperty('--d', k * .28 + 's'); } });
+    await wait(1000); await think(`*${r.t}* 얘기네.`);
     while (left.length) {
       const { k, text } = await choose(r, left, 0, {}); left = left.filter((x) => x.k !== k); await mine(text);
-      if (k) { doubt = 2; await frozen(r, k); await think('여섯 중 아무도 안 한 말이다. 사람인 게 티 났다.'); } else { await passed(r); await think(`AI ${NUM[r.n[0]]} 곳이 한 말이다. 안 들켰다.`); }
+      if (k) { doubt = 2; await frozen(r, k); await think(`${r.pick[k]}? *아무도 안 꺼낸* 이름이다. 사람인 게 티 났다.`); } else { await passed(r); await think(`${r.pick[0]}! *AI ${NUM[r.n[0]]} 곳*이 꺼낸 이름이다. 안 들켰다.`); }
       if (!left.length) break;
       stage.classList.remove('still'); cam.style.cssText = vig.style.cssText = said.style.cssText = ''; [...said.children].slice(3).forEach((b) => b.remove()); G.clear(); stare(); panel.innerHTML = '';
-      await think(k ? '이번엔 AI가 할 만한 말로.' : '사람 티를 내면 어떻게 될까.');
+      await think(k ? '이번엔 *AI가 할 만한 말*로.' : '*사람 티*를 내면 어떻게 될까.');
     }
-    doubt = 0; reset(); panel.innerHTML = '<p class="think">티가 쌓이면 들킨다.<br>대답이 늦어도 쳐다본다.<br>곤란한 말 하나는 삼킬 수 있다.</p><button class="yel" id="real">이제 진짜로</button>'; $('#real').onclick = () => play();
+    doubt = 0; reset(); panel.innerHTML = '<p class="think"><u>티가 쌓이면</u> 들킨다.<br><u>대답이 늦어도</u> 쳐다본다.<br>곤란한 말 하나는 <u>삼킬 수 있다.</u></p><button class="yel" id="real">이제 진짜로</button>'; $('#real').onclick = () => play();
   } catch (e) { if (e !== '그만') throw e; }
 }
 $('#try').onclick = practice;

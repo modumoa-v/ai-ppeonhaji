@@ -26,9 +26,10 @@ export const drop = () => { quiet(); hush(); tone(1900, 1.5, { v: .018, to: 1880
 export const gulp = () => { tone(260, .16, { v: .3, to: 90 }); tone(120, .2, { v: .4, to: 60, at: .17 }); };
 // 내가 말하는 소리 한 토막
 export const syl = (k) => tone(200 + (k % 3) * 22, .07, { type: 'triangle', v: .08, to: 190 });
-// 앉아 있는 동안 방에 깔리는 웅웅거림. 노래는 첫 화면과 끝까지 버텼을 때만 나온다
-export const room = () => { quiet(); if (!c || hum) return; const o = c.createOscillator(), g = c.createGain(); o.type = 'sawtooth'; o.frequency.value = 120; g.gain.value = .0001; g.gain.setTargetAtTime(.006, c.currentTime, .08); o.connect(g).connect(out); o.start(); hum = o; };
-export const hush = () => { try { hum?.stop(); } catch {} hum = null; };
+// 앉아 있는 동안 저쪽에서 작게 웅성거린다. 거친 음(톱니, 네모)은 지지직거려서 안 쓴다. 노래는 첫 화면과 끝까지 버텼을 때만 나온다
+const murmur = () => { const f = [120, 215, 105, 150, 240, 132][(Math.random() * 6) | 0], n = 2 + ((Math.random() * 4) | 0); if (c.state === 'running') for (let k = 0; k < n; k++) tone(f * (1 + Math.random() * .18), .1, { type: 'triangle', v: .035, at: k * .12, to: f * .94 }); hum = setTimeout(murmur, 260 + Math.random() * 520); };
+export const room = () => { quiet(); if (c && !hum) murmur(); };
+export const hush = () => { clearTimeout(hum); hum = null; };
 // 살금살금 눈치 보는 곡. 낮은 줄 튕기는 소리에 높은 소리가 가끔 대꾸한다. 0이 낮은 라, 1이 반음
 const LOW = [0, , , -5, , 0, , 3, 5, , 3, , 0, , -2, , 0, , , -5, , 0, , 3, 7, , 6, , 5, , -5, ,], HIGH = { 5: 24, 6: 27, 13: 26, 14: 24, 21: 24, 22: 27, 23: 31, 29: 30, 30: 29 };
 const beatlen = .254; let line, timer, step = 0, next = 0;

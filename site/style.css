@@ -9,6 +9,8 @@ button{font:inherit;letter-spacing:inherit;color:inherit;border:0;background:non
 @media(max-width:520px){#stage{max-width:none}}
 #cam{position:absolute;inset:0 0 auto;transform-origin:50% 42%;transition:transform .5s cubic-bezier(.3,.8,.3,1)}
 #scene{position:relative;aspect-ratio:2/3}
+/* 말풍선 층은 그림과 따로 둔다. 얼굴이 다가오거나 들썩여도 글자는 안 움직인다 */
+#talks{position:absolute;inset:0 0 auto;aspect-ratio:2/3;pointer-events:none}
 #bg,#over{position:absolute;inset:0;width:100%;height:100%;display:block}
 #dusk{position:absolute;inset:92cqw 0 0;pointer-events:none;background:linear-gradient(transparent,var(--ink) 57cqw)}
 [data-at=first] #dusk{top:112cqw;background:linear-gradient(transparent,var(--ink) 37cqw)}
@@ -19,8 +21,8 @@ button{font:inherit;letter-spacing:inherit;color:inherit;border:0;background:non
 #heads i[data-v="1"]{background-position:0 50%;animation:none}#heads i[data-v="2"]{background-position:0 100%;animation:none}
 #heads i.say{animation:say .16s infinite alternate ease-in-out!important}#heads i.hold{animation-play-state:paused}
 @keyframes ha{to{transform:scaleY(1.022)}}@keyframes say{to{transform:scaleY(1.035)}}
-.haha #cam{animation:haha .23s 3}.haha #said{animation:sit .23s 3}@keyframes haha{50%{translate:0 -1.6%}}@keyframes sit{50%{translate:0 1.6%}}
-.still #scene{filter:saturate(.62) brightness(.93);transition:filter .5s}
+.haha #cam{animation:haha .23s 3}@keyframes haha{50%{translate:0 -1.6%}}
+.still #scene,.still #talks{filter:saturate(.62) brightness(.93);transition:filter .5s}
 /* 말풍선 */
 #said span{position:absolute;translate:-50% 0;width:max-content;max-width:48%;padding:.4em .75em .44em;border:3px solid #0a0a0a;border-radius:1.5em;background:#fff;color:#0a0a0a;font-size:calc(clamp(14px,4.15cqw,24px)*var(--small,1));line-height:1.18;text-align:center;text-wrap:balance;transition:top .22s;animation:pop .2s cubic-bezier(.2,1.6,.5,1)}
 #stage{container-type:inline-size}
@@ -49,8 +51,8 @@ h1 img{width:72cqw;height:auto;animation:pop .35s cubic-bezier(.2,1.5,.5,1)}
 #mine:after{content:"";position:absolute;left:50%;top:calc(100% - 3px);border:14px solid transparent;border-top-color:#fff;border-bottom:0;translate:-50% 0}
 .ask{font-size:clamp(20px,6cqw,31px);line-height:1.22;text-wrap:balance}
 .typed{justify-self:center;max-width:100%;min-height:2.5em;padding:.55em 1em .6em;border:2px solid #fff;border-radius:1.4em;font-size:clamp(17px,5cqw,26px);line-height:1.3;text-wrap:balance}
-.typed i{visibility:hidden}
-.typed span:after{content:"";border-right:.12em solid var(--yel);margin-right:-.12em;animation:cur .8s steps(2) infinite}@keyframes cur{50%{border-color:transparent}}
+.typed i{visibility:hidden;font-style:normal}#panel i.on{visibility:visible}#panel .wait,#panel .wait u{visibility:hidden;animation:none}
+.typed .cur{box-shadow:.12em 0 var(--yel);animation:cur .8s steps(2) infinite}@keyframes cur{50%{box-shadow:.12em 0 transparent}}
 .fact{font-size:clamp(15px,4.3cqw,21px)}
 /* 들킴 */
 #caught{position:absolute;inset:0;background:var(--ink);display:flex;flex-direction:column;overflow:hidden}
@@ -111,7 +113,7 @@ body.page{height:auto;overflow:auto;word-break:keep-all}html:has(.page){height:a
 @media(min-aspect-ratio:1/1) and (min-width:760px){
 #stage{--sq:min(100dvh,56vw);max-width:none;display:block}
 #cam{inset:0 auto auto 0;width:var(--sq);container-type:inline-size}
-#scene{width:var(--sq);aspect-ratio:auto;height:calc(var(--sq)*1.5)}
+#scene,#talks{width:var(--sq);aspect-ratio:auto;height:calc(var(--sq)*1.5)}#talks{inset:0 auto auto 0;container-type:inline-size}
 #dusk,[data-at=first] #dusk{inset:0 0 0 calc(var(--sq) - 1px);background:var(--ink);border-left:6px solid #0a0a0a}
 #vig{right:auto;width:var(--sq)}
 #panel,[data-at=first] #panel{inset:0 0 0 var(--sq);min-height:0;padding:40px clamp(28px,4vw,72px);align-content:center;gap:14px;container-type:inline-size}
@@ -133,7 +135,7 @@ dialog{margin:auto;border-radius:16px}
 .sub b:nth-child(1){--x:-130%;justify-self:start;animation-delay:.4s}.sub b:nth-child(2){--x:180%;justify-self:center;margin-top:-5px;animation-delay:1.3s}
 .sub b:nth-child(3){--x:-260%;position:relative;justify-self:end;margin-top:-5px;background:#0a0a0a;color:#fff;border-color:#fff;animation-delay:2.35s}.sub b:only-child{justify-self:center}
 @keyframes fly{from{opacity:0;translate:var(--x) 0}1%{opacity:1}}
-#mine i{visibility:hidden}
+#mine i{visibility:hidden;font-style:normal}
 #said{position:absolute;inset:0;transform-origin:50% 42%;pointer-events:none}
 /* 속으로 하는 말 */
 .think{justify-self:center;position:relative;max-width:100%;padding:.6em 1.15em .66em;margin-bottom:16px;border-radius:1.7em;background:#dfe9e6;color:#0a0a0a;font-size:clamp(16px,4.7cqw,23px);line-height:1.4;text-wrap:balance;animation:up .25s backwards}

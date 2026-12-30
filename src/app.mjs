@@ -12,7 +12,7 @@ let pace = 1;
 const wait = (ms, me = run) => new Promise((ok, no) => setTimeout(() => (me === run ? ok() : no('그만')), ms * pace / FAST));
 const rng = (s) => () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
 const today = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
-const HEAR = RULE.hear, FADE = RULE.late, SECS = RULE.secs, FULL = RULE.full, COST = RULE.cost;
+const HEAR = RULE.hear, SECS = RULE.secs, FULL = RULE.full, COST = RULE.cost;
 // 의심: 눈금은 안 보여 준다. 수상한 말을 한 순간에만 쌓인 만큼 쳐다보고, 다음 얘기에서는 다시 웃는다. 다섯이면 끝
 // 사람이면 바로 떠올리는데 AI는 아무도 안 꼽은 이름을 말했을 때
 const ODD = [['……방금 그거, 누가 말했어요?', '……지금 좀 이상했는데'], ['……꼭 사람처럼 말하네요', '……그건 인간들이나 하는 소린데'], ['……어디서 인간 냄새 안 나요?', '……설마 여기 인간이 있어요?']];
@@ -51,8 +51,7 @@ const TURN = [3, 1, 4, 2, 0, 5]; // 고개가 돌아오는 순서
 async function sit(r, n, first, bag) {
   reset(); at('play'); panel.innerHTML = ''; S.laugh(3 - (doubt >> 1)); await wait(500);
   const heard = shuffle(r.lines, Math.random).slice(-HEAR[n]), last = store.get('last') ?? {};
-  for (const [s, , line] of heard) { if (n >= FADE) said.replaceChildren(); await speak(s, line, n < FADE); }
-  // 뒤쪽 자리에서는 앞의 말이 지나가고, 마지막 사람 말만 고를 때까지 남는다
+  for (const [s, , line] of heard) await speak(s, line, true);
   let left = hand(r, n, Math.random, heard, last[r.id]); const good = left.find((x) => !x.k); store.set('last', { ...last, [r.id]: left.map((x) => x.k) });
   for (;;) {
     const k = await choose(r, left, first || slow ? 0 : SECS[n], bag); if (!k.gulp) return k;

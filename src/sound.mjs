@@ -1,5 +1,5 @@
 // 소리는 전부 그 자리에서 만든다
-let c, on = true, out;
+let c, on = true, out, hum;
 export const wake = () => { try {
   if (!c) {
     c = new AudioContext({ latencyHint: .1 }); // 바쁜 기기에서도 안 끊기게 조금 미리 만들어 둔다
@@ -9,7 +9,7 @@ export const wake = () => { try {
   }
   return c.resume();
 } catch {} };
-export const set = (v) => { on = v; if (out) out.gain.value = v ? 2 : 0; };
+export const set = (v) => { on = v; if (out) out.gain.value = v ? 2 : 0; if (hum) hum.way.gain.value = v ? 1 : 0; };
 const tone = (f, d, { type = 'sine', v = .2, to = f, at = 0, via = out, rise = .014 } = {}) => { if (!c || !on) return; const t = c.currentTime + .03 + at, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, to), t + d); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + rise); g.gain.exponentialRampToValueAtTime(.0001, t + d); g.gain.linearRampToValueAtTime(0, t + d + .015); o.connect(g).connect(via ?? out); o.start(t); o.stop(t + d + .02); };
 // 말소리: 폰 스피커가 부드럽게 낼 수 있는 높이로, 둥글게 이어서 웅얼거린다
 export const talk = (seat, n) => { const f = [208, 330, 185, 262, 370, 233][seat]; for (let k = 0; k < Math.min(n, 5); k++) { const g = f * (1 + (k % 2) * .14); tone(g, .13, { v: .2, at: k * .095, to: g * .94, rise: .03 }); tone(g * 2, .11, { v: .1, at: k * .095, to: g * 1.9, rise: .03 }); } };
@@ -24,13 +24,19 @@ export const chuckle = (seat, v) => { const f = [135, 290, 150, 230, 330, 170][s
 // 고개 돌아가는 소리: 목에서 나는 낮은 끼익
 export const turn = (k = 0) => { tone(228 - k * 9, .26, { type: 'triangle', v: .27, to: 168 - k * 7, rise: .03 }); navigator.vibrate?.(14); };
 // 웃음이 뚝 끊긴 뒤의 울림
-export const drop = () => { quiet(); tone(1900, 1.5, { v: .018, to: 1880 }); };
+export const drop = () => { quiet(); hush(); tone(1900, 1.5, { v: .009, to: 1880 }); };
 // 틀린 순간: 뚜둥
 export const wrong = () => { tone(311, .2, { type: 'triangle', v: .34, to: 300 }); tone(208, .75, { type: 'triangle', v: .35, to: 186, at: .17 }); tone(416, .4, { v: .1, to: 380, at: .17 }); navigator.vibrate?.([30, 50, 60]); };
 // 꿀꺽
 export const gulp = () => { tone(260, .16, { v: .3, to: 90 }); tone(120, .2, { v: .4, to: 60, at: .17 }); };
 // 내가 말하는 소리 한 토막
 export const syl = (k) => tone(200 + (k % 3) * 22, .07, { type: 'triangle', v: .08, to: 190 });
+// 앉아 있는 동안 깔리는 우우웅. 둥근 음(사인)만, 작은 스피커가 떨지 않는 높이로. 눌러 주는 장치(press)를 거치면 말소리마다 울렁거려서 곧장 내보낸다
+export const room = () => {
+  quiet(); if (!c || hum) return; const t = c.currentTime, g = c.createGain(), way = c.createGain(), l = c.createOscillator(), w = c.createGain(), os = [[196, .016], [294, .005]].map(([hz, v]) => { const o = c.createOscillator(), q = c.createGain(); o.frequency.value = hz; q.gain.value = v; o.connect(q).connect(g); o.start(t); return o; });
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + 1.2); l.frequency.value = .22; w.gain.value = .35; l.connect(w).connect(g.gain); l.start(t); way.gain.value = on ? 1 : 0; g.connect(way).connect(c.destination); hum = { g, way, os: [...os, l] };
+};
+export const hush = () => { if (!hum) return; const t = c.currentTime, { g, way, os } = hum; hum = null; way.gain.setTargetAtTime(0, t, .03); os.forEach((o) => o.stop(t + .3)); setTimeout(() => way.disconnect(), 450); };
 // 살금살금 눈치 보는 곡. 낮은 줄 튕기는 소리에 높은 소리가 가끔 대꾸한다. 0이 낮은 라, 1이 반음
 const LOW = [0, , , -5, , 0, , 3, 5, , 3, , 0, , -2, , 0, , , -5, , 0, , 3, 7, , 6, , 5, , -5, ,], HIGH = { 5: 24, 6: 27, 13: 26, 14: 24, 21: 24, 22: 27, 23: 31, 29: 30, 30: 29 };
 const beatlen = .254; let line, timer, step = 0, next = 0;
@@ -41,7 +47,7 @@ export const pluck = (k, at) => {
   if (k % 8 === 4) tone(1300, .04, { v: .12, to: 700, at, via: line });
 };
 export const music = () => {
-  if (!c || line) return; line = c.createGain(); line.gain.value = .55; line.connect(out); next = 0;
+  hush(); if (!c || line) return; line = c.createGain(); line.gain.value = .55; line.connect(out); next = 0;
   const go = () => { if (c.state !== 'running') return; if (next < c.currentTime) next = c.currentTime + .06; while (next < c.currentTime + .35) { pluck(step, next - c.currentTime + (step % 2) * beatlen * .16); step = (step + 1) % 32; next += beatlen; } };
   go(); timer = setInterval(go, 90);
 };

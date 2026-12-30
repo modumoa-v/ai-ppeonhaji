@@ -6,7 +6,7 @@ import * as S from './sound.mjs';
 const $ = (s, r = document) => r.querySelector(s), R = data.rounds, stage = $('#stage'), panel = $('#panel'), said = $('#said'), cam = $('#cam'), vig = $('#vig'), lids = $('#lids'), caught = $('#caught');
 const h = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const store = { get: (k) => { try { return JSON.parse(localStorage.getItem('mot.' + k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem('mot.' + k, JSON.stringify(v)); } catch {} } };
-let run = 0, slow = store.get('slow') ?? false;
+let run = 0;
 const FAST = +new URLSearchParams(location.search).get('빨리') || 1; // 점검용
 let pace = 1;
 const wait = (ms, me = run) => new Promise((ok, no) => setTimeout(() => (me === run ? ok() : no('그만')), ms * pace / FAST));
@@ -45,16 +45,16 @@ function bubble(who, text, cls = '', pile = false) {
   b.style.left = cx + '%'; if (pile) stack(); else if (cls) b.style.top = '61%'; else b.style.top = Math.min(y, FLOOR - tall) + '%';
   if (!cls) G.tail([cx * 10.24, (parseFloat(b.style.top) + tall) * 15.36], TIP[who]); return b;
 }
-async function speak(who, text, pile) { G.talk(who); bubble(who, text, '', pile); S.talk(who, text.length); if (Math.random() < .5 && doubt < 3) S.laugh(1); await wait(slow ? 2600 : 650 + text.length * 48); G.talk(-1); G.clear(); }
+async function speak(who, text, pile) { G.talk(who); bubble(who, text, '', pile); S.talk(who, text.length); if (Math.random() < .5 && doubt < 3) S.laugh(1); await wait(650 + text.length * 48); G.talk(-1); G.clear(); }
 const TURN = [3, 1, 4, 2, 0, 5]; // 고개가 돌아오는 순서
 // 한 자리. 고른 말 {k 번호, text}를 돌려준다. 못 고르면 k가 -1, 삼켜서 넘어가면 글자
 async function sit(r, n, first, bag) {
-  reset(); at('play'); panel.innerHTML = ''; S.laugh(3 - (doubt >> 1)); await wait(500);
+  reset(); at('play'); panel.innerHTML = ''; S.room(); S.laugh(3 - (doubt >> 1)); await wait(500);
   const heard = shuffle(r.lines, Math.random).slice(-HEAR[n]), last = store.get('last') ?? {};
   for (const [s, , line] of heard) await speak(s, line, true);
   let left = hand(r, n, Math.random, heard, last[r.id]); const good = left.find((x) => !x.k); store.set('last', { ...last, [r.id]: [...(last[r.id] ?? []), ...left.map((x) => x.key)].slice(-24) });
   for (;;) {
-    const k = await choose(r, left, first || slow ? 0 : SECS[n], bag); if (!k.gulp) return k;
+    const k = await choose(r, left, first ? 0 : SECS[n], bag); if (!k.gulp) return k;
     // 삼켰다
     bag.gulp = false; left = left.filter((x) => x.k !== k.k); const how = swallow(k.k), who = r.id % 2 ? 1 : 4; panel.innerHTML = `<div id="mine" class="gulp">${h(k.text)}</div>`; S.gulp(); await wait(850);
     if (how === 'said') { panel.innerHTML = ''; await speak(who, good.text, true); return 'said'; }
@@ -96,18 +96,19 @@ const tap = () => new Promise((ok) => stage.addEventListener('pointerdown', ok, 
 // 삼켜서 넘어간 자리: 들킨 것도 맞힌 것도 아니다
 async function slid(r, how) { stare(); S.laugh(3); panel.innerHTML = `<p class="ask">${how === 'said' ? '옆에서 먼저 말해 줬다' : '얘기가 그냥 흘러갔다'}</p>`; await wait(500); await tell(r); }
 async function meh(r, k) {
-  G.clear(); G.talk(-1); chill(.4); await wait(450); S.turn(0); for (const s of TURN.slice(0, doubt)) G.turn(s, FAST);
+  G.clear(); G.talk(-1); chill(.4); pace = 1; await wait(450); for (const [n, s] of TURN.slice(0, doubt).entries()) { if (n) await wait(420); S.turn(n); G.turn(s, FAST); }
   vig.style.transition = 'opacity 1.5s'; vig.style.opacity = .25; pace = 1; await wait(800); const who = TURN[Math.max(0, doubt - 1)], re = k === 1 ? r.re[1] : any(SOFT);
   await tell(r, () => { bubble(who, re, '', true); S.talk(who, 3); }, re.length);
 }
 let told = []; const odd = () => { const all = ODD[doubt < 3 ? 0 : doubt < 5 ? 1 : 2], left = all.filter((x) => !told.includes(x)), x = any(left.length ? left : all); told.push(x); return x; };
 // 헛다리: 웃음이 뚝 끊기고, 한 명씩 고개를 돌린다
+// 고개는 한 명씩 고른 박자로 돌아온다. 넷이 넘으면 마지막 사람만 한 박자 늦다
 async function frozen(r, k) {
   pace = 1; // 얼어붙는 순간은 서두르지 않는다
   S.drop(); stage.classList.add('still'); G.clear(); G.talk(-1); G.hold(); chill(.62); await wait(k < 0 ? 400 : 800);
   cam.style.transition = 'transform 4.5s cubic-bezier(.3,0,.4,1)'; cam.style.transform = 'scale(1.07)'; said.style.transition = cam.style.transition; said.style.transform = 'scale(.9346)'; // 얼굴만 다가오고 말은 제자리
   vig.style.transition = 'opacity 3s'; vig.style.opacity = .85;
-  const left = TURN.slice(0, doubt < FULL ? doubt : 6).filter((s) => !G.turned(s)); for (let n = 0; n < left.length; n++) { S.turn(n); G.turn(left[n], FAST); await wait([620, 480, 360, 260, 180, 180][n]); }
+  const left = TURN.slice(0, doubt < FULL ? doubt : 6).filter((s) => !G.turned(s)); for (let n = 0; n < left.length; n++) { S.turn(n); G.turn(left[n], FAST); await wait(n === left.length - 2 && n > 1 ? 850 : 520); }
   await wait(600); const re = k < 0 ? '……왜 대답이 없으세요?' : k > 2 ? odd() : r.re[2];
   await tell(r, () => { bubble(5, re, 'low'); S.talk(5, 4); }, re.length + 8);
 }
@@ -145,7 +146,7 @@ async function play(one) {
   const from = one ? one.p : fresh ? 0 : (Math.random() * PLACES.length) | 0;
   try {
     for (let n = 0; n < list.length; n++) {
-      const pk = (from + (n >> 1)) % PLACES.length, r = list[n]; pace = slow ? 1 : RULE.pace(n);
+      const pk = (from + (n >> 1)) % PLACES.length, r = list[n]; pace = RULE.pace(n);
       if (n === 0) { await place(pk, '깜빡 졸았다'); } else if (!(n % 2)) await place(pk);
       const did = await sit(r, n, n === 0 && (!store.get('done') || !!one), bag);
       if (typeof did === 'string') { been(list.slice(0, n + 1)); await slid(r, did); continue; }
@@ -167,7 +168,7 @@ async function practice() {
   run++; S.wake(); S.quiet(); told = []; doubt = 0; pace = 1; const r = R.find((x) => x.q.includes('배달 서비스')) ?? R.find((x) => !x.lv && x.n[0] > 4) ?? R[0];
   let left = shuffle([0, 3].map((k) => ({ k, text: r.me[k] })), Math.random);
   try {
-    await place(0, '깜빡 졸았다'); S.laugh(3); await wait(500);
+    await place(0, '깜빡 졸았다'); S.room(); S.laugh(3); await wait(500);
     for (const [s, , line] of r.lines.slice(0, 3)) await speak(s, line, true);
     // 무엇을 듣고 알아챘는지: 들은 이름에 줄이 그어진다
     r.lines.slice(0, 3).forEach(([, name, line], k) => { const b = said.children[k]; if (line.includes(name)) { b.innerHTML = pen(line.replace(name, `*${name}*`)); b.style.setProperty('--d', k * .28 + 's'); } });
@@ -176,7 +177,7 @@ async function practice() {
       const { k, text } = await choose(r, left, 0, {}); left = left.filter((x) => x.k !== k); await mine(text);
       if (k) { doubt = 2; await frozen(r, k); await think(`${r.pick[k]}? *아무도 안 꺼낸* 이름이다. 사람인 게 티 났다.`); } else { await passed(r); await think(`${r.pick[0]}! *AI ${NUM[r.n[0]]} 곳*이 꺼낸 이름이다. 안 들켰다.`); }
       if (!left.length) break;
-      stage.classList.remove('still'); cam.style.cssText = vig.style.cssText = said.style.cssText = ''; [...said.children].slice(3).forEach((b) => b.remove()); G.clear(); stare(); panel.innerHTML = '';
+      stage.classList.remove('still'); cam.style.cssText = vig.style.cssText = said.style.cssText = ''; [...said.children].slice(3).forEach((b) => b.remove()); G.clear(); stare(); panel.innerHTML = ''; S.room();
       await think(k ? '이번엔 *AI가 할 만한 말*로.' : '*사람 티*를 내면 어떻게 될까.');
     }
     doubt = 0; reset(); panel.innerHTML = '<p class="think"><u>티가 쌓이면</u> 들킨다.<br><u>대답이 늦어도</u> 쳐다본다.<br>곤란한 말 하나는 <u>삼킬 수 있다.</u></p><button class="yel" id="real">이제 진짜로</button>'; $('#real').onclick = () => play();
@@ -203,4 +204,3 @@ const start = (e) => { if (!e.target.closest('#opt')) begin(); };
 const P = new URLSearchParams(location.search), sent = R.find((r) => r.id === +P.get('r'));
 if (sent) { const p = PLACES[+P.get('p')] ? +P.get('p') : 0; enter(p); stage.classList.add('in', 'now'); stared(performance.now(), 4); $('.sub').innerHTML = `<b>친구가 ${PLACES[p].name}에서 들킨 자리입니다</b>`; go.textContent = '내가 앉아 보기'; go.onclick = () => play({ r: sent, a: +P.get('a'), p }); } else { enter(0); stage.addEventListener('click', start); if (P.get('r')) toast('이번 주에는 빠진 얘기예요. 새 자리에 앉으세요.'); }
 $('#snd').onclick = (e) => { const b = e.currentTarget, y = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', y); b.setAttribute('aria-label', y ? '소리 끄기' : '소리 켜기'); S.set(y); };
-$('#slow').setAttribute('aria-pressed', slow); $('#slow').onclick = (e) => { slow = !slow; store.set('slow', slow); e.target.setAttribute('aria-pressed', slow); if (slow) toast('아무리 늦어도 안 쳐다봅니다'); };

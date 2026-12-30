@@ -10,3 +10,9 @@ export const nod = () => { tone(150, .16, { type: 'triangle', v: .25, to: 120 })
 export const slam = () => { tone(110, .5, { type: 'sawtooth', v: .28, to: 34 }); tone(55, .8, { v: .6, to: 28 }); navigator.vibrate?.([70, 40, 120]); };
 export const room = () => { if (!c || !on || hum) return; const o = c.createOscillator(), g = c.createGain(); o.type = 'sawtooth'; o.frequency.value = 120; g.gain.value = .006; o.connect(g).connect(c.destination); o.start(); hum = o; };
 export const hush = () => { try { hum?.stop(); } catch {} hum = null; };
+// 하하: 짧은 소리를 내려가며 여러 번. 여러 사람이 겹친다
+export const laugh = (n = 3) => { for (let p = 0; p < n; p++) { const f = [170, 290, 135, 230, 330, 150][(Math.random() * 6) | 0], s = Math.random() * .25, k = 3 + ((Math.random() * 3) | 0); for (let q = 0; q < k; q++) tone(f * (1.12 - q * .05), .09, { type: 'triangle', v: .09, at: s + q * .13, to: f * (.9 - q * .04) }); } };
+// 고개 돌아가는 소리: 목에서 나는 낮은 끼익
+export const turn = (k = 0) => { tone(88 - k * 5, .34, { type: 'sawtooth', v: .1, to: 58 - k * 4 }); tone(44, .3, { v: .5, to: 34 }); navigator.vibrate?.(14); };
+// 웃음이 뚝 끊긴 뒤의 울림
+export const drop = () => { hush(); tone(1900, 1.5, { v: .018, to: 1880 }); tone(48, 1.2, { v: .5, to: 26 }); };

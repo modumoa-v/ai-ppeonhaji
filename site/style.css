@@ -12,10 +12,18 @@ button{font:inherit;letter-spacing:inherit;color:inherit;border:0;background:non
 #dusk{position:absolute;inset:92cqw 0 0;pointer-events:none;background:linear-gradient(transparent,var(--ink) 57cqw)}
 [data-at=first] #dusk{top:112cqw;background:linear-gradient(transparent,var(--ink) 37cqw)}
 #vig{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 38%,transparent 30%,#000 105%)}
+/* 머리 여섯 */
+#heads{position:absolute;left:0;width:100%;top:33.203%;height:27.344%}
+#heads i{position:absolute;inset:0;background-size:100% 300%;animation:ha var(--t) infinite alternate ease-in-out}
+#heads i[data-v="1"]{background-position:0 50%;animation:none}#heads i[data-v="2"]{background-position:0 100%;animation:none}
+#heads i.say{animation-duration:.16s;animation-name:say}#heads i.hold{animation-play-state:paused}
+@keyframes ha{to{transform:scaleY(1.022)}}@keyframes say{to{transform:scaleY(1.035)}}
+.haha #cam{animation:haha .23s 3}@keyframes haha{50%{translate:0 -1.6%}}
+.still #scene{filter:saturate(.62) brightness(.93);transition:filter .5s}
 /* 말풍선 */
-#said span{position:absolute;translate:-50% 0;width:max-content;max-width:48%;padding:.42em .8em .46em;border:3px solid #0a0a0a;border-radius:1.5em;background:#fff;color:#0a0a0a;font-size:clamp(15px,4.7cqw,26px);line-height:1.15;text-align:center;animation:pop .2s cubic-bezier(.2,1.6,.5,1)}
+#said span{position:absolute;translate:-50% 0;width:max-content;max-width:48%;padding:.4em .75em .44em;border:3px solid #0a0a0a;border-radius:1.5em;background:#fff;color:#0a0a0a;font-size:clamp(14px,4.15cqw,24px);line-height:1.18;text-align:center;text-wrap:balance;animation:pop .2s cubic-bezier(.2,1.6,.5,1)}
 #stage{container-type:inline-size}
-#said .psst{background:#0a0a0a;color:#fff;border-color:#fff;font-size:clamp(13px,3.9cqw,21px);max-width:60%}
+#said .low{background:#0a0a0a;color:#fff;border-color:#fff;max-width:74%;font-size:clamp(16px,4.9cqw,27px)}
 @keyframes pop{from{scale:.3;opacity:0}}
 /* 아래 판 */
 #panel{position:absolute;inset:auto 0 0;padding:0 16px calc(20px + env(safe-area-inset-bottom));display:grid;gap:10px;text-align:center;min-height:calc(100% - 134cqw);align-content:center}
@@ -28,10 +36,10 @@ h1{position:absolute;inset:7% 0 auto;color:#0a0a0a;font-size:clamp(56px,18.6cqw,
 .yel:active,.line:active{translate:0 2px;filter:brightness(.9)}
 .line{border:2px solid #fff;font-size:clamp(17px,5cqw,26px)}
 #picks{display:grid;gap:9px}
-#picks .yel{animation:up .22s backwards cubic-bezier(.2,1.3,.5,1)}
+#picks .yel{font-size:clamp(16px,4.75cqw,26px);padding:.78em .5em .82em;text-wrap:balance;animation:up .22s backwards cubic-bezier(.2,1.3,.5,1)}
 #picks .yel:nth-child(2){animation-delay:.05s}#picks .yel:nth-child(3){animation-delay:.1s}
 @keyframes up{from{translate:0 40px;opacity:0}}
-#mine{justify-self:center;position:relative;max-width:100%;padding:.3em .8em .36em;border:4px solid #0a0a0a;border-radius:1.2em;background:#fff;color:#0a0a0a;font-size:clamp(30px,10cqw,56px);line-height:1.1;animation:pop .18s cubic-bezier(.2,1.6,.5,1)}
+#mine{justify-self:center;position:relative;max-width:100%;padding:.3em .8em .36em;border:4px solid #0a0a0a;border-radius:1.2em;background:#fff;color:#0a0a0a;font-size:clamp(20px,6.2cqw,36px);line-height:1.2;text-wrap:balance;animation:pop .18s cubic-bezier(.2,1.6,.5,1)}
 #mine:after{content:"";position:absolute;left:50%;top:calc(100% - 3px);border:14px solid transparent;border-top-color:#fff;border-bottom:0;translate:-50% 0}
 .was{color:var(--yel);font-size:clamp(14px,4.1cqw,20px)}
 .ask{font-size:clamp(20px,6cqw,31px);line-height:1.22;text-wrap:balance}
@@ -42,7 +50,7 @@ h1{position:absolute;inset:7% 0 auto;color:#0a0a0a;font-size:clamp(56px,18.6cqw,
 #caught img{width:100%;height:auto;max-height:52%;object-fit:cover;object-position:50% 25%;-webkit-mask:linear-gradient(#000 72%,transparent 97%);mask:linear-gradient(#000 72%,transparent 97%);animation:slam .26s cubic-bezier(.1,.9,.2,1)}
 @keyframes slam{from{scale:1.7}}
 #caught .talk{position:relative;z-index:1;flex:1;margin-top:-15%;padding:0 16px calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px}
-#caught .word{max-width:100%;padding:.3em .75em .36em;border:5px solid #0a0a0a;border-radius:50%/50%;background:#fff;color:#0a0a0a;font-size:clamp(34px,var(--w,14cqw),84px);line-height:1.12;letter-spacing:-.06em}
+#caught .word{max-width:100%;padding:.3em .75em .36em;border:5px solid #0a0a0a;border-radius:1.3em;background:#fff;color:#0a0a0a;font-size:clamp(23px,7.4cqw,44px);line-height:1.18;letter-spacing:-.05em;text-wrap:balance}
 #caught .verdict{font-size:clamp(16px,4.6cqw,24px);line-height:1.35;text-wrap:balance}
 #caught .late{animation:fade .35s backwards}
 @keyframes fade{from{opacity:0;translate:0 8px}}
@@ -74,4 +82,4 @@ dialog .yel{margin-top:16px;font-size:18px}
 #toast{position:fixed;inset:auto 0 90px;margin:auto;width:max-content;max-width:90%;padding:.7em 1.1em;border-radius:99px;background:#fff;color:#0a0a0a;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){.shake,#caught img{animation:none}#cam{transition:none}}
-@media(max-height:720px){#caught img{max-height:43%}#caught .talk{gap:5px;margin-top:-17%}#caught .word{font-size:clamp(28px,calc(var(--w)*.82),60px)}#caught .yel{padding:.46em}#caught .line{padding:.4em}}
+@media(max-height:720px){#caught img{max-height:43%}#caught .talk{gap:5px;margin-top:-17%}#caught .word{font-size:clamp(20px,6.4cqw,32px)}#caught .yel{padding:.46em}#caught .line{padding:.4em}}

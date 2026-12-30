@@ -17,6 +17,6 @@ const ev = async (x) => { const r = await c('Runtime.evaluate', { expression: x,
 const shot = async (n) => fs.writeFileSync(`${out}/${n}.png`, Buffer.from((await c('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
 const until = async (x, ms = 15000) => { const s = Date.now(); while (Date.now() - s < ms) { if (await ev(x)) return true; await sleep(60); } console.log('안 나옴', x); return false; };
 const go = async (u) => { await c('Page.navigate', { url: base + u }); await sleep(700); };
-await c('Page.enable'); await c('Runtime.enable'); await c('Emulation.setDeviceMetricsOverride', { width: +W, height: +H, deviceScaleFactor: 1, mobile: +W < 600 });
+await c('Page.enable'); await c('Runtime.enable'); await c('Emulation.setDeviceMetricsOverride', { width: +W, height: +H, deviceScaleFactor: +(process.env.DPR ?? 1), mobile: +W < 600 });
 await (await import(pathToFileURL(steps).href)).default({ go, ev, shot, until, sleep, log: console.log });
 await quit(0);

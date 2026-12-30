@@ -81,6 +81,8 @@ async function mine(text) {
 }
 // AI에게 실제로 던진 질문을 채팅창에 치듯 보여 준다
 const topic = (r) => { const p = document.createElement('p'), me = run; p.className = 'typed'; p.setAttribute('aria-label', r.q); p.innerHTML = `<span></span><i>${h(r.q)}</i>`; panel.append(p); let k = 0; const t = setInterval(() => { if (me !== run || k >= r.q.length) return clearInterval(t); p.firstChild.textContent = r.q.slice(0, ++k); p.lastChild.textContent = r.q.slice(k); }, 28 / FAST); };
+// 틀린 순간: 내 말이 잿빛으로 식어 기울고, 화면이 덜컥하며 어두워진다.
+const chill = (dark) => { $('#mine')?.classList.add('bad'); S.wrong(); stage.classList.add('jolt'); setTimeout(() => stage.classList.remove('jolt'), 260); vig.style.transition = 'opacity .1s'; vig.style.opacity = dark; };
 async function passed(r, other) {
   const re = other ? any(SAME) : r.re[0];
   stare(); S.laugh(5); const who = TURN[5 - (r.id % 2)]; bubble(who, re, '', true); G.talk(who); stage.classList.add('haha'); setTimeout(() => stage.classList.remove('haha'), 700); topic(r);
@@ -91,18 +93,18 @@ const tap = () => new Promise((ok) => stage.addEventListener('pointerdown', ok, 
 // 삼켜서 넘어간 자리: 들킨 것도 맞힌 것도 아니다
 async function slid(r, how) { stare(); S.laugh(3); panel.innerHTML = `<p class="ask">${how === 'said' ? '옆에서 먼저 말해 줬다' : '얘기가 그냥 흘러갔다'}</p>`; topic(r); await wait(400); await Promise.race([wait(1500), tap()]); }
 async function meh(r, k) {
-  G.clear(); G.talk(-1); S.turn(0); await wait(450); for (const s of TURN.slice(0, doubt)) G.turn(s, FAST);
-  vig.style.opacity = doubt * .09; await wait(350); const who = TURN[Math.max(0, doubt - 1)]; bubble(who, k === 1 ? r.re[1] : any(SOFT), '', true); S.talk(who, 3); topic(r); await wait(400); await Promise.race([wait(2000), tap()]);
+  G.clear(); G.talk(-1); chill(.4); await wait(450); S.turn(0); for (const s of TURN.slice(0, doubt)) G.turn(s, FAST);
+  vig.style.transition = 'opacity 1.5s'; vig.style.opacity = .25; await wait(350); const who = TURN[Math.max(0, doubt - 1)]; bubble(who, k === 1 ? r.re[1] : any(SOFT), '', true); S.talk(who, 3); topic(r); await wait(400); await Promise.race([wait(2000), tap()]);
 }
 const odd = () => ODD[doubt < 3 ? 0 : doubt < 5 ? 1 : 2][Math.random() * 2 | 0];
 // 헛다리: 웃음이 뚝 끊기고, 한 명씩 고개를 돌린다
 async function frozen(r, k) {
   pace = 1; // 얼어붙는 순간은 서두르지 않는다
-  S.drop(); stage.classList.add('still'); G.clear(); G.talk(-1); G.hold(); await wait(k < 0 ? 300 : 900);
+  S.drop(); stage.classList.add('still'); G.clear(); G.talk(-1); G.hold(); chill(.62); await wait(k < 0 ? 400 : 800);
   cam.style.transition = 'transform 4.5s cubic-bezier(.3,0,.4,1)'; cam.style.transform = 'scale(1.07)'; said.style.transition = cam.style.transition; said.style.transform = 'scale(.9346)'; // 얼굴만 다가오고 말은 제자리
   vig.style.transition = 'opacity 3s'; vig.style.opacity = .85;
   const left = TURN.slice(0, doubt < FULL ? doubt : 6).filter((s) => !G.turned(s)); for (let n = 0; n < left.length; n++) { S.turn(n); G.turn(left[n], FAST); await wait([620, 480, 360, 260, 180, 180][n]); }
-  await wait(400); panel.innerHTML = ''; bubble(5, k < 0 ? '……왜 대답이 없으세요?' : k > 2 ? odd() : r.re[2], 'low'); S.talk(5, 4); await wait(700); topic(r);
+  await wait(400); bubble(5, k < 0 ? '……왜 대답이 없으세요?' : k > 2 ? odd() : r.re[2], 'low'); S.talk(5, 4); await wait(700); topic(r);
   await Promise.race([wait(2600), tap()]);
 }
 async function blink(mid) { lids.className = 'shut'; await wait(340); await mid(); lids.className = ''; await wait(260); }

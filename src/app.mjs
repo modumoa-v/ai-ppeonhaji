@@ -25,17 +25,18 @@ const pics = (k) => ['', '-heads', '-stare'].map((x) => { const i = new Image();
 async function enter(k) { here = k; const p = PLACES[k], [bg, hd] = pics(k); $('#bg').src = bg.src; G.seat($('#over'), p.eyes, $('#heads'), hd.src); if (PLACES[k + 1]) pics(k + 1); const ok = await Promise.all([bg, hd].map((i) => i.decode().then(() => true, () => false))); if (ok.includes(false)) oops(); }
 // 그림이 안 오면 검은 화면으로 두지 않고 말해 준다
 function oops() { const o = $('#oops'); run++; o.hidden = false; $('button', o).onclick = () => location.reload(); }
-function reset() { said.replaceChildren(); G.clear(); cam.style.cssText = ''; vig.style.cssText = ''; stage.classList.remove('still'); stare(); }
+function reset() { said.replaceChildren(); said.style.removeProperty('--small'); G.clear(); cam.style.cssText = ''; vig.style.cssText = ''; stage.classList.remove('still'); stare(); }
 // 의심은 속으로만 쌓인다. 얘기가 바뀌면 다들 다시 웃는다
 let doubt = 0; const stare = () => G.all(0);
-// 말풍선: 왼쪽 사람은 왼쪽 줄, 오른쪽 사람은 오른쪽 줄에 위에서부터 쌓는다. 얼굴까지 내려오면 오래된 것부터 지운다
-const TOP = 4.5, FLOOR = 34, GAP = 1.2;
+// 말풍선: 왼쪽 사람은 왼쪽 줄, 오른쪽 사람은 오른쪽 줄에 위에서부터 쌓는다
+// 자리가 모자라면 먼저 바짝 붙이고, 그래도 모자라면 글씨를 조금씩 줄인다. 한 말은 지우지 않는다
+const FLOOR = 34, WAYS = [[4.5, 1.2, 4], [4.5, 1.2, 0], [1.5, .8, 0], [1.5, .8, 0, .9], [1.5, .6, 0, .8], [1, .5, 0, .72]];
 function stack() {
-  const all = [...said.children], H = $('#scene').offsetHeight, tall = all.map((b) => b.offsetHeight / H * 100);
-  for (let from = 0; from < all.length; from++) for (const step of [4, 0]) {
-    const end = [TOP, TOP]; let last = TOP - step; const y = all.slice(from).map((b, k) => { const c = +b.dataset.side, t = Math.max(end[c], last + step); last = t; end[c] = t + tall[from + k] + GAP; return t; });
-    if (Math.max(...end) - GAP > FLOOR && from < all.length - 1) continue;
-    all.forEach((b, k) => (k < from ? b.remove() : (b.style.top = y[k - from] + '%'))); return;
+  const all = [...said.children], H = $('#scene').offsetHeight;
+  for (const [top, gap, step, small = 1] of WAYS) {
+    said.style.setProperty('--small', small); const end = [top, top]; let last = top - step;
+    const y = all.map((b) => { const c = +b.dataset.side, t = Math.max(end[c], last + step); last = t; end[c] = t + b.offsetHeight / H * 100 + gap; return t; });
+    all.forEach((b, k) => (b.style.top = y[k] + '%')); if (Math.max(...end) - gap <= FLOOR) return;
   }
 }
 function bubble(who, text, cls = '', pile = false) {
@@ -75,7 +76,7 @@ function choose(r, ks, secs, bag) {
 }
 async function mine(text) { panel.innerHTML = `<div id="mine">${h(text)}</div>`; S.me(); await wait(text === '……' ? 500 : 900); }
 // AI에게 실제로 던진 질문을 채팅창에 치듯 보여 준다
-const topic = (r) => { const p = document.createElement('p'), me = run; p.className = 'typed'; p.setAttribute('aria-label', r.q); panel.append(p); let k = 0; const t = setInterval(() => { if (me !== run || k >= r.q.length) return clearInterval(t); p.textContent = r.q.slice(0, ++k); }, 28 / FAST); };
+const topic = (r) => { const p = document.createElement('p'), me = run; p.className = 'typed'; p.setAttribute('aria-label', r.q); p.innerHTML = `<span></span><i>${h(r.q)}</i>`; panel.append(p); let k = 0; const t = setInterval(() => { if (me !== run || k >= r.q.length) return clearInterval(t); p.firstChild.textContent = r.q.slice(0, ++k); p.lastChild.textContent = r.q.slice(k); }, 28 / FAST); };
 async function passed(r, other) {
   const re = other ? any(SAME) : r.re[0];
   stare(); S.laugh(5); said.replaceChildren(); const who = TURN[5 - (r.id % 2)]; bubble(who, re); G.talk(who); stage.classList.add('haha'); setTimeout(() => stage.classList.remove('haha'), 700); topic(r);
@@ -147,6 +148,7 @@ async function play(one) {
     await out(slips);
   } catch (e) { if (e !== '그만') throw e; }
 }
+if (FAST > 1) window.probe = { bubble, reset, R, stack }; // 점검용
 // 첫 화면: 웃고 떠들다가 한 명씩 이쪽을 본다
 let show; const tease = async () => { for (const s of TURN) { if (at() !== 'first') return; G.turn(s); await new Promise((ok) => setTimeout(ok, 260)); } setTimeout(() => { if (at() === 'first') G.all(0); }, 1900); };
 enter(0); show = setInterval(tease, 6500); setTimeout(tease, 1700);

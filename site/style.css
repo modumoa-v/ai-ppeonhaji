@@ -22,7 +22,7 @@ button{font:inherit;letter-spacing:inherit;color:inherit;border:0;background:non
 .haha #cam{animation:haha .23s 3}@keyframes haha{50%{translate:0 -1.6%}}
 .still #scene{filter:saturate(.62) brightness(.93);transition:filter .5s}
 /* 말풍선 */
-#said span{position:absolute;translate:-50% 0;width:max-content;max-width:48%;padding:.4em .75em .44em;border:3px solid #0a0a0a;border-radius:1.5em;background:#fff;color:#0a0a0a;font-size:clamp(14px,4.15cqw,24px);line-height:1.18;text-align:center;text-wrap:balance;transition:top .22s;animation:pop .2s cubic-bezier(.2,1.6,.5,1)}
+#said span{position:absolute;translate:-50% 0;width:max-content;max-width:48%;padding:.4em .75em .44em;border:3px solid #0a0a0a;border-radius:1.5em;background:#fff;color:#0a0a0a;font-size:calc(clamp(14px,4.15cqw,24px)*var(--small,1));line-height:1.18;text-align:center;text-wrap:balance;transition:top .22s;animation:pop .2s cubic-bezier(.2,1.6,.5,1)}
 #stage{container-type:inline-size}
 #said .low{background:#0a0a0a;color:#fff;border-color:#fff;max-width:74%;font-size:clamp(16px,4.9cqw,27px)}
 @keyframes pop{from{scale:.3;opacity:0}}
@@ -48,8 +48,9 @@ h1 img{width:72cqw;height:auto;animation:pop .35s cubic-bezier(.2,1.5,.5,1)}
 #mine{justify-self:center;position:relative;max-width:100%;padding:.3em .8em .36em;border:4px solid #0a0a0a;border-radius:1.2em;background:#fff;color:#0a0a0a;font-size:clamp(20px,6.2cqw,36px);line-height:1.2;text-wrap:balance;animation:pop .18s cubic-bezier(.2,1.6,.5,1)}
 #mine:after{content:"";position:absolute;left:50%;top:calc(100% - 3px);border:14px solid transparent;border-top-color:#fff;border-bottom:0;translate:-50% 0}
 .ask{font-size:clamp(20px,6cqw,31px);line-height:1.22;text-wrap:balance}
-.typed{justify-self:center;max-width:100%;min-height:2.5em;padding:.55em 1em .6em;border:2px solid #fff;border-radius:1.4em;font-size:clamp(17px,5cqw,26px);line-height:1.3;text-align:left;text-wrap:balance}
-.typed:after{content:"";display:inline-block;width:.12em;height:1em;margin-left:.12em;vertical-align:-.14em;background:var(--yel);animation:cur .8s steps(2) infinite}@keyframes cur{50%{opacity:0}}
+.typed{justify-self:center;max-width:100%;min-height:2.5em;padding:.55em 1em .6em;border:2px solid #fff;border-radius:1.4em;font-size:clamp(17px,5cqw,26px);line-height:1.3;text-wrap:balance}
+.typed i{visibility:hidden}
+.typed span:after{content:"";border-right:.12em solid var(--yel);margin-right:-.12em;animation:cur .8s steps(2) infinite}@keyframes cur{50%{border-color:transparent}}
 .fact{font-size:clamp(15px,4.3cqw,21px)}
 /* 들킴 */
 #caught{position:absolute;inset:0;background:var(--ink);display:flex;flex-direction:column;overflow:hidden}

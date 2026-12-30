@@ -51,7 +51,7 @@ async function sit(r, n, first, bag) {
   reset(); at('play'); panel.innerHTML = ''; S.laugh(3 - (doubt >> 1)); await wait(500);
   const heard = shuffle(r.lines, Math.random).slice(-HEAR[n]), last = store.get('last') ?? {};
   for (const [s, , line] of heard) { if (n >= FADE) said.replaceChildren(); await speak(s, line, n < FADE); }
-  if (n >= FADE) said.replaceChildren();
+  // 뒤쪽 자리에서는 앞의 말이 지나가고, 마지막 사람 말만 고를 때까지 남는다
   let left = hand(r, n, Math.random, heard, last[r.id]); const good = left.find((x) => !x.k); store.set('last', { ...last, [r.id]: left.map((x) => x.k) });
   for (;;) {
     const k = await choose(r, left, first || slow ? 0 : SECS[n], bag); if (!k.gulp) return k;

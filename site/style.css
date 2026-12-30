@@ -19,11 +19,12 @@ button{font:inherit;letter-spacing:inherit;color:inherit;border:0;background:non
 #heads i[data-v="1"]{background-position:0 50%;animation:none}#heads i[data-v="2"]{background-position:0 100%;animation:none}
 #heads i.say{animation:say .16s infinite alternate ease-in-out!important}#heads i.hold{animation-play-state:paused}
 @keyframes ha{to{transform:scaleY(1.022)}}@keyframes say{to{transform:scaleY(1.035)}}
-.haha #cam{animation:haha .23s 3}@keyframes haha{50%{translate:0 -1.6%}}
+.haha #cam{animation:haha .23s 3}.haha #said{animation:sit .23s 3}@keyframes haha{50%{translate:0 -1.6%}}@keyframes sit{50%{translate:0 1.6%}}
 .still #scene{filter:saturate(.62) brightness(.93);transition:filter .5s}
 /* 말풍선 */
 #said span{position:absolute;translate:-50% 0;width:max-content;max-width:48%;padding:.4em .75em .44em;border:3px solid #0a0a0a;border-radius:1.5em;background:#fff;color:#0a0a0a;font-size:calc(clamp(14px,4.15cqw,24px)*var(--small,1));line-height:1.18;text-align:center;text-wrap:balance;transition:top .22s;animation:pop .2s cubic-bezier(.2,1.6,.5,1)}
 #stage{container-type:inline-size}
+#said .yet{visibility:hidden;animation:none}#said .re{max-width:74%;font-size:clamp(16px,4.7cqw,26px)}#said .re:before{content:"";position:absolute;left:var(--p,50%);bottom:calc(100% - 1px);border:11px solid transparent;border-top:0;border-bottom:13px solid #0a0a0a;translate:-50% 0}#said .re:after{content:"";position:absolute;left:var(--p,50%);bottom:calc(100% - 2px);border:7px solid transparent;border-top:0;border-bottom:9px solid #fff;translate:-50% 0}
 #said .low{background:#0a0a0a;color:#fff;border-color:#fff;max-width:74%;font-size:clamp(16px,4.9cqw,27px)}
 @keyframes pop{from{scale:.3;opacity:0}}
 /* 아래 판 */
@@ -164,3 +165,4 @@ dialog .top{margin-bottom:16px;text-align:center;font-size:20px}dialog article+a
 /* 틀린 순간 */
 #mine.bad{background:#59686b;color:#e9f0ee;rotate:-2.5deg;translate:0 -4px;transition:background .12s,color .12s,rotate .3s cubic-bezier(.3,2.2,.5,1),translate .3s cubic-bezier(.3,2.2,.5,1)}#mine.bad:after{border-top-color:#59686b;transition:border-color .12s}
 .jolt{animation:jolt .24s linear}@keyframes jolt{20%{translate:-7px 3px}45%{translate:6px -3px}70%{translate:-3px 2px}}
+@media(min-aspect-ratio:1/1) and (min-width:760px){#said .re,#said .low{top:56.5%!important}}

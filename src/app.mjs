@@ -30,7 +30,7 @@ function reset() { said.replaceChildren(); said.style.cssText = ''; G.clear(); c
 let doubt = 0; const stare = () => G.all(0);
 // 말풍선: 왼쪽 사람은 왼쪽 줄, 오른쪽 사람은 오른쪽 줄에 위에서부터 쌓는다
 // 자리가 모자라면 먼저 바짝 붙이고, 그래도 모자라면 글씨를 조금씩 줄인다. 한 말은 지우지 않는다
-const FLOOR = 34, WAYS = [[4.5, 1.2, 4], [4.5, 1.2, 0], [1.5, .8, 0], [1.5, .8, 0, .9], [1.5, .6, 0, .8], [1, .5, 0, .72]];
+const FLOOR = 34, WAYS = [[4.5, 1.2, 4], [4.5, 1.2, 0], [3, .8, 0], [3, .8, 0, .92], [2.8, .6, 0, .85], [2.6, .5, 0, .78], [2.6, .4, 0, .7]];
 function stack() {
   const all = [...said.children], H = $('#scene').offsetHeight;
   for (const [top, gap, step, small = 1] of WAYS) {
@@ -39,27 +39,32 @@ function stack() {
     all.forEach((b, k) => (b.style.top = y[k] + '%')); if (Math.max(...end) - gap <= FLOOR) return;
   }
 }
-function bubble(who, text, cls = '', pile = false) {
-  const b = document.createElement('span'), [x, y] = AT[who], side = who > 2 ? 1 : 0; b.textContent = text; b.className = cls; b.dataset.side = side; said.append(b);
-  const box = $('#scene'), w = b.offsetWidth / box.offsetWidth * 50, tall = b.offsetHeight / box.offsetHeight * 100, cx = cls ? 50 : side ? Math.min(99 - w, Math.max(50.6 + w, x)) : Math.max(1 + w, Math.min(49.4 - w, x));
-  b.style.left = cx + '%'; if (pile) stack(); else if (cls) b.style.top = '61%'; else b.style.top = Math.min(y, FLOOR - tall) + '%';
-  if (!cls) G.tail([cx * 10.24, (parseFloat(b.style.top) + tall) * 15.36], TIP[who]); return b;
+// 앞사람들 말은 처음부터 자리를 다 잡아 두고 하나씩 나타나게 한다. 한 번 뜬 말풍선은 밀리지도 줄지도 않는다
+const make = (who, text, cls) => { const b = document.createElement('span'); b.textContent = text; b.className = cls; b.dataset.side = who > 2 ? 1 : 0; said.append(b); return b; };
+const across = (b, x, lo, hi) => { const w = b.offsetWidth / $('#scene').offsetWidth * 50; b.style.left = Math.min(hi - w, Math.max(lo + w, x)) + '%'; };
+function lay(lines) {
+  const all = lines.map(([who, , text]) => make(who, text, 'yet')); stack();
+  all.forEach((b, k) => { const [x] = AT[lines[k][0]]; b.dataset.side > 0 ? across(b, x, 50.6, 99) : across(b, x, 1, 49.4); }); return all;
 }
-async function speak(who, text, pile) { G.talk(who); bubble(who, text, '', pile); S.talk(who, text.length); if (Math.random() < .5 && doubt < 3) S.laugh(1); await wait(650 + text.length * 48); G.talk(-1); G.clear(); }
+async function speak(who, b) {
+  const box = $('#scene'), text = b.textContent; b.className = ''; G.tail([parseFloat(b.style.left) * 10.24, (parseFloat(b.style.top) + b.offsetHeight / box.offsetHeight * 100) * 15.36], TIP[who]); G.talk(who); S.talk(who, text.length); if (Math.random() < .5 && doubt < 3) S.laugh(1); await wait(650 + text.length * 48); G.talk(-1); G.clear();
+}
+// 내 말에 얹는 한마디는 얼굴 아래 빈 탁자에 띄운다. re는 그 사람 쪽에, low는 가운데 검게
+function bubble(who, text, cls) { said.querySelectorAll('.re,.low').forEach((b) => b.remove()); const b = make(who, text, cls); b.style.top = '61%'; if (cls === 're') { across(b, who > 2 ? 72 : 28, 3, 97); b.style.setProperty('--p', who > 2 ? '80%' : '20%'); } else b.style.left = '50%'; return b; }
 const TURN = [3, 1, 4, 2, 0, 5]; // 고개가 돌아오는 순서
 // 한 자리. 고른 말 {k 번호, text}를 돌려준다. 못 고르면 k가 -1, 삼켜서 넘어가면 글자
 async function sit(r, n, first, bag) {
   reset(); at('play'); panel.innerHTML = ''; S.room(); S.laugh(3 - (doubt >> 1)); await wait(500);
   const heard = shuffle(r.lines, Math.random).slice(-HEAR[n]), last = store.get('last') ?? {};
-  for (const [s, , line] of heard) await speak(s, line, true);
+  for (const [k, b] of lay(heard).entries()) await speak(heard[k][0], b);
   let left = hand(r, n, Math.random, heard, last[r.id]); const good = left.find((x) => !x.k); store.set('last', { ...last, [r.id]: [...(last[r.id] ?? []), ...left.map((x) => x.key)].slice(-24) });
   for (;;) {
     const k = await choose(r, left, first ? 0 : SECS[n], bag); if (!k.gulp) return k;
     // 삼켰다
     bag.gulp = false; left = left.filter((x) => x.k !== k.k); const how = swallow(k.k), who = r.id % 2 ? 1 : 4; panel.innerHTML = `<div id="mine" class="gulp">${h(k.text)}</div>`; S.gulp(); await wait(850);
-    if (how === 'said') { panel.innerHTML = ''; await speak(who, good.text, true); return 'said'; }
+    if (how === 'said') { panel.innerHTML = ''; bubble(who, good.text, 're'); G.talk(who); S.talk(who, 5); await wait(1500); G.talk(-1); return 'said'; }
     if (how === 'over') return 'over';
-    G.turn(who, FAST); S.turn(1); bubble(who, '방금 뭐라고 하려고 했어요?', '', true); await wait(1300);
+    G.turn(who, FAST); S.turn(1); const ask = bubble(who, '방금 뭐라고 하려고 했어요?', 're'); await wait(1500); ask.remove();
   }
 }
 // 셋(다시 고를 때는 둘) 중에 하나. 삼키기를 누르면 고른 말을 삼킨다
@@ -89,16 +94,16 @@ const chill = (dark) => { $('#mine')?.classList.add('bad'); S.wrong(); stage.cla
 async function passed(r, other) {
   const re = other ? any(SAME) : r.re[0];
   stare(); S.laugh(5); const who = TURN[5 - (r.id % 2)]; stage.classList.add('haha'); setTimeout(() => stage.classList.remove('haha'), 700); pace = 1; await wait(700);
-  await tell(r, () => { bubble(who, re, '', true); G.talk(who); S.talk(who, 5); }, re.length);
+  await tell(r, () => { bubble(who, re, 're'); G.talk(who); S.talk(who, 5); }, re.length);
 }
 const tap = () => new Promise((ok) => stage.addEventListener('pointerdown', ok, { once: true }));
 // 애매한 말: 웃음이 살짝 식고 한 사람이 쳐다본다
 // 삼켜서 넘어간 자리: 들킨 것도 맞힌 것도 아니다
 async function slid(r, how) { stare(); S.laugh(3); panel.innerHTML = `<p class="ask">${how === 'said' ? '옆에서 먼저 말해 줬다' : '얘기가 그냥 흘러갔다'}</p>`; await wait(500); await tell(r); }
 async function meh(r, k) {
-  G.clear(); G.talk(-1); chill(.4); pace = 1; await wait(450); for (const [n, s] of TURN.slice(0, doubt).entries()) { if (n) await wait(420); S.turn(n); G.turn(s, FAST); }
+  G.clear(); G.talk(-1); chill(.4); pace = 1; await wait(450); for (const [n, s] of TURN.slice(0, doubt).entries()) { if (n) await wait(560); S.turn(n); G.turn(s, FAST); }
   vig.style.transition = 'opacity 1.5s'; vig.style.opacity = .25; pace = 1; await wait(800); const who = TURN[Math.max(0, doubt - 1)], re = k === 1 ? r.re[1] : any(SOFT);
-  await tell(r, () => { bubble(who, re, '', true); S.talk(who, 3); }, re.length);
+  await tell(r, () => { bubble(who, re, 're'); S.talk(who, 3); }, re.length);
 }
 let told = []; const odd = () => { const all = ODD[doubt < 3 ? 0 : doubt < 5 ? 1 : 2], left = all.filter((x) => !told.includes(x)), x = any(left.length ? left : all); told.push(x); return x; };
 // 헛다리: 웃음이 뚝 끊기고, 한 명씩 고개를 돌린다
@@ -108,7 +113,7 @@ async function frozen(r, k) {
   S.drop(); stage.classList.add('still'); G.clear(); G.talk(-1); G.hold(); chill(.62); await wait(k < 0 ? 400 : 800);
   cam.style.transition = 'transform 4.5s cubic-bezier(.3,0,.4,1)'; cam.style.transform = 'scale(1.07)'; said.style.transition = cam.style.transition; said.style.transform = 'scale(.9346)'; // 얼굴만 다가오고 말은 제자리
   vig.style.transition = 'opacity 3s'; vig.style.opacity = .85;
-  const left = TURN.slice(0, doubt < FULL ? doubt : 6).filter((s) => !G.turned(s)); for (let n = 0; n < left.length; n++) { S.turn(n); G.turn(left[n], FAST); await wait(n === left.length - 2 && n > 1 ? 850 : 520); }
+  const left = TURN.slice(0, doubt < FULL ? doubt : 6).filter((s) => !G.turned(s)); for (let n = 0; n < left.length; n++) { S.turn(n); G.turn(left[n], FAST); await wait(n === left.length - 2 && n > 1 ? 1000 : 640); }
   await wait(600); const re = k < 0 ? '……왜 대답이 없으세요?' : k > 2 ? odd() : r.re[2];
   await tell(r, () => { bubble(5, re, 'low'); S.talk(5, 4); }, re.length + 8);
 }
@@ -116,9 +121,11 @@ async function blink(mid) { lids.className = 'shut'; await wait(340); await mid(
 async function place(k, word = '또 졸았다') { await blink(async () => { at('play'); reset(); panel.innerHTML = ''; const p = $('#place'); p.innerHTML = `<small>${word}</small>${PLACES[k].name}`; p.hidden = false; lids.className = ''; await Promise.all([enter(k), wait(1150)]); lids.className = 'shut'; await wait(300); p.hidden = true; }); }
 // 다 쳐다봤다. 여기 여섯은 전부 AI고, 사람은 나뿐이었다
 async function shown(slips, nth, fresh) {
-  at('caught'); S.slam(); const p = PLACES[here], worst = slips.reduce((a, b) => (COST(b.r, b.k) >= COST(a.r, a.k) ? b : a)), { r, k } = worst;
-  caught.innerHTML = `<img src="pic/${p.key}-stare.webp" alt="여섯 사람이 얼굴을 들이밀고 나를 쳐다본다"><div class="talk"><div class="word">너, 인간이지?</div><p class="nth">${fresh ? '오늘의 자리, ' : ''}${nth}번째 말에서 들킴</p><p class="ask late" style="animation-delay:.9s">${k < 0 ? '……' : `“${h(r.me[k])}”`}</p><div class="act late" style="animation-delay:1.5s"><button class="yel" id="send">친구도 앉혀 보기</button><div class="two"><button class="line" id="why">왜 들켰지?</button><button class="line" id="again">다시 하기</button></div><p class="src">출처: <a href="https://www.genrank.com/ko-kr/q/${r.slug}" target="_blank" rel="noopener">GenRank.com</a></p></div></div>`;
-  caught.hidden = false; stage.classList.add('shake'); setTimeout(() => stage.classList.remove('shake'), 320); const pk = here;
+  // 얼굴 그림이 다 준비된 뒤에 바꾼다. 먼저 바꾸면 그림 자리가 비어 글자가 위에 비친다
+  const p = PLACES[here], face = new Image(); face.alt = '여섯 사람이 얼굴을 들이밀고 나를 쳐다본다'; face.src = `pic/${p.key}-stare.webp`; await Promise.race([face.decode().catch(() => {}), wait(1500)]);
+  at('caught'); S.slam(); const worst = slips.reduce((a, b) => (COST(b.r, b.k) >= COST(a.r, a.k) ? b : a)), { r, k } = worst;
+  caught.innerHTML = `<div class="talk"><div class="word">너, 인간이지?</div><p class="nth late" style="animation-delay:.55s">${fresh ? '오늘의 자리, ' : ''}${nth}번째 말에서 들킴</p><p class="ask late" style="animation-delay:.9s">${k < 0 ? '……' : `“${h(r.me[k])}”`}</p><div class="act late" style="animation-delay:1.5s"><button class="yel" id="send">친구도 앉혀 보기</button><div class="two"><button class="line" id="why">왜 들켰지?</button><button class="line" id="again">다시 하기</button></div><p class="src">출처: <a href="https://www.genrank.com/ko-kr/q/${r.slug}" target="_blank" rel="noopener">GenRank.com</a></p></div></div>`;
+  caught.prepend(face); caught.hidden = false; stage.classList.add('shake'); setTimeout(() => stage.classList.remove('shake'), 320); const pk = here;
   $('#send').onclick = () => send(r, k, pk, nth, fresh); $('#again').onclick = () => play(); $('#why').onclick = () => why(slips);
 }
 // 끝난 뒤에만 까닭을 보여 준다: 틀린 자리마다 내가 꺼낸 이름과 AI가 꺼낸 이름, 몇 곳이 말했는지만 나란히
@@ -169,7 +176,7 @@ async function practice() {
   let left = shuffle([0, 3].map((k) => ({ k, text: r.me[k] })), Math.random);
   try {
     await place(0, '깜빡 졸았다'); S.room(); S.laugh(3); await wait(500);
-    for (const [s, , line] of r.lines.slice(0, 3)) await speak(s, line, true);
+    for (const [k, b] of lay(r.lines.slice(0, 3)).entries()) await speak(r.lines[k][0], b);
     // 무엇을 듣고 알아챘는지: 들은 이름에 줄이 그어진다
     r.lines.slice(0, 3).forEach(([, name, line], k) => { const b = said.children[k]; if (line.includes(name)) { b.innerHTML = pen(line.replace(name, `*${name}*`)); b.style.setProperty('--d', k * .28 + 's'); } });
     await wait(1000); await think(`*${r.t}* 얘기네.`);
@@ -184,7 +191,7 @@ async function practice() {
   } catch (e) { if (e !== '그만') throw e; }
 }
 $('#try').onclick = practice;
-if (FAST > 1) window.probe = { bubble, reset, R, stack }; // 점검용
+if (FAST > 1) window.probe = { bubble, reset, R, lay }; // 점검용
 // 첫 화면: 누르면 노래와 웃음이 나오면서 두 마디가 천천히 날아온다. 셋째 마디에 다 멈추고, 뭐지 싶을 때 한 사람씩 이쪽을 본다.
 // 한참 쳐다보다가, 먼저 본 사람부터 한 명씩 의심을 거두고 다시 웃는다. SAY는 대사가 멈추는 때, LOOK은 눈이 마주치는 때, BACK은 고개를 거두는 때(초)
 const SAY = [1.3, 3.3, 5.4], LOOK = [6.7, 7.4, 8, 8.5, 8.95, 10], BACK = [12.6, 13.4, 14.1, 14.7, 15.2, 17];

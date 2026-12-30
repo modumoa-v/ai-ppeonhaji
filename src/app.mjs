@@ -118,7 +118,7 @@ async function shown(slips, nth, fresh) {
 const NUM = ['없음', '한', '두', '세', '네', '다섯', '여섯'], told = (r, my) => [...new Set([0, Math.max(0, my), 1])].map((k) => [r.pick[k], k]).map(([p, k]) => `${p} ${r.n[k] ? NUM[r.n[k]] + ' 곳' : '없음'}`).join(', ');
 const WHY = { '-1': () => '대답을 못 했다', 1: (r) => `이 이름을 말한 AI는 ${NUM[r.n[1]]} 곳뿐`, 2: (r) => r.re[2].replace('……', ''), 3: (r, k) => (r.d[k] > 1 ? '그럴듯했지만, 말한 AI는 없었다' : '인간은 바로 떠올려도, 말한 AI는 없었다') };
 function why(slips) {
-  const d = $('#who'); d.innerHTML = `${slips.map(({ r, k }) => `<article><h2>${h(r.q)}</h2>${k < 0 ? '' : `<p class="q">“${h(r.me[k])}”</p>`}<p class="y">${h(WHY[Math.min(3, k)](r, k))}</p><p class="n">AI 여섯이 한 답에서 ${h(told(r, k))}. <a href="https://www.genrank.com/ko-kr/q/${r.slug}" target="_blank" rel="noopener">GenRank에서 보기</a></p></article>`).join('')}<p class="src">${data.week.replaceAll('-', '.')} 주에 AI 여섯 곳이 한 답. 대사는 지어낸 것. 출처: GenRank.com</p><button class="yel" data-send>친구도 앉혀 보기</button><button class="line">닫기</button>`;
+  const d = $('#who'); d.innerHTML = `${slips.map(({ r, k }) => `<article><h2>${h(r.q)}</h2>${k < 0 ? '' : `<p class="q">“${h(r.me[k])}”</p>`}<p class="y">${h(WHY[Math.min(3, k)](r, k))}</p><p class="n">AI 여섯이 한 답에서 ${h(told(r, k))}. <a href="https://www.genrank.com/ko-kr/q/${r.slug}" target="_blank" rel="noopener">GenRank에서 보기</a></p></article>`).join('')}<p class="src">${data.week.replaceAll('-', '.')} 주에 AI 여섯 곳이 한 답. 대사는 지어낸 것. 출처: GenRank.com<br><a href="q/">사람은 다 아는데 AI는 안 꺼낸 이름 ${R.length}개</a></p><button class="yel" data-send>친구도 앉혀 보기</button><button class="line">닫기</button>`;
   d.showModal(); d.scrollTop = 0; d.onclick = (e) => { if (e.target.closest('[data-send]')) $('#send').click(); else if (e.target === d || e.target.closest('.line')) d.close(); };
 }
 const toast = (t) => { const e = $('#toast'); e.textContent = t; e.className = 'on'; setTimeout(() => (e.className = ''), 1800); };
@@ -141,7 +141,7 @@ async function play(one) {
     for (let n = 0; n < list.length; n++) {
       const pk = (from + (n >> 1)) % PLACES.length, r = list[n]; pace = slow ? 1 : RULE.pace(n);
       if (n === 0) { clearInterval(show); await place(pk, '깜빡 졸았다'); } else if (!(n % 2)) await place(pk);
-      S.room(); const did = await sit(r, n, n === 0 && (!store.get('done') || !!one), bag);
+      const did = await sit(r, n, n === 0 && (!store.get('done') || !!one), bag);
       if (typeof did === 'string') { been(list.slice(0, n + 1)); await slid(r, did); continue; }
       const k = did.k, c = COST(r, k, n);
       [doubt, streak] = RULE.next(doubt, streak, c, n); if (k) slips.push({ r, k }); // 두 번 이어서 잘 넘기면 한 사람이 고개를 돌린다
@@ -159,7 +159,7 @@ async function practice() {
   run++; S.wake(); clearInterval(show); doubt = 0; pace = 1; const r = R.find((x) => x.q.includes('배달 서비스')) ?? R.find((x) => !x.lv && x.n[0] > 4) ?? R[0];
   let left = shuffle([0, 3].map((k) => ({ k, text: r.me[k] })), Math.random);
   try {
-    await place(0, '깜빡 졸았다'); S.room(); S.laugh(3); await wait(500);
+    await place(0, '깜빡 졸았다'); S.laugh(3); await wait(500);
     for (const [s, , line] of r.lines.slice(0, 3)) await speak(s, line, true);
     await think(`${r.t} 얘기네.`);
     while (left.length) {

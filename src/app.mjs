@@ -108,10 +108,10 @@ async function shown(slips, nth, fresh) {
 }
 // 끝난 뒤에만 까닭을 보여 준다
 const NUM = ['없음', '한', '두', '세', '네', '다섯', '여섯'], told = (r, my) => [...new Set([0, Math.max(0, my), 1])].map((k) => [r.pick[k], k]).map(([p, k]) => `${p} ${r.n[k] ? NUM[r.n[k]] + ' 곳' : '없음'}`).join(', ');
-const WHY = { '-1': () => '대답을 못 했다', 1: (r) => `이 이름을 말한 AI는 ${NUM[r.n[1]]} 곳뿐`, 2: (r) => r.re[2].replace('……', ''), 3: (r, k) => (r.d[k] > 2 ? '그럴듯했지만, 말한 AI는 없었다' : '인간은 바로 떠올려도, 말한 AI는 없었다') };
+const WHY = { '-1': () => '대답을 못 했다', 1: (r) => `이 이름을 말한 AI는 ${NUM[r.n[1]]} 곳뿐`, 2: (r) => r.re[2].replace('……', ''), 3: (r, k) => (r.d[k] > 1 ? '그럴듯했지만, 말한 AI는 없었다' : '인간은 바로 떠올려도, 말한 AI는 없었다') };
 function why(slips) {
-  const d = $('#who'); d.innerHTML = `${slips.map(({ r, k }) => `<article><h2>${h(r.q)}</h2>${k < 0 ? '' : `<p class="q">“${h(r.me[k])}”</p>`}<p class="y">${h(WHY[Math.min(3, k)](r, k))}</p><p class="n"><a href="https://www.genrank.com/ko-kr/q/${r.slug}" target="_blank" rel="noopener">AI 여섯이 한 답</a>에서 ${h(told(r, k))}</p></article>`).join('')}<p class="src">${data.week.replaceAll('-', '.')} 주에 AI 여섯 곳이 한 답. 대사는 지어낸 것. 출처: GenRank.com</p><button class="yel">닫기</button>`;
-  d.showModal(); d.scrollTop = 0; d.onclick = (e) => { if (e.target === d || e.target.closest('.yel')) d.close(); };
+  const d = $('#who'); d.innerHTML = `${slips.map(({ r, k }) => `<article><h2>${h(r.q)}</h2>${k < 0 ? '' : `<p class="q">“${h(r.me[k])}”</p>`}<p class="y">${h(WHY[Math.min(3, k)](r, k))}</p><p class="n">AI 여섯이 한 답에서 ${h(told(r, k))}. <a href="https://www.genrank.com/ko-kr/q/${r.slug}" target="_blank" rel="noopener">GenRank에서 보기</a></p></article>`).join('')}<p class="src">${data.week.replaceAll('-', '.')} 주에 AI 여섯 곳이 한 답. 대사는 지어낸 것. 출처: GenRank.com</p><button class="yel" data-send>친구도 앉혀 보기</button><button class="line">닫기</button>`;
+  d.showModal(); d.scrollTop = 0; d.onclick = (e) => { if (e.target.closest('[data-send]')) $('#send').click(); else if (e.target === d || e.target.closest('.line')) d.close(); };
 }
 const toast = (t) => { const e = $('#toast'); e.textContent = t; e.className = 'on'; setTimeout(() => (e.className = ''), 1800); };
 const send = (r, k, pk, nth, fresh) => give(`AI 여섯 사이에 끼었다가 ${fresh ? '오늘의 자리 ' : ''}${nth}번째 말에서 들켰다.${k < 0 ? ' 대답을 못 했다.' : ` “${r.me[k]}”`} 너는?`, new URL(`q/${r.slug}/?a=${k}&p=${pk}`, location.origin + location.pathname).href);

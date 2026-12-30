@@ -1,9 +1,11 @@
 // data/talk.mjs(사람이 쓴 대사) + raw/table.json(AI가 실제로 한 답) → data/rounds.json. node tools/rounds.mjs
+// HARD: 주제를 숨기고 다른 AI 둘에게 풀려 봤을 때 하나라도 속은 얘기
 // 네 사람 말에 나온 이름은 그 자리 AI가 정말로 답한 이름이어야 한다. 내 말 셋은 몇 곳이 말했는지로 의심이 갈린다
 import fs from 'node:fs';
 import TALK from '../data/talk.mjs';
 import HUMAN from '../data/human.mjs';
 import { AI } from '../src/places.mjs';
+const HARD = new Set(['신혼여행 갈 나라', '은퇴하고 살 도시', '사회초년생이 자취할 동네', '키우기 좋은 큰 개', '한국 공포 영화', '한국 로맨스 영화', '가족이랑 볼 한국 영화', '홍콩 영화', '설레는 로맨스 드라마', '옛날부터 유명한 웹툰', '고장 안 나는 자동차', '맛있는 시리얼', '제일 맛있는 아이스크림', '숙소 예약하는 앱', '볼 만한 뮤지컬']);
 const T = new Map(JSON.parse(fs.readFileSync('raw/table.json')).map((r) => [r.q, r])), bad = [], out = [];
 const FILE = new Map(fs.readdirSync('raw/latest').map((f) => [JSON.parse(fs.readFileSync('raw/latest/' + f)).question?.slug, 'raw/latest/' + f])), norm2 = (s) => s.toLowerCase().replace(/[^가-힣a-z0-9]/g, '');
 const norm = (s) => s.toLowerCase().replace(/\(.*?\)/g, '').replace(/[^가-힣a-z0-9]/g, ''), hash = (s) => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return 1000 + (h % 89000); };
@@ -21,7 +23,7 @@ for (const [i, [q, t, says, mine, ok, meh, no]] of TALK.entries()) {
   if (!H.line.includes(H.name) || H.line.length > 27) bad.push('사람 함정 말 ' + H.line);
   if (M.some((m) => m.name === H.name) || L.some((l) => l.name === H.name)) bad.push(`겹침 ${q} / ${H.name}`);
   M.push({ ...H, hit: [] }); n.push(0);
-  out.push({ id: hash(r.slug), slug: r.slug, q, t, lines: L.map((l, k) => [seats[k], l.name, l.line]), me: M.map((m) => m.line), pick: M.map((m) => m.name), n, re: [ok, meh, no] });
+  out.push({ id: hash(r.slug), slug: r.slug, q, t, lines: L.map((l, k) => [seats[k], l.name, l.line]), me: M.map((m) => m.line), pick: M.map((m) => m.name), n, re: [ok, meh, no], ...(HARD.has(t) && { hard: 1 }) });
 }
 if (new Set(out.map((r) => r.id)).size !== out.length) bad.push('번호 겹침');
 fs.writeFileSync('data/rounds.json', '{"week":"2026-12-27","rounds":[\n' + out.map((r) => JSON.stringify(r)).join(',\n') + '\n]}\n');

@@ -11,9 +11,14 @@ const wait = (ms, me = run) => new Promise((ok, no) => setTimeout(() => (me === 
 const rng = (s) => () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
 const shuffle = (a, f) => { a = [...a]; for (let k = a.length - 1; k > 0; k--) { const j = (f() * (k + 1)) | 0; [a[k], a[j]] = [a[j], a[k]]; } return a; };
 const today = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
-// 열 번 끼어든다. 처음 세 번은 네 사람 말을 다 듣고, 뒤로 가면 셋만 듣는다
-const TURNS = 10, HEAR = (n) => (n < 3 ? 4 : 3);
-function deal(f, skip = []) { const p = shuffle(R, f); return [...p.filter((r) => !skip.includes(r.id)), ...p.filter((r) => skip.includes(r.id))].slice(0, TURNS); }
+// 열 번 끼어든다. 뒤로 갈수록 듣는 말이 줄고(HEAR), 지나간 말풍선은 사라지고(FADE), 보기는 더 그럴듯해지고(MIX), 짧아진다(SECS)
+const TURNS = 10, HEAR = [4, 4, 4, 3, 3, 3, 3, 2, 2, 2], FADE = 5, SECS = [12, 11, 10, 9, 8.5, 8, 7, 6.5, 6, 5.5];
+const MIX = (n) => (n < 2 ? [0, 1, 2] : n < 5 ? [0, 2, 3] : [0, 1, 3]);
+// 안 해 본 얘기부터 열 개. 헷갈리는 얘기(hard)는 뒤로 보낸다
+function deal(f, skip = []) {
+  const p = shuffle(R, f), q = [...p.filter((r) => !skip.includes(r.id)), ...p.filter((r) => skip.includes(r.id))], hard = q.filter((r) => r.hard).slice(0, 4);
+  return [...q.filter((r) => !r.hard).slice(0, TURNS - hard.length), ...hard];
+}
 // 의심: 눈금은 안 보여 준다. 수상한 말을 한 순간에만 쌓인 만큼 쳐다보고, 다음 얘기에서는 다시 웃는다. 여섯이면 끝
 const FULL = 6, COST = { 0: 0, 1: 1, 2: 3, 3: 2, '-1': 2 };
 // 사람이면 바로 떠올리는데 AI는 아무도 안 꼽은 이름을 말했을 때
@@ -31,9 +36,10 @@ const TURN = [3, 1, 4, 2, 0, 5]; // 고개가 돌아오는 순서
 // 한 자리. 고른 번호(0 잘 맞음, 1 애매함, 2 헛다리)를 돌려준다. 못 고르면 -1
 async function sit(r, n, first) {
   reset(); at('play'); panel.innerHTML = ''; S.laugh(3 - (doubt >> 1)); await wait(500);
-  for (const [s, , line] of r.lines.slice(-HEAR(n))) await speak(s, line);
-  const secs = first || slow ? 0 : [12, 11, 10.5, 10, 9.5, 9, 8.5, 8, 7.5, 7][n];
-  panel.innerHTML = `<h2>${PLACES[here].ask}</h2><div id="picks">${shuffle([0, 3, 1 + (Math.random() * 2 | 0)], Math.random).map((k) => `<button class="yel" data-k="${k}">${h(r.me[k])}</button>`).join('')}</div>`;
+  for (const [s, , line] of r.lines.slice(-HEAR[n])) { if (n >= FADE) said.replaceChildren(); await speak(s, line); }
+  if (n >= FADE) said.replaceChildren();
+  const secs = first || slow ? 0 : SECS[n];
+  panel.innerHTML = `<h2>${PLACES[here].ask}</h2><div id="picks">${shuffle(MIX(n), Math.random).map((k) => `<button class="yel" data-k="${k}">${h(r.me[k])}</button>`).join('')}</div>`;
   const me = run;
   return new Promise((done, no) => {
     const T = []; const stop = (k) => { T.forEach(clearTimeout); panel.onclick = null; me === run ? done(k) : no('그만'); };
@@ -43,7 +49,8 @@ async function sit(r, n, first) {
   });
 }
 async function mine(text) { panel.innerHTML = `<div id="mine">${h(text)}</div>`; S.me(); await wait(text === '……' ? 500 : 900); }
-const topic = (r) => { panel.innerHTML += `<p class="ask">${h(r.t)}</p>`; };
+// AI에게 실제로 던진 질문을 채팅창에 치듯 보여 준다
+const topic = (r) => { const p = document.createElement('p'), me = run; p.className = 'typed'; p.setAttribute('aria-label', r.q); panel.append(p); let k = 0; const t = setInterval(() => { if (me !== run || k >= r.q.length) return clearInterval(t); p.textContent = r.q.slice(0, ++k); }, 28 / FAST); };
 async function passed(r) {
   stare(); S.laugh(5); said.replaceChildren(); const who = TURN[5 - (r.id % 2)]; bubble(who, r.re[0]); G.talk(who); stage.classList.add('haha'); setTimeout(() => stage.classList.remove('haha'), 700); topic(r);
   await wait(400); await Promise.race([wait(1500 + r.re[0].length * 50), tap()]);
@@ -75,7 +82,7 @@ async function shown(slips) {
 // 끝난 뒤에만 까닭을 보여 준다
 const WHY = { '-1': () => '대답을 못 했다', 1: (r) => `이 이름을 말한 AI는 ${r.n[1]}곳뿐`, 2: (r) => r.re[2].replace('……', ''), 3: () => '인간은 바로 떠올려도, 말한 AI는 없었다' };
 function why(slips) {
-  const d = $('#who'); d.innerHTML = `${slips.map(({ r, k }) => `<article><h2>${h(r.t)}</h2>${k < 0 ? '' : `<p class="q">“${h(r.me[k])}”</p>`}<p class="y">${h(WHY[k](r))}</p><p class="n"><a href="https://www.genrank.com/ko-kr/q/${r.slug}" target="_blank" rel="noopener">AI들의 답</a>: ${h([r.pick[0], ...r.lines.map((l) => l[1])].join(', '))}</p></article>`).join('')}<p class="src">${data.week.replaceAll('-', '.')} 주에 AI 여섯 곳이 한 답. 대사는 지어낸 것. 출처: GenRank.com</p><button class="yel">닫기</button>`;
+  const d = $('#who'); d.innerHTML = `${slips.map(({ r, k }) => `<article><h2>${h(r.q)}</h2>${k < 0 ? '' : `<p class="q">“${h(r.me[k])}”</p>`}<p class="y">${h(WHY[k](r))}</p><p class="n"><a href="https://www.genrank.com/ko-kr/q/${r.slug}" target="_blank" rel="noopener">AI들의 답</a>: ${h([r.pick[0], ...r.lines.map((l) => l[1])].join(', '))}</p></article>`).join('')}<p class="src">${data.week.replaceAll('-', '.')} 주에 AI 여섯 곳이 한 답. 대사는 지어낸 것. 출처: GenRank.com</p><button class="yel">닫기</button>`;
   d.showModal(); d.scrollTop = 0; d.onclick = (e) => { if (e.target === d || e.target.closest('.yel')) d.close(); };
 }
 const toast = (t) => { const e = $('#toast'); e.textContent = t; e.className = 'on'; setTimeout(() => (e.className = ''), 1800); };
@@ -83,8 +90,8 @@ const send = (r, k, pk) => give(k < 0 ? `${r.t} 얘기하는데 말을 못 해�
 async function give(text, url) { try { if (navigator.share) return await navigator.share({ text, url }); await navigator.clipboard.writeText(`${text}\n${url}`); toast('복사했어요. 친구한테 붙여 넣으세요.'); } catch (e) { if (e.name !== 'AbortError') toast('복사가 안 됐어요.'); } }
 async function out(slips) {
   at('end'); doubt = 0; reset(); S.laugh(6);
-  panel.innerHTML = '<div id="mine">이쯤 되면 내가 AI</div><p class="ask">끝까지 안 들켰다</p><button class="yel" id="send">친구도 앉혀 보기</button><button class="line" id="again">다시 하기</button><p class="src">출처: <a href="https://www.genrank.com" target="_blank" rel="noopener">GenRank.com</a></p>';
-  $('#again').onclick = () => play(); $('#send').onclick = () => give('AI 여섯 사이에서 인간인 거 끝까지 안 들켰다. 이쯤 되면 내가 AI.', location.origin + location.pathname);
+  panel.innerHTML = '<div id="mine">AI 하는 말 뻔하지</div><p class="ask">끝까지 안 들켰다</p><button class="yel" id="send">친구도 앉혀 보기</button><button class="line" id="again">다시 하기</button><p class="src">출처: <a href="https://www.genrank.com" target="_blank" rel="noopener">GenRank.com</a></p>';
+  $('#again').onclick = () => play(); $('#send').onclick = () => give('AI 여섯 사이에서 인간인 거 끝까지 안 들켰다. AI 하는 말 뻔하지.', location.origin + location.pathname);
 }
 async function play(one) {
   run++; S.wake(); caught.hidden = true; $('#place').hidden = true; if (location.search && !one) history.replaceState(null, '', FAST > 1 ? '?빨리=' + FAST : location.pathname);
@@ -97,7 +104,7 @@ async function play(one) {
       const pk = (from + (n >> 1)) % PLACES.length, r = list[n];
       if (n === 0) await blink(async () => { clearInterval(show); panel.innerHTML = ''; at('play'); await enter(pk); reset(); await wait(420); }); else if (!(n % 2)) await place(pk);
       S.room(); const k = await sit(r, n, n === 0 && (!store.get('done') || !!one));
-      streak = k ? 0 : streak + 1; doubt = Math.min(FULL, Math.max(0, doubt + COST[k] - (streak && streak % 2 === 0 ? 1 : 0))); if (k) slips.push({ r, k }); // 두 번 이어서 잘 넘기면 한 사람이 고개를 돌린다
+      streak = k ? 0 : streak + 1; doubt = Math.min(FULL, Math.max(0, doubt + COST[k] + (k > 0 && n >= FADE ? 1 : 0) - (streak && streak % 2 === 0 ? 1 : 0))); if (k) slips.push({ r, k }); // 두 번 이어서 잘 넘기면 한 사람이 고개를 돌린다
       await mine(k < 0 ? '……' : r.me[k]); store.set('done', 1); store.set('seen', [...seen, ...list.slice(0, n + 1).map((x) => x.id)].slice(-Math.floor(R.length * .7)));
       if (k === 0) await passed(r); else if (k === 1 && doubt < FULL) await meh(r); else await frozen(r, k);
       if (one && n === 0) { toast(one.a > 0 && r.me[one.a] ? `친구는 “${r.me[one.a]}”라고 했다` : '친구는 여기서 말을 못 했다'); await wait(900); }

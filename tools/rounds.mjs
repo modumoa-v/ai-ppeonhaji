@@ -1,15 +1,17 @@
 // data/talk.mjs(사람이 쓴 대사) + raw/table.json(AI가 실제로 한 답) → data/rounds.json. node tools/rounds.mjs
+const TALK = [...ONE.map((t, i) => [...t, HUMAN[i]]), ...TWO.map((t) => { const [name, line, more] = t[7].split('|'); return [...t.slice(0, 7), { name, line, more: more.split(' ').filter(Boolean) }]; })];
 // HARD: 주제를 숨기고 다른 AI 둘에게 풀려 봤을 때 하나라도 속은 얘기
 // 네 사람 말에 나온 이름은 그 자리 AI가 정말로 답한 이름이어야 한다. 내 말 셋은 몇 곳이 말했는지로 의심이 갈린다
 import fs from 'node:fs';
-import TALK from '../data/talk.mjs';
+import ONE from '../data/talk.mjs';
+import TWO from '../data/talk2.mjs';
 import HUMAN from '../data/human.mjs';
 import { AI } from '../src/places.mjs';
-const HARD = new Set(['신혼여행 갈 나라', '은퇴하고 살 도시', '사회초년생이 자취할 동네', '키우기 좋은 큰 개', '한국 공포 영화', '한국 로맨스 영화', '가족이랑 볼 한국 영화', '홍콩 영화', '설레는 로맨스 드라마', '옛날부터 유명한 웹툰', '고장 안 나는 자동차', '맛있는 시리얼', '제일 맛있는 아이스크림', '숙소 예약하는 앱', '볼 만한 뮤지컬']);
+const HARD = new Set(['은퇴하고 살 도시', '사회초년생이 자취할 동네', '키우기 좋은 큰 개', '해외 마라톤 대회', '한국 공포 영화', '한국 로맨스 영화', '가족이랑 볼 한국 영화', '홍콩 영화', '설레는 로맨스 드라마', '옛날부터 유명한 웹툰', '고장 안 나는 자동차', '맛있는 시리얼', '제일 맛있는 아이스크림', '숙소 예약하는 앱', '볼 만한 뮤지컬', '신혼여행 갈 나라', '애니 처음 보는 사람한테 권할 것', '가족이 같이 키울 강아지', '기내식 맛있는 항공사', '재밌는 사극', '어른이 봐도 좋은 애니', '게임하는 예능']);
 const T = new Map(JSON.parse(fs.readFileSync('raw/table.json')).map((r) => [r.q, r])), bad = [], out = [];
 const FILE = new Map(fs.readdirSync('raw/latest').map((f) => [JSON.parse(fs.readFileSync('raw/latest/' + f)).question?.slug, 'raw/latest/' + f])), norm2 = (s) => s.toLowerCase().replace(/[^가-힣a-z0-9]/g, '');
 const norm = (s) => s.toLowerCase().replace(/\(.*?\)/g, '').replace(/[^가-힣a-z0-9]/g, ''), hash = (s) => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return 1000 + (h % 89000); };
-for (const [i, [q, t, says, mine, ok, meh, no]] of TALK.entries()) {
+for (const [i, [q, t, says, mine, ok, meh, no, H]] of TALK.entries()) {
   const r = T.get(q); if (!r) { bad.push('없는 질문 ' + q); continue; }
   const read = (x) => { const [k, line] = x.split('|'), [name, raw = name] = k.split('='); if (!line.includes(name)) bad.push(`말에 이름 없음 ${x}`); if (line.length > 27) bad.push('긴 말 ' + line); const hit = AI.map((a, s) => ((r.by[a] ?? []).some((n) => norm(n) === norm(raw) || (raw !== name && norm(n).startsWith(norm(raw)))) ? s : -1)).filter((s) => s >= 0); return { name, line, hit }; };
   const L = says.map(read), M = mine.map(read);
@@ -18,7 +20,7 @@ for (const [i, [q, t, says, mine, ok, meh, no]] of TALK.entries()) {
   if (!fit(0, [])) { bad.push(`자리가 안 맞음 ${q} / ${L.map((l) => l.name + l.hit.length).join(' ')}`); continue; }
   const n = M.map((m) => m.hit.length); if (n[0] < 3 || n[1] < 1 || n[1] > 2 || n[2] !== 0) bad.push(`몇 곳이 말했나 ${q} / ${M.map((m) => m.name + m.hit.length).join(' ')}`);
   // 사람 함정: 답 이름에도, 답변 본문에도 한 번도 없어야 한다
-  const H = HUMAN[i], d = JSON.parse(fs.readFileSync(FILE.get(r.slug))), all = d.responses.map((x) => norm2((x.response_text ?? '') + ' ' + (x.entities ?? []).map((e) => e.name).join(' ')));
+  const d = JSON.parse(fs.readFileSync(FILE.get(r.slug))), all = d.responses.map((x) => norm2((x.response_text ?? '') + ' ' + (x.entities ?? []).map((e) => e.name).join(' ')));
   for (const w of [H.name, ...H.more]) if (all.some((x) => x.includes(norm2(w)))) bad.push(`AI도 말한 이름 ${q} / ${w}`);
   if (!H.line.includes(H.name) || H.line.length > 27) bad.push('사람 함정 말 ' + H.line);
   if (M.some((m) => m.name === H.name) || L.some((l) => l.name === H.name)) bad.push(`겹침 ${q} / ${H.name}`);

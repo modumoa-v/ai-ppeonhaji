@@ -143,7 +143,7 @@ async function play(one) {
       if (n === 0) { clearInterval(show); await place(pk, '깜빡 졸았다'); } else if (!(n % 2)) await place(pk);
       S.room(); const did = await sit(r, n, n === 0 && (!store.get('done') || !!one), bag);
       if (typeof did === 'string') { been(list.slice(0, n + 1)); await slid(r, did); continue; }
-      const k = did.k, c = COST(r, k);
+      const k = did.k, c = COST(r, k, n);
       [doubt, streak] = RULE.next(doubt, streak, c, n); if (k) slips.push({ r, k }); // 두 번 이어서 잘 넘기면 한 사람이 고개를 돌린다
       await mine(did.text); store.set('done', 1); been(list.slice(0, n + 1));
       if (k === 0) await passed(r, did.other); else if (c === 1 && doubt < FULL) await meh(r, k); else await frozen(r, k);
@@ -156,7 +156,7 @@ async function play(one) {
 if (FAST > 1) window.probe = { bubble, reset, R, stack }; // 점검용
 // 첫 화면: 웃고 떠들다가 한 명씩 이쪽을 본다
 let show; const tease = async () => { for (const s of TURN) { if (at() !== 'first') return; G.turn(s); await new Promise((ok) => setTimeout(ok, 260)); } setTimeout(() => { if (at() === 'first') G.all(0); }, 1900); };
-enter(0); show = setInterval(tease, 7300); setTimeout(tease, 2500);
+enter(0); show = setInterval(tease, 7300); setTimeout(tease, 2750);
 const P = new URLSearchParams(location.search), sent = R.find((r) => r.id === +P.get('r'));
 if (sent) { const p = PLACES[+P.get('p')] ? +P.get('p') : 0; enter(p); $('.sub').textContent = `친구가 ${PLACES[p].name}에서 들킨 자리입니다`; $('#go').textContent = '내가 앉아 보기'; $('#go').onclick = () => play({ r: sent, a: +P.get('a'), p }); } else { $('#go').onclick = () => play(); if (P.get('r')) toast('이번 주에는 빠진 얘기예요. 새 자리에 앉으세요.'); }
 $('#snd').onclick = (e) => { const v = e.target.getAttribute('aria-pressed') !== 'true'; e.target.setAttribute('aria-pressed', v); e.target.textContent = v ? '소리 켬' : '소리 끔'; S.set(v); };

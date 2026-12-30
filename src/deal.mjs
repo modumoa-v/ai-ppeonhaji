@@ -4,8 +4,8 @@
 const full = 5, late = 3;
 export const RULE = {
   late, full, want: [1, 1, 2, 2, 3, 3, 3],
-  // 그럴듯한 말일수록 덜 의심한다. 못 고르면 -1
-  cost: (r, k) => (k < 0 ? 2 : k < 3 ? [0, 1, 3][k] : r.d[k] > 2 ? 1 : 2),
+  // 앞쪽(late 전)에서는 그럴듯한 말을 덜 의심한다. 못 고르면 -1
+  cost: (r, k, n = 0) => (k < 0 ? 2 : k < 3 ? [0, 1, 3][k] : r.d[k] > 2 && n < late ? 1 : 2),
   lv: [0, 0, 1, 1, 2, 2, 2], hear: [4, 4, 3, 2, 2, 2, 2], secs: [13, 11, 10, 9, 8, 7, 6.5],
   // 말과 웃음의 빠르기: 자리마다 3%씩, 모르게 빨라진다
   pace: (n) => 1 - .03 * n,
@@ -22,10 +22,12 @@ export function deal(R, f, skip = []) {
 }
 // 한 자리에 내놓을 말 셋: 맞는 말 하나, 사람 말 둘. 첫 자리는 하나가 엉뚱하다
 // 맞는 말은 아직 안 들려준 동료 말로 바뀌기도 한다. 다시 만난 얘기에서는 전에 덜 나온 말부터 나온다
+// 뒤쪽(late)에서는 맞는 말은 덜 유명한 것, 사람 말은 더 유명한 것부터 나온다. 유명한 이름만 찍으면 들킨다 (r.w, l[4]: 얼마나 알려졌나 1~5)
 // used: 이 얘기에서 여태 내놓은 말의 이름(key)들
 export function hand(r, n, f, heard = [], used = []) {
   const times = (key) => used.filter((x) => x === key).length;
-  const goods = shuffle([{ k: 0, text: r.me[0], key: r.pick[0] }, ...r.lines.filter((l) => l[3] >= 3 && !heard.includes(l)).map((l) => ({ k: 0, text: l[2], key: l[1], other: true }))], f).sort((a, b) => times(a.key) - times(b.key));
-  const far = (k) => times(r.pick[k]) * 1.5 + Math.abs(r.d[k] - RULE.want[n]), hum = shuffle(r.me.map((_, k) => k).slice(3), f).sort((a, b) => far(a) - far(b));
+  const hard = n >= RULE.late ? 1 : 0;
+  const goods = shuffle([{ k: 0, text: r.me[0], key: r.pick[0], w: r.w[0] }, ...r.lines.filter((l) => l[3] >= 3 && !heard.includes(l)).map((l) => ({ k: 0, text: l[2], key: l[1], w: l[4], other: true }))], f).sort((a, b) => times(a.key) - times(b.key) + hard * (a.w - b.w));
+  const far = (k) => times(r.pick[k]) * 1.5 + Math.abs(r.d[k] - RULE.want[n]) - hard * r.w[k] * .7, hum = shuffle(r.me.map((_, k) => k).slice(3), f).sort((a, b) => far(a) - far(b));
   return shuffle([goods[0], ...(n ? [...hum, 1] : [2, ...hum]).slice(0, 2).map((k) => ({ k, text: r.me[k], key: r.pick[k] }))], f);
 }

@@ -21,10 +21,11 @@ export function deal(R, f, skip = []) {
   return RULE.lv.map((v) => { const k = q.findIndex((r) => r.lv === v); return q.splice(Math.max(0, k), 1)[0]; });
 }
 // 한 자리에 내놓을 말 셋: 맞는 말 하나, 사람 말 둘. 첫 자리는 하나가 엉뚱하다
-// 맞는 말은 아직 안 들려준 동료 말로 바뀌기도 하고, 사람 말은 지난번에 안 나온 것부터 나온다
-export function hand(r, n, f, heard = [], last = []) {
-  const spare = r.lines.filter((l) => l[3] >= 3 && !heard.includes(l)), own = f() * (spare.length + 1) | 0;
-  const good = own ? { k: 0, text: spare[own - 1][2], other: true } : { k: 0, text: r.me[0] };
-  const far = (k) => last.includes(k) * 10 + Math.abs(r.d[k] - RULE.want[n]), hum = shuffle(r.me.map((_, k) => k).slice(3), f).sort((a, b) => far(a) - far(b));
-  return shuffle([good, ...(n ? [...hum, 1] : [2, ...hum]).slice(0, 2).map((k) => ({ k, text: r.me[k] }))], f);
+// 맞는 말은 아직 안 들려준 동료 말로 바뀌기도 한다. 다시 만난 얘기에서는 전에 덜 나온 말부터 나온다
+// used: 이 얘기에서 여태 내놓은 말의 이름(key)들
+export function hand(r, n, f, heard = [], used = []) {
+  const times = (key) => used.filter((x) => x === key).length;
+  const goods = shuffle([{ k: 0, text: r.me[0], key: r.pick[0] }, ...r.lines.filter((l) => l[3] >= 3 && !heard.includes(l)).map((l) => ({ k: 0, text: l[2], key: l[1], other: true }))], f).sort((a, b) => times(a.key) - times(b.key));
+  const far = (k) => times(r.pick[k]) * 1.5 + Math.abs(r.d[k] - RULE.want[n]), hum = shuffle(r.me.map((_, k) => k).slice(3), f).sort((a, b) => far(a) - far(b));
+  return shuffle([goods[0], ...(n ? [...hum, 1] : [2, ...hum]).slice(0, 2).map((k) => ({ k, text: r.me[k], key: r.pick[k] }))], f);
 }

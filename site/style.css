@@ -137,3 +137,6 @@ dialog{margin:auto;border-radius:16px}
 /* 끝 화면 단추는 모두 같은 높이, 같은 글씨 크기 */
 #caught .act button,#stage[data-at=end] #panel button{min-height:clamp(52px,15cqw,66px);padding:0 .4em;font-size:clamp(19px,5.6cqw,26px)}
 #caught .act,#caught .two{gap:10px}
+/* 첫 화면 한 줄: 내가 속으로 하는 말. 하는 동안의 내 말풍선과 같은 모양 */
+.sub{justify-self:center;position:relative;max-width:100%;margin-bottom:12px;padding:.5em .95em .56em;border:4px solid #0a0a0a;border-radius:1.3em;background:#fff;color:#0a0a0a;font-family:inherit;font-weight:900;font-size:clamp(20px,6.1cqw,30px);line-height:1.28;text-align:center;opacity:1;text-wrap:balance;word-break:keep-all}
+.sub:after{content:"";position:absolute;left:50%;top:calc(100% - 3px);border:14px solid transparent;border-top-color:#fff;border-bottom:0;translate:-50% 0}

@@ -6,6 +6,8 @@ import { TALK } from '../data/all.mjs';
 import { MORE } from '../data/more.mjs';
 import { AI } from '../src/places.mjs';
 const LEVEL = JSON.parse(fs.readFileSync('data/level.json'));
+// 다른 AI 둘에게 '한국 20~40대가 얼마나 아나'를 물어 절반도 모른다고 한 이름은 안 쓴다
+const DIM = new Set(LEVEL.dim), dim = [];
 // --주: 새 주 자료로 다시 만들 때. 규칙에 안 맞게 된 얘기는 그 주만 뺀다
 const WEEKLY = process.argv.includes('--주'), OLD = JSON.parse(fs.readFileSync('data/rounds.json'));
 const T = new Map(JSON.parse(fs.readFileSync('raw/table.json')).map((r) => [r.q, r])), bad = [], out = [];
@@ -14,14 +16,17 @@ const norm = (s) => s.toLowerCase().replace(/\(.*?\)/g, '').replace(/[^가-힣a-
 for (const [, [q, t, says, mine, ok, meh, no, HS]] of TALK.entries()) {
   const r = T.get(q), before = bad.length; if (!r) { bad.push('없는 질문 ' + q); continue; }
   const read = (x) => { const [k, line] = x.split('|'), [name, raw = name] = k.split('='); if (!line.includes(name)) bad.push(`말에 이름 없음 ${x}`); if (line.length > 27) bad.push('긴 말 ' + line); const hit = AI.map((a, s) => ((r.by[a] ?? []).some((n) => norm(n) === norm(raw) || raw.split('/').some((x) => norm(n) === norm(x) || (k.includes('=') && norm(n).startsWith(norm(x))))) ? s : -1)).filter((s) => s >= 0); return { name, line, hit }; };
-  const L = says.map(read), M = mine.map(read);
+  let L = says.map(read).filter((l) => !DIM.has(t + '|' + l.name)); const M = mine.map(read);
+  if (L.length < 3 || DIM.has(t + '|' + M[0].name)) { dim.push(t); continue; }
   // 말한 사람 = 그 이름을 정말 말한 AI. 넷이 서로 다른 자리에 앉게 맞춘다
   let seats; const fit = (k, used) => { if (k === L.length) return (seats = used), true; return [...L[k].hit].sort((a, b) => ((a * 7 + hash(q)) % 6) - ((b * 7 + hash(q)) % 6)).some((s) => !used.includes(s) && fit(k + 1, [...used, s])); };
-  if (!fit(0, [])) { bad.push(`자리가 안 맞음 ${q} / ${L.map((l) => l.name + l.hit.length).join(' ')}`); continue; }
+  // 넷이 안 맞으면 하나를 빼고 셋으로 앉힌다
+  if (!fit(0, []) && L.length > 3) { const all = L; for (let k = 0; k < all.length && !seats; k++) { L = all.filter((_, j) => j !== k); fit(0, []); } }
+  if (!seats) { bad.push(`자리가 안 맞음 ${q} / ${L.map((l) => l.name + l.hit.length).join(' ')}`); continue; }
   const n = M.map((m) => m.hit.length); if (n[0] < 3 || n[1] < 1 || n[1] > 2 || n[2] !== 0) bad.push(`몇 곳이 말했나 ${q} / ${M.map((m) => m.name + m.hit.length).join(' ')}`);
   // 사람 함정: 답 이름에도, 답변 본문에도 한 번도 없어야 한다
   const d = JSON.parse(fs.readFileSync(FILE.get(r.slug))), all = d.responses.map((x) => norm2((x.response_text ?? '') + ' ' + (x.entities ?? []).map((e) => e.name).join(' ')));
-  const used = [...M, ...L].map((x) => x.name), ok3 = [...HS.map((c) => ({ d: 2, ...c })), ...(MORE[q] ?? []).map(([name, line, d, more = '']) => ({ name, line, d, more: more.split(' ').filter((w) => norm2(w)) }))].filter((c, k, a) => a.findIndex((x) => norm2(x.name) === norm2(c.name)) === k && !used.includes(c.name) && [c.name, ...c.more].every((w) => !all.some((x) => x.includes(norm2(w))))); if (!ok3.length) { bad.push(`함정이 없음 ${q} / ${HS.map((c) => c.name)}`); continue; }
+  const used = [...M, ...L].map((x) => x.name), ok3 = [...HS.map((c) => ({ d: 2, ...c })), ...(MORE[q] ?? []).map(([name, line, d, more = '']) => ({ name, line, d, more: more.split(' ').filter((w) => norm2(w)) }))].filter((c) => !DIM.has(t + '|' + c.name)).filter((c, k, a) => a.findIndex((x) => norm2(x.name) === norm2(c.name)) === k && !used.includes(c.name) && [c.name, ...c.more].every((w) => !all.some((x) => x.includes(norm2(w))))); if (ok3.length < 3) { dim.push(t); continue; } if (!ok3.length) { bad.push(`함정이 없음 ${q} / ${HS.map((c) => c.name)}`); continue; }
   for (const H of ok3) { if (!H.line.includes(H.name) || H.line.length > 27) bad.push('사람 함정 말 ' + H.line); M.push({ ...H, hit: [] }); n.push(0); }
   if (WEEKLY && bad.length > before) continue;
   const was = OLD.rounds.find((o) => o.q === q), prev = !was ? undefined : OLD.week !== r.week ? was.n : was.prev;
@@ -32,4 +37,4 @@ const WEEK = [...T.values()].map((r) => r.week).sort().at(-1), left = TALK.filte
 if (WEEKLY && left > 12) { console.log(WEEK, '답이 아직', left, '개 모자랍니다. 화면은 그대로 둡니다.'); process.exit(0); }
 if (out.length < 70 || [0, 1, 2].some((v) => out.filter((r) => r.lv === v).length < 8)) { console.log('남은 얘기가 너무 적습니다', out.length, bad.join('\n')); process.exit(1); }
 fs.writeFileSync('data/rounds.json', `{"week":"${WEEK}","rounds":[\n` + out.map((r) => JSON.stringify(r)).join(',\n') + '\n]}\n');
-console.log('얘기', out.length, '/', TALK.length); console.log(bad.join('\n'));
+console.log('얘기', out.length, '/', TALK.length); console.log(bad.join('\n')); if (dim.length) console.log('아는 이름이 모자라 뺀 얘기', dim.length, dim.join(', '));

@@ -38,7 +38,7 @@ npm test
 | 경로 | 쓰는 곳 |
 |---|---|
 | `GET /api/v2/runs` | 가장 최근에 다 잰 주 찾기 |
-| `GET /api/v2/questions/{slug}/results` | 질문 150개에 AI 여섯이 한 답. 이름과 본문을 함께 보고 몇 곳이 말했는지 센다 |
+| `GET /api/v2/questions/{slug}/results` | 질문 137개에 AI 여섯이 한 답. 이름과 본문을 함께 보고 몇 곳이 말했는지 센다 |
 
 `.github/workflows/week.yml`이 날마다 새 주를 확인한다. 새 주에 규칙과 안 맞게 된 얘기는 그 주만 빠지고, 답이 덜 모였으면 화면을 그대로 둔다.
 

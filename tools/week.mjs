@@ -1,4 +1,4 @@
-// 새 주가 끝났으면 우리 얘기 150개의 답을 raw/latest 에 받는다. 하루 몫이 모자라면 다음 날 이어서 받는다.
+// 새 주가 끝났으면 우리 얘기 전부의 답을 raw/latest 에 받는다. 하루 몫이 모자라면 다음 날 이어서 받는다.
 // GENRANK_API_KEY=… node tools/week.mjs [최대 횟수=90]
 import fs from 'node:fs';
 import { TALK } from '../data/all.mjs';

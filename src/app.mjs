@@ -52,14 +52,14 @@ async function sit(r, n, first, bag) {
   reset(); at('play'); panel.innerHTML = ''; S.laugh(3 - (doubt >> 1)); await wait(500);
   const heard = shuffle(r.lines, Math.random).slice(-HEAR[n]), last = store.get('last') ?? {};
   for (const [s, , line] of heard) await speak(s, line, true);
-  let left = hand(r, n, Math.random, heard, last[r.id]); const good = left.find((x) => !x.k); store.set('last', { ...last, [r.id]: left.map((x) => x.k) });
+  let left = hand(r, n, Math.random, heard, last[r.id]); const good = left.find((x) => !x.k); store.set('last', { ...last, [r.id]: [...(last[r.id] ?? []), ...left.map((x) => x.key)].slice(-24) });
   for (;;) {
     const k = await choose(r, left, first || slow ? 0 : SECS[n], bag); if (!k.gulp) return k;
     // 삼켰다
-    bag.gulp = false; left = left.filter((x) => x.k !== k.k); const how = swallow(k.k), who = r.id % 2 ? 1 : 4; panel.innerHTML = `<div id="mine" class="gulp">${h(k.text)}</div>`; S.gulp(); await wait(850); said.replaceChildren();
-    if (how === 'said') { panel.innerHTML = ''; await speak(who, good.text); return 'said'; }
+    bag.gulp = false; left = left.filter((x) => x.k !== k.k); const how = swallow(k.k), who = r.id % 2 ? 1 : 4; panel.innerHTML = `<div id="mine" class="gulp">${h(k.text)}</div>`; S.gulp(); await wait(850);
+    if (how === 'said') { panel.innerHTML = ''; await speak(who, good.text, true); return 'said'; }
     if (how === 'over') return 'over';
-    G.turn(who, FAST); S.turn(1); bubble(who, '방금 뭐라고 하려고 했어요?'); await wait(1300);
+    G.turn(who, FAST); S.turn(1); bubble(who, '방금 뭐라고 하려고 했어요?', '', true); await wait(1300);
   }
 }
 // 셋(다시 고를 때는 둘) 중에 하나. 삼키기를 누르면 고른 말을 삼킨다
@@ -78,16 +78,16 @@ async function mine(text) { panel.innerHTML = `<div id="mine">${h(text)}</div>`;
 const topic = (r) => { const p = document.createElement('p'), me = run; p.className = 'typed'; p.setAttribute('aria-label', r.q); p.innerHTML = `<span></span><i>${h(r.q)}</i>`; panel.append(p); let k = 0; const t = setInterval(() => { if (me !== run || k >= r.q.length) return clearInterval(t); p.firstChild.textContent = r.q.slice(0, ++k); p.lastChild.textContent = r.q.slice(k); }, 28 / FAST); };
 async function passed(r, other) {
   const re = other ? any(SAME) : r.re[0];
-  stare(); S.laugh(5); said.replaceChildren(); const who = TURN[5 - (r.id % 2)]; bubble(who, re); G.talk(who); stage.classList.add('haha'); setTimeout(() => stage.classList.remove('haha'), 700); topic(r);
+  stare(); S.laugh(5); const who = TURN[5 - (r.id % 2)]; bubble(who, re, '', true); G.talk(who); stage.classList.add('haha'); setTimeout(() => stage.classList.remove('haha'), 700); topic(r);
   await wait(400); await Promise.race([wait(1100 + re.length * 40), tap()]);
 }
 const tap = () => new Promise((ok) => stage.addEventListener('pointerdown', ok, { once: true }));
 // 애매한 말: 웃음이 살짝 식고 한 사람이 쳐다본다
 // 삼켜서 넘어간 자리: 들킨 것도 맞힌 것도 아니다
-async function slid(r, how) { stare(); S.laugh(3); if (how === 'over') said.replaceChildren(); panel.innerHTML = `<p class="ask">${how === 'said' ? '옆에서 먼저 말해 줬다' : '얘기가 그냥 흘러갔다'}</p>`; topic(r); await wait(400); await Promise.race([wait(1500), tap()]); }
+async function slid(r, how) { stare(); S.laugh(3); panel.innerHTML = `<p class="ask">${how === 'said' ? '옆에서 먼저 말해 줬다' : '얘기가 그냥 흘러갔다'}</p>`; topic(r); await wait(400); await Promise.race([wait(1500), tap()]); }
 async function meh(r, k) {
-  said.replaceChildren(); G.clear(); G.talk(-1); S.turn(0); await wait(450); for (const s of TURN.slice(0, doubt)) G.turn(s, FAST);
-  vig.style.opacity = doubt * .09; await wait(350); const who = TURN[Math.max(0, doubt - 1)]; bubble(who, k === 1 ? r.re[1] : any(SOFT)); S.talk(who, 3); topic(r); await wait(400); await Promise.race([wait(2000), tap()]);
+  G.clear(); G.talk(-1); S.turn(0); await wait(450); for (const s of TURN.slice(0, doubt)) G.turn(s, FAST);
+  vig.style.opacity = doubt * .09; await wait(350); const who = TURN[Math.max(0, doubt - 1)]; bubble(who, k === 1 ? r.re[1] : any(SOFT), '', true); S.talk(who, 3); topic(r); await wait(400); await Promise.race([wait(2000), tap()]);
 }
 const odd = () => ODD[doubt < 3 ? 0 : doubt < 5 ? 1 : 2][Math.random() * 2 | 0];
 // 헛다리: 웃음이 뚝 끊기고, 한 명씩 고개를 돌린다
@@ -100,7 +100,7 @@ async function frozen(r, k) {
   await Promise.race([wait(2600), tap()]);
 }
 async function blink(mid) { lids.className = 'shut'; await wait(340); await mid(); lids.className = ''; await wait(260); }
-async function place(k) { await blink(async () => { reset(); panel.innerHTML = ''; const p = $('#place'); p.innerHTML = `<small>또 졸았다</small>${PLACES[k].name}`; p.hidden = false; lids.className = ''; await Promise.all([enter(k), wait(1150)]); lids.className = 'shut'; await wait(300); p.hidden = true; }); }
+async function place(k, word = '또 졸았다') { await blink(async () => { at('play'); reset(); panel.innerHTML = ''; const p = $('#place'); p.innerHTML = `<small>${word}</small>${PLACES[k].name}`; p.hidden = false; lids.className = ''; await Promise.all([enter(k), wait(1150)]); lids.className = 'shut'; await wait(300); p.hidden = true; }); }
 // 다 쳐다봤다. 여기 여섯은 전부 AI고, 사람은 나뿐이었다
 async function shown(slips, nth, fresh) {
   at('caught'); S.slam(); const p = PLACES[here], worst = slips.reduce((a, b) => (COST(b.r, b.k) >= COST(a.r, a.k) ? b : a)), { r, k } = worst;
@@ -134,7 +134,7 @@ async function play(one) {
   try {
     for (let n = 0; n < list.length; n++) {
       const pk = (from + (n >> 1)) % PLACES.length, r = list[n]; pace = slow ? 1 : RULE.pace(n);
-      if (n === 0) await blink(async () => { clearInterval(show); panel.innerHTML = ''; at('play'); await enter(pk); reset(); await wait(420); }); else if (!(n % 2)) await place(pk);
+      if (n === 0) { clearInterval(show); await place(pk, '깜빡 졸았다'); } else if (!(n % 2)) await place(pk);
       S.room(); const did = await sit(r, n, n === 0 && (!store.get('done') || !!one), bag);
       if (typeof did === 'string') { been(list.slice(0, n + 1)); await slid(r, did); continue; }
       const k = did.k, c = COST(r, k);

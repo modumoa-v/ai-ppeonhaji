@@ -1,5 +1,5 @@
 import data from '../data/rounds.json';
-import { AT, PLACES, TIP } from './places.mjs';
+import { AI, AT, PLACES, TIP } from './places.mjs';
 import { RULE, deal, hand, shuffle, drop } from './deal.mjs';
 import * as G from './gaze.mjs';
 import * as S from './sound.mjs';
@@ -10,8 +10,6 @@ let run = 0;
 const FAST = +new URLSearchParams(location.search).get('빨리') || 1; // 점검용
 let pace = 1;
 const wait = (ms, me = run) => new Promise((ok, no) => setTimeout(() => (me === run ? ok() : no('그만')), ms * pace / FAST));
-const rng = (s) => () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
-const today = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
 const HEAR = RULE.hear, SECS = RULE.secs, FULL = RULE.full, COST = RULE.cost;
 // 의심: 눈금은 안 보여 준다. 수상한 말을 한 순간에만 쌓인 만큼 쳐다보고, 다음 얘기에서는 다시 웃는다. 다섯이면 끝
 // 사람이면 바로 떠올리는데 AI는 아무도 안 꼽은 이름을 말했을 때
@@ -156,24 +154,33 @@ async function frozen(r, k) {
 async function blink(mid) { lids.className = 'shut'; await wait(340); await mid(); lids.className = ''; await wait(260); }
 async function place(k, word = '또 졸았다') { await blink(async () => { at('play'); reset(); panel.innerHTML = ''; const p = $('#place'); p.innerHTML = `<small>${word}</small>${PLACES[k].name}`; p.hidden = false; lids.className = ''; await Promise.all([enter(k), wait(1150)]); lids.className = 'shut'; await wait(300); p.hidden = true; }); }
 // 다 쳐다봤다. 여기 여섯은 전부 AI고, 사람은 나뿐이었다
-async function shown(slips, nth, fresh) {
+async function shown(slips, nth) {
   // 얼굴 그림이 다 준비된 뒤에 바꾼다. 먼저 바꾸면 그림 자리가 비어 글자가 위에 비친다
   const p = PLACES[here], face = new Image(); face.alt = '여섯 사람이 얼굴을 들이밀고 나를 쳐다본다'; face.src = `pic/${p.key}-stare.webp`; await Promise.race([face.decode().catch(() => {}), wait(1500)]);
   at('caught'); S.slam(); const worst = slips.reduce((a, b) => (COST(b.r, b.k) >= COST(a.r, a.k) ? b : a)), { r, k } = worst;
-  caught.innerHTML = `<div class="talk"><div class="word">너, 인간이지?</div><p class="nth late" style="animation-delay:.55s">${fresh ? '오늘의 자리, ' : ''}${nth}번째 말에서 들킴</p><p class="ask late" style="animation-delay:.9s">${k < 0 ? '……' : `“${h(r.me[k])}”`}</p><div class="act late" style="animation-delay:1.5s"><button class="yel" id="send">친구도 앉혀 보기</button><div class="two"><button class="line" id="why">왜 들켰지?</button><button class="line" id="again">다시 하기</button></div><p class="src">출처: <a href="https://www.genrank.com/ko-kr/q/${r.slug}" target="_blank" rel="noopener">GenRank.com</a></p></div></div>`;
+  caught.innerHTML = `<div class="talk"><div class="word">너, 인간이지?</div><p class="nth late" style="animation-delay:.55s">${nth}번째 말에서 들킴</p><p class="ask late" style="animation-delay:.9s">${k < 0 ? '……' : `“${h(r.me[k])}”`}</p><div class="act late" style="animation-delay:1.5s"><button class="yel" id="send">친구도 앉혀 보기</button><div class="two"><button class="line" id="why">왜 들켰지?</button><button class="line" id="again">다시 하기</button></div><p class="src">${GEN(r.slug)}</p></div></div>`;
   caught.prepend(face); caught.hidden = false; { const e = $('.ask', caught); fold(e, e.textContent, 99, e.parentElement.clientWidth - 32); } stage.classList.add('shake'); setTimeout(() => stage.classList.remove('shake'), 320); const pk = here;
-  $('#send').onclick = () => send(r, k, nth, fresh); $('#again').onclick = () => play(); $('#why').onclick = () => why(slips);
+  $('#send').onclick = () => send(r, k, nth); $('#again').onclick = () => play(); $('#why').onclick = () => why(slips);
 }
-// 끝난 뒤에만 까닭을 보여 준다: 틀린 자리마다 내가 꺼낸 이름과 AI가 꺼낸 이름, 몇 곳이 말했는지만 나란히
-const NUM = ['없음', '한', '두', '세', '네', '다섯', '여섯'];
+// 끝난 뒤에만 까닭을 보여 준다: 노려보는 얼굴 밑에서 틀린 말 하나에 카드 한 장씩 넘긴다
+const SAID = ['아무도 안', '하나만', '둘이', '셋이', '넷이', '다섯이', '여섯이 다'], GEN = (slug) => `출처: <a href="https://www.genrank.com/ko-kr/q/${slug}" target="_blank" rel="noopener">GenRank.com</a>, ${data.week.replaceAll('-', '.')} 주`;
 function why(slips) {
-  const d = $('#who'), side = (who, name, n) => `<p><small>${who}</small><b>${h(name)}</b><i>${n}</i></p>`;
-  d.innerHTML = `<p class="top">AI 여섯 중 몇 곳이 말했나</p>${slips.map(({ r, k }) => `<article><h2><a href="https://www.genrank.com/ko-kr/q/${r.slug}" target="_blank" rel="noopener" title="GenRank에서 보기">${h(r.q)}</a></h2><div>${side('나', k < 0 ? '……' : r.pick[k], k < 0 ? '대답 못 함' : r.n[k] + '곳')}${side('AI', r.pick[0], r.n[0] + '곳')}</div></article>`).join('')}<p class="src">출처: GenRank.com, ${data.week.replaceAll('-', '.')} 주. 대사는 지어낸 것</p><button class="line">닫기</button>`;
-  d.showModal(); d.scrollTop = 0; d.onclick = (e) => { if (e.target === d || e.target.closest('.line')) d.close(); };
+  const talk = $('.talk', caught), was = [...talk.childNodes], side = (c, who, name, n) => `<span class="${c}"><i>${who}</i><p>${h(name)}</p><b>${n}</b></span>`; was.forEach((e) => e.classList?.remove('late'));
+  talk.innerHTML = `<h2>왜 들켰지?</h2><div class="hist why" tabindex="0" role="group" aria-label="틀린 말">${slips.map(({ r, k }) => `<article><small>${h(r.q)}</small><div>${side('me', '내가 한 말', k < 0 ? '……' : r.pick[k], k < 0 ? '대답을 못 했다' : SAID[r.n[k]] + ' 말했다')}${side('ai', 'AI가 한 말', r.pick[0], SAID[r.n[0]] + ' 말했다')}</div>${r.h[0].length < 6 ? `<small>${[...r.h[0]].map((c) => AI[c]).join(', ')}</small>` : ''}</article>`).join('')}</div>${slips.length > 1 ? `<div class="dots" aria-hidden="true">${'<i></i>'.repeat(slips.length)}</div>` : ''}<div class="act"><button class="yel">다시 하기</button><button class="quiet">돌아가기</button><p class="src"></p></div>`;
+  deck(talk, (i) => { $('.src', talk).innerHTML = GEN(slips[i].r.slug) + '. 대사는 지어낸 것'; });
+  $('.yel', talk).onclick = () => play(); $('.quiet', talk).onclick = () => talk.replaceChildren(...was);
+}
+// 카드를 옆으로 넘긴다. 멈춘 카드가 바뀔 때마다 on(차례)
+function deck(root, on) {
+  const hist = $('.hist', root), cards = [...hist.children], dots = [...root.querySelectorAll('.dots i')], step = () => (cards[1]?.offsetLeft ?? 1) - cards[0].offsetLeft || 1, idx = () => Math.max(0, Math.min(cards.length - 1, Math.round(hist.scrollLeft / step()))), to = (i) => hist.scrollTo({ left: i * step(), behavior: 'smooth' });
+  let now = -1, t; const mark = () => dots.forEach((d, i) => (d.className = i === idx() ? 'on' : '')), show = () => { const i = idx(); if (i === now || !hist.isConnected) return; now = i; on(i, () => now === i && hist.isConnected); };
+  hist.onscroll = () => { mark(); clearTimeout(t); t = setTimeout(show, 90); };
+  hist.onclick = (e) => { const i = cards.indexOf(e.target.closest('article')); if (i >= 0) to(i); }; hist.onkeydown = (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); to(Math.max(0, Math.min(cards.length - 1, idx() + d))); } };
+  mark(); show();
 }
 const toast = (t) => { const e = $('#toast'); e.textContent = t; e.className = 'on'; setTimeout(() => (e.className = ''), 1800); };
 const HOME = location.origin + location.pathname; // 보내는 주소는 늘 대문. 질문 쪽을 보내면 미리보기에 답이 다 보인다
-const send = (r, k, nth, fresh) => give(`AI 여섯 사이에 끼었다가 ${fresh ? '오늘의 자리 ' : ''}${nth}번째 말에서 들켰다.${k < 0 ? ' 대답을 못 했다.' : ` “${r.me[k]}”`} 너는?`, HOME);
+const send = (r, k, nth) => give(`AI 여섯 사이에 끼었다가 ${nth}번째 말에서 들켰다.${k < 0 ? ' 대답을 못 했다.' : ` “${r.me[k]}”`} 너는?`, HOME);
 async function give(text, url) { try { if (navigator.share) return await navigator.share({ text, url }); await navigator.clipboard.writeText(`${text}\n${url}`); toast('복사했어요. 친구한테 붙여 넣으세요.'); } catch (e) { if (e.name !== 'AbortError') toast('복사가 안 됐어요.'); } }
 // 끝까지 버티면 내가 한 말을 카드로 넘겨 본다. 넘기면 그 말을 했던 자리로 바뀌고, 똑같이 말한 AI가 머리 위로 외친다
 const MANY = ['아무도 안', '하나만 똑같이', '둘이 똑같이', '셋이 똑같이', '넷이 똑같이', '다섯이 똑같이'];
@@ -188,23 +195,16 @@ async function out(log) {
   panel.innerHTML = `<p class="ask">끝까지 안 들켰다</p><div class="hist" tabindex="0" role="group" aria-label="내가 한 말">${log.map((l) => `<article><small>${h(l.r.q)}</small><p>${h(l.text)}</p><b>${same(l)}</b></article>`).join('')}</div><div class="dots" aria-hidden="true">${'<i></i>'.repeat(log.length)}</div><button class="yel" id="send">친구도 앉혀 보기</button><button class="quiet" id="again">다시 하기</button><p class="src">출처: <a target="_blank" rel="noopener">GenRank.com</a>, ${data.week.replaceAll('-', '.')} 주</p>`;
   for (const e of panel.querySelectorAll('.hist p,.hist small')) fold(e, e.textContent, 99, e.parentElement.clientWidth - 20);
   $('#again').onclick = () => play(); $('#send').onclick = () => give('AI 여섯 사이에서 인간인 거 끝까지 안 들켰다. AI 하는 말 뻔하지.', HOME);
-  const hist = $('.hist'), cards = [...hist.children], dots = [...$('.dots').children], step = () => (cards[1]?.offsetLeft ?? 1) - cards[0].offsetLeft || 1, idx = () => Math.max(0, Math.min(log.length - 1, Math.round(hist.scrollLeft / step()))), to = (i) => hist.scrollTo({ left: i * step(), behavior: 'smooth' });
-  let now = -1, t; const mark = () => dots.forEach((d, i) => (d.className = i === idx() ? 'on' : '')), show = async () => {
-    const i = idx(), l = log[i]; if (i === now || !hist.isConnected) return; now = i; said.replaceChildren(); $('.src a').href = 'https://www.genrank.com/ko-kr/q/' + l.r.slug;
-    if (here !== l.place) await enter(l.place); if (now !== i || !hist.isConnected) return; cry(l.hit, l.name + '!'); if (l.hit) S.laugh(Math.ceil(l.hit.length / 2));
-  };
-  hist.onscroll = () => { mark(); clearTimeout(t); t = setTimeout(show, 90); };
-  hist.onclick = (e) => { const i = cards.indexOf(e.target.closest('article')); if (i >= 0) to(i); }; hist.onkeydown = (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); to(Math.max(0, Math.min(log.length - 1, idx() + d))); } };
-  mark(); show();
+  deck(panel, async (i, still) => { const l = log[i]; said.replaceChildren(); $('.src a').href = 'https://www.genrank.com/ko-kr/q/' + l.r.slug; if (here !== l.place) await enter(l.place); if (!still()) return; cry(l.hit, l.name + '!'); if (l.hit) S.laugh(Math.ceil(l.hit.length / 2)); });
 }
 // 본 얘기를 본 차례대로 적어 둔다
 const been = (l) => { const ids = l.map((x) => x.id); store.set('seen', [...(store.get('seen') ?? []).filter((x) => !ids.includes(x)), ...ids]); };
 async function play(one) {
   run++; S.wake(); S.quiet(); caught.hidden = true; $('#place').hidden = true; if (location.search && !one) history.replaceState(null, '', FAST > 1 ? '?빨리=' + FAST : location.pathname);
-  const day = today(), fresh = store.get('day') !== day, seen = store.get('seen') ?? [], slips = [], log = [], bag = { drop: true }; let streak = 0; doubt = 0; picks = [];
+  const seen = store.get('seen') ?? [], slips = [], log = [], bag = { drop: true }; let streak = 0; doubt = 0; picks = [];
   // 보낸 링크로 왔으면 친구가 들킨 얘기부터 앉는다
-  const list = deal(R, fresh && !one ? rng(day) : Math.random, one ? [...seen, one.r.id] : seen); if (one) list.splice(0, 1, one.r); store.set('day', day);
-  const from = one ? one.p : fresh ? 0 : (Math.random() * PLACES.length) | 0;
+  const list = deal(R, Math.random, one ? [...seen, one.r.id] : seen); if (one) list.splice(0, 1, one.r);
+  const from = one ? one.p : !seen.length ? 0 : (Math.random() * PLACES.length) | 0;
   try {
     for (let n = 0; n < list.length; n++) {
       const pk = (from + (n >> 1)) % PLACES.length, r = list[n]; pace = RULE.pace(n);
@@ -215,7 +215,7 @@ async function play(one) {
       await mine(did.text, r); store.set('done', 1); been(list.slice(0, n + 1));
       if (k === 0) await passed(r, did.other); else if (c === 1 && doubt < FULL) await meh(r, k); else await frozen(r, k);
       if (one && n === 0) { toast(one.a > 0 && r.me[one.a] ? `친구는 “${r.me[one.a]}”라고 했다` : '친구는 여기서 말을 못 했다'); await wait(900); }
-      if (doubt >= FULL) { count(n + 1); return await shown(slips, n + 1, fresh && !one); }
+      if (doubt >= FULL) { count(n + 1); return await shown(slips, n + 1); }
     }
     count(0);
     await out(log);
@@ -247,7 +247,7 @@ async function practice() {
   } catch (e) { if (e !== '그만') throw e; }
 }
 $('#try').onclick = practice;
-if (FAST > 1) window.probe = { cry, lift, PLACES, speak, tail, fold, inside, letters, ODD, SOFT, SAME, bubble, reset, R, lay, mine, passed, meh, frozen, at, pen, NUM, think, doubt: (v) => (doubt = v), go: () => { run++; } }; // 점검용
+if (FAST > 1) window.probe = { cry, lift, PLACES, speak, tail, fold, inside, letters, ODD, SOFT, SAME, bubble, reset, R, lay, mine, passed, meh, frozen, at, pen, think, doubt: (v) => (doubt = v), go: () => { run++; } }; // 점검용
 // 첫 화면: 누르면 노래와 웃음이 나오면서 두 마디가 천천히 날아온다. 셋째 마디에 다 멈추고, 뭐지 싶을 때 한 사람씩 이쪽을 본다.
 // 한참 쳐다보다가, 먼저 본 사람부터 한 명씩 의심을 거두고 다시 웃는다. SAY는 대사가 멈추는 때, LOOK은 눈이 마주치는 때, BACK은 고개를 거두는 때(초)
 const SAY = [1.3, 3.3, 5.4], LOOK = [6.7, 7.4, 8, 8.5, 8.95, 10], BACK = [12.6, 13.4, 14.1, 14.7, 15.2, 17];

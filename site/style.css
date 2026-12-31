@@ -87,9 +87,6 @@ h1 img{width:72cqw;height:auto;animation:pop .35s cubic-bezier(.2,1.5,.5,1)}
 @keyframes shake{20%{translate:-7px 3px}40%{translate:6px -4px}60%{translate:-4px 2px}80%{translate:3px 0}}
 /* 누가 뭐라고 했나 */
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-dialog{max-height:82dvh;overflow:auto;margin:auto auto 0;width:min(100%,520px);max-width:none;border:0;border-radius:16px 16px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));background:#fff;color:#0a0a0a}
-dialog::backdrop{background:#000a}
-dialog .line{margin-top:8px;font-size:17px;border-color:#0a0a0a;color:#0a0a0a}
 #toast{position:fixed;inset:auto 0 90px;margin:auto;width:max-content;max-width:90%;padding:.7em 1.1em;border-radius:99px;background:#fff;color:#0a0a0a;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.on{opacity:1}
 @media(max-height:720px){#panel h2{font-size:clamp(22px,6.6cqw,30px);text-shadow:0 0 3px #04191c,0 0 5px #04191c,0 0 9px #04191c,0 0 14px #04191c}#caught img{max-height:48%}#caught .talk{gap:5px;margin-top:-17%}#caught .yel{padding:.46em}#caught .line{padding:.4em}}
@@ -130,7 +127,6 @@ h1{position:static}h1 img{width:min(88cqw,620px)}
 #caught img{width:var(--sq);height:100%;max-height:none;flex:none;object-position:50% 40%;-webkit-mask:none;mask:none}
 #caught .talk{margin:0;padding:40px clamp(28px,4vw,72px);justify-content:center;gap:18px;container-type:inline-size}
 #caught .act{margin-top:18px}
-dialog{margin:auto;border-radius:16px}
 }
 /* 끝까지 버틴 화면: 내가 한 말 카드. 옆 장이 살짝 보여 넘기는 줄 안다 */
 #said .cry{max-width:none;white-space:nowrap;font-size:clamp(14px,4.1cqw,24px);padding:.3em .7em .36em;animation-fill-mode:backwards}
@@ -158,16 +154,9 @@ dialog{margin:auto;border-radius:16px}
 /* 첫 화면에서 네모 단추는 하나뿐이다. 연습은 글자로 두되 크게, 노란 밑줄 */
 #try{justify-self:center;min-height:52px;padding:0 1em;color:#fff;font-size:clamp(18px,5.3cqw,25px);text-decoration:underline 3px var(--yel);text-underline-offset:7px}
 /* 왜 들켰지: 질문 하나에 이름 둘 */
-dialog article{padding:0 0 14px;margin:0 0 14px;border-bottom:1px solid #0002;text-align:center}
-dialog h2{font-size:15px;line-height:1.35;margin-bottom:6px;text-wrap:balance}dialog h2 a{color:inherit;opacity:.65;text-underline-offset:4px;text-decoration-thickness:1px}dialog .src{text-align:center;line-height:1.5}
-dialog article div{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-dialog article p{display:grid;gap:3px;align-content:start}dialog article small{font-size:13px;opacity:.6}
-dialog article b{font-size:clamp(20px,6vw,25px);line-height:1.2;text-wrap:balance}dialog article i{font-style:normal;font-size:17px}
-dialog article p:first-child i{color:#d92b17}
 /* 연습에서 낱말에 긋는 형광펜 */
 .think u,#said u{text-decoration:none;background:linear-gradient(var(--yel),var(--yel)) 0 92%/0 .42em no-repeat;animation:pen .32s var(--d,.3s) forwards ease-out}
 .think u:nth-of-type(2){--d:.75s}.think u:nth-of-type(3){--d:1.2s}@keyframes pen{to{background-size:100% .42em}}
-dialog .top{margin-bottom:16px;text-align:center;font-size:20px}dialog article+article small{display:none}
 /* 소리 단추 */
 #opt{align-items:center}#snd{width:38px;height:38px;padding:7px;border-radius:50%}#snd svg{display:block;width:100%;fill:currentColor}#snd .wave,#snd .mute{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
 #snd[aria-pressed=false] .wave,#snd[aria-pressed=true] .mute{display:none}
@@ -183,3 +172,13 @@ dialog .top{margin-bottom:16px;text-align:center;font-size:20px}dialog article+a
 #mine.bad{background:#59686b;color:#e9f0ee;rotate:-2.5deg;translate:0 -4px;transition:background .12s,color .12s,rotate .3s cubic-bezier(.3,2.2,.5,1),translate .3s cubic-bezier(.3,2.2,.5,1)}#mine.bad:after{border-top-color:#59686b;transition:border-color .12s}
 .jolt{animation:jolt .24s linear}@keyframes jolt{20%{translate:-7px 3px}45%{translate:6px -3px}70%{translate:-3px 2px}}
 @media(min-aspect-ratio:1/1) and (min-width:760px){#said .re,#said .low{top:min(56.5%,calc(100dvh - 3.9em))!important}}
+/* 왜 들켰지: 노려보는 얼굴 밑에 카드. 왼쪽은 내가 한 말, 오른쪽은 AI가 한 말 */
+#caught h2{margin:auto 0 8px;font-size:clamp(22px,7cqw,40px)}#caught .why{align-self:stretch;flex:none}
+.why article{gap:0;justify-items:stretch;min-height:0;padding:16px 10px 14px}.why small{overflow-wrap:anywhere}
+.why div{display:grid;grid-template-columns:1fr 1fr;margin:12px 0}.why span{display:grid;justify-items:center;align-content:start;gap:6px;padding:0 6px}.why span+span{border-left:2px solid #0a0a0a1a}
+.why i{font-style:normal;font-size:clamp(13px,3.4cqw,16px);line-height:1.2;color:#4a5558}.why p{font-size:clamp(18px,5.9cqw,27px);line-height:1.15}
+.why b{padding:.1em .5em .16em;background:#0a0a0a12;font-size:clamp(13px,3.8cqw,18px);line-height:1.3}.why .ai b{background:var(--yel)}
+#caught .quiet{justify-self:center;min-height:40px!important;padding:0 14px!important;font-size:clamp(16px,4.6cqw,21px)!important;text-decoration:underline;text-underline-offset:5px}
+@media(max-height:720px) and (max-aspect-ratio:1/1){#caught:has(.why) img{max-height:38%}#caught:has(.why) h2{margin-bottom:2px;font-size:20px}.why article{padding:9px 8px}.why div{margin:7px 0}.why span{gap:3px}#caught:has(.why) .act{gap:3px}#caught:has(.why) .yel{min-height:44px!important}#caught .quiet{min-height:32px!important}}
+@media(min-aspect-ratio:1/1) and (min-width:760px){#caught h2{margin:0}#caught .why{margin:0;padding:0;max-width:560px;width:100%;align-self:center}#caught .talk>*{max-width:560px}}
+#caught .src{font-size:clamp(11px,3.4cqw,12.5px);white-space:nowrap}

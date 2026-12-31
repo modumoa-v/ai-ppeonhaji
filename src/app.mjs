@@ -111,8 +111,8 @@ async function choose(r, ks, secs, bag, call, hint) {
   const me = run, HINT = 'AI라면 뭐라고 할까?', who = r.id % 2 ? 5 : 0; stage.classList.remove('gulping');
   panel.innerHTML = `<h2 class="wait">${HINT}</h2><div id="picks" class="wait">${ks.map(({ k, text }) => `<button class="yel" data-k="${k}">${h(text)}</button>`).join('')}</div>${bag.gulp ? '<button id="gulp" class="wait" aria-pressed="false">말 하나 삼키기</button>' : ''}`;
   const head = $('h2', panel);
-  if (call) { const t = PLACES[here].ask; lift(bubble(who, t, 're'), head); G.talk(who); S.talk(who, t.length); await wait(450 + t.length * 45); G.talk(-1); }
-  if (hint) { head.className = 'up'; await wait(call ? 900 : 500); }
+  if (call) { const t = PLACES[here].ask; lift(bubble(who, t, 're'), head); G.talk(who); S.talk(who, t.length); await wait((hint ? 650 : 450) + t.length * 45); G.talk(-1); }
+  if (hint) { head.className = 'up'; await wait(call ? 1100 : 500); }
   $('#picks').className = ''; $('#gulp')?.classList.remove('wait');
   return new Promise((done, no) => {
     const T = []; let gulp = false; const stop = (k) => { T.forEach(clearTimeout); panel.onclick = null; stage.classList.remove('gulping'); said.querySelector('.re')?.remove(); me === run ? done({ k: -1, text: '……', ...ks.find((x) => x.k === k), gulp: gulp && k >= 0 }) : no('그만'); };

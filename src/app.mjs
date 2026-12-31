@@ -172,7 +172,7 @@ async function shown(slips, nth) {
   // 얼굴 그림이 다 준비된 뒤에 바꾼다. 먼저 바꾸면 그림 자리가 비어 글자가 위에 비친다
   const p = PLACES[here], face = new Image(); face.alt = '여섯 사람이 얼굴을 들이밀고 나를 쳐다본다'; face.src = `pic/${p.key}-stare${full() ? '-wide' : ''}.webp`; await Promise.race([face.decode().catch(() => {}), wait(1500)]);
   at('caught'); S.slam(); const { r, k } = slips.at(-1); // 방금 한 말
-  caught.innerHTML = `<div class="talk"><div class="word">너, 인간이지?</div><p class="nth late" style="animation-delay:.55s">${nth}번째 말에서 들킴</p><p class="ask late" style="animation-delay:.9s">${k < 0 ? '……' : `“${h(r.me[k])}”`}</p><div class="act late" style="animation-delay:1.5s"><button class="yel" id="send">친구도 앉혀 보기</button><div class="two"><button class="line" id="why">왜 들켰지?</button><button class="line" id="again">다시 하기</button></div><p class="src">${GEN(r.slug)}</p></div></div>`;
+  caught.innerHTML = `<div class="talk"><div class="word">너, 인간이지?</div><p class="nth late" style="animation-delay:.55s">${nth}번째 말에서 들킴</p><p class="ask late" style="animation-delay:.9s">${k < 0 ? '……' : `“${h(r.me[k])}”`}</p><div class="act late" style="animation-delay:1.5s"><button class="yel" id="send">친구도 앉혀 보기</button><div class="two"><button class="line" id="why">왜 들켰지?</button><button class="line" id="again">다시 하기</button></div><p class="src">${GEN(r.slug)}<a class="made" href="#made">만든 이야기</a></p></div></div>`;
   caught.prepend(face); caught.hidden = false; { const e = $('.ask', caught); fold(e, e.textContent, 99, e.parentElement.clientWidth - 32); } stage.classList.add('shake'); setTimeout(() => stage.classList.remove('shake'), 320); const pk = here;
   $('#send').onclick = () => send(r, k, nth); $('#again').onclick = () => play(); $('#why').onclick = () => why(slips);
 }
@@ -192,6 +192,16 @@ function deck(root, on) {
   hist.onclick = (e) => { const i = cards.indexOf(e.target.closest('article')); if (i >= 0) to(i); }; hist.onkeydown = (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); to(Math.max(0, Math.min(cards.length - 1, idx() + d))); } };
   mark(); show();
 }
+// 만든 이야기: 졸 때처럼 눈이 감기고, 영화가 끝날 때처럼 글이 올라와 한 화면에 멈춘다. 아무 데나 누르면 돌아온다
+const WHO = [['기획', '사람'], ['대사 초안, 코드, 소리', 'Claude'], ['그림', 'Codex'], ['글꼴', 'Noto Sans KR'], ['자료', `GenRank.com, ${data.week.replaceAll('-', '.')} 주`]];
+stage.addEventListener('click', (e) => { if (e.target.closest('.made')) { e.preventDefault(); credit(); } });
+async function credit() {
+  if (lids.className || $('#credit')) return; const end = at() === 'end', shut = (f) => blink(async () => f()), c = document.createElement('div'); c.id = 'credit';
+  const cafe = R.find((r) => r.t === '싸고 맛있는 커피집'), many = (x) => cafe?.n[cafe.pick.indexOf(x)], told = many('메가커피') === 6 && many('이디야') === 0; // 새 주에 답이 바뀌면 커피 얘기는 뺀다
+  c.innerHTML = `<div><img src="pic/title.webp" alt="AI 하는 말 뻔하지">${told ? '<p>AI 여섯한테<br>싸고 맛있는 커피를 물었다.</p><p><b>메가커피</b>는 여섯이 다 말했고<br><b>이디야</b>는 아무도 안 말했다.</p>' : '<p>AI 여섯한테<br>이것저것 물어봤더니<br>같은 이름이 자꾸 나왔다.</p>'}<p>그럼 저 사이에 끼어 앉아도<br>안 들킬 수 있을까?</p><p class="cast"><i>나온 이들</i>${AI.slice(0, 3).join(', ')}<br>${AI.slice(3, 5).join(', ')}<br>${AI[5]}, 그리고 인간 한 명</p><dl>${WHO.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl><small>이름은 AI가 실제로 한 답, 대사는 지어낸 것</small></div><button>돌아가기</button>`;
+  c.onclick = () => { c.onclick = null; if (!end) S.quiet(); shut(() => c.remove()); };
+  await shut(() => { stage.append(c); S.music(); $('button', c).focus({ preventScroll: true }); });
+}
 const toast = (t) => { const e = $('#toast'); e.textContent = t; e.className = 'on'; setTimeout(() => (e.className = ''), 1800); };
 const HOME = location.origin + location.pathname; // 보내는 주소는 늘 대문. 질문 쪽을 보내면 미리보기에 답이 다 보인다
 const send = (r, k, nth) => give(`AI 여섯 사이에 끼었다가 ${nth}번째 말에서 들켰다.${k < 0 ? ' 대답을 못 했다.' : ` “${r.me[k]}”`} 너는?`, HOME);
@@ -207,7 +217,7 @@ function cry(hit, text) {
 }
 async function out(log) {
   at('end'); doubt = 0; reset(); S.music(); S.laugh(6);
-  panel.innerHTML = `<p class="ask">끝까지 안 들켰다</p><div class="hist" tabindex="0" role="group" aria-label="내가 한 말">${log.map((l) => `<article><small>${h(l.r.q)}</small><p>${h(l.text)}</p><b>${same(l)}</b></article>`).join('')}</div><div class="dots" aria-hidden="true">${'<i></i>'.repeat(log.length)}</div><button class="yel" id="send">친구도 앉혀 보기</button><button class="quiet" id="again">다시 하기</button><p class="src">출처: <a target="_blank" rel="noopener">GenRank.com</a>, ${data.week.replaceAll('-', '.')} 주</p>`;
+  panel.innerHTML = `<p class="ask">끝까지 안 들켰다</p><div class="hist" tabindex="0" role="group" aria-label="내가 한 말">${log.map((l) => `<article><small>${h(l.r.q)}</small><p>${h(l.text)}</p><b>${same(l)}</b></article>`).join('')}</div><div class="dots" aria-hidden="true">${'<i></i>'.repeat(log.length)}</div><button class="yel" id="send">친구도 앉혀 보기</button><button class="quiet" id="again">다시 하기</button><p class="src">출처: <a target="_blank" rel="noopener">GenRank.com</a>, ${data.week.replaceAll('-', '.')} 주<a class="made" href="#made">만든 이야기</a></p>`;
   for (const e of panel.querySelectorAll('.hist p,.hist small')) fold(e, e.textContent, 99, e.parentElement.clientWidth - 20);
   $('#again').onclick = () => play(); $('#send').onclick = () => give('AI 여섯 사이에서 인간인 거 끝까지 안 들켰다. AI 하는 말 뻔하지.', HOME);
   deck(panel, async (i, still) => { const l = log[i]; said.replaceChildren(); $('.src a').href = 'https://www.genrank.com/ko-kr/q/' + l.r.slug; if (here !== l.place) await enter(l.place); if (!still()) return; cry(l.hit, l.name + '!'); if (l.hit) S.laugh(Math.ceil(l.hit.length / 2)); });

@@ -19,8 +19,12 @@ const SOFT = ['그 얘기는 처음 듣는데요…?', '어, 그건 아무도 �
 const any = (a) => a[Math.random() * a.length | 0];
 const at = (name) => (name ? (stage.dataset.at = name) : stage.dataset.at);
 let here = 0;
-const pics = (k) => ['-wall', '-heads', '-stare'].map((x) => { const i = new Image(); i.src = `pic/${PLACES[k].key}${x}.webp`; return i; });
-async function enter(k) { here = k; const p = PLACES[k], [bg, hd] = pics(k); const sit = () => G.seat($('#over'), p.eyes, $('#heads'), hd.src), first = !$('#heads').firstChild; if (first) { if (k) $('#bg').src = bg.src; sit(); } if (PLACES[k + 1]) pics(k + 1); const ok = await Promise.all([bg, hd].map((i) => i.decode().then(() => true, () => false))); if (here !== k) return; $('#bg').src = bg.src; if (!first) sit(); if (ok.includes(false)) oops(); }
+// 넓은 화면에서는 좌우로 더 그린 그림을 쓴다. 폰은 이 그림들을 내려받지 않는다
+const WIDE = matchMedia('(min-aspect-ratio:1/1) and (min-width:760px)'), full = () => WIDE.matches, load = (k, x) => { const i = new Image(); i.src = `pic/${PLACES[k].key}${x}.webp`; return i; };
+const pics = (k) => (full() ? ['-wide', '-heads', '-side', '-stare-wide'] : ['-wall', '-heads', '-stare']).map((x) => load(k, x));
+WIDE.addEventListener('change', () => { enter(here); const f = $('#caught img'); if (f) f.src = `pic/${PLACES[here].key}-stare${full() ? '-wide' : ''}.webp`; });
+const wall = (src) => { const g = $('#bg'); g.src = src; g.parentElement.querySelector('source')?.remove(); };
+async function enter(k) { here = k; const p = PLACES[k], wide = full(), [bg, hd, sd] = pics(k), need = wide ? [bg, hd, sd] : [bg, hd]; const sit = () => { G.seat($('#over'), p.eyes, $('#heads'), hd.src); stage.style.setProperty('--side', wide ? `url(${sd.src})` : 'none'); }, first = !$('#heads').firstChild; if (first) { if (k) wall(bg.src); sit(); } if (PLACES[k + 1]) pics(k + 1); const ok = await Promise.all(need.map((i) => i.decode().then(() => true, () => false))); if (here !== k || wide !== full()) return; wall(bg.src); if (!first) sit(); if (ok.includes(false)) oops(); }
 // 그림이 안 오면 검은 화면으로 두지 않고 말해 준다
 function oops() { const o = $('#oops'); run++; o.hidden = false; $('button', o).onclick = () => location.reload(); }
 function reset() { said.replaceChildren(); said.style.cssText = ''; cam.style.cssText = ''; vig.style.cssText = ''; stage.classList.remove('still'); stare(); }
@@ -59,10 +63,10 @@ const FLOOR = .336, WAYS = [1, .95, .9, .85, .8, .75, .7];
 function pile(col) { let y = $('#scene').offsetHeight * FLOOR; col.forEach((b, k) => { const g = parseFloat(getComputedStyle(b).fontSize) * .95; b.style.top = (y -= b.offsetHeight) + 'px'; if (k) b.dataset.gap = g; else b.dataset.low = 1; y -= g; if (k === col.length - 1) y += g; }); return y; }
 function stack() {
   const all = [...said.children], cols = [0, 1].map((c) => all.filter((b) => +b.dataset.side === c));
-  for (const small of WAYS) { said.style.setProperty('--small', small); all.forEach((b) => b.fit(small)); if (Math.min(...cols.map(pile)) >= 5) return; }
+  for (const small of WAYS) { said.style.setProperty('--small', small); all.forEach((b) => b.fit(small)); if (Math.min(...cols.map(pile)) >= (full() ? 12 - $('#talks').offsetTop : 5)) return; }
 }
 // 앞사람들 말은 처음부터 자리를 다 잡아 두고 하나씩 나타나게 한다. 한 번 뜬 말풍선은 밀리지도 줄지도 않는다
-const make = (who, text, cls) => { const b = document.createElement('span'); b.className = cls; b.dataset.side = who > 2 ? 1 : 0; said.append(b); return fold(b, text, 12, said.offsetWidth * (cls === 'yet' ? .48 : .74)); };
+const make = (who, text, cls) => { const b = document.createElement('span'); b.className = cls; b.dataset.side = who > 2 ? 1 : 0; said.append(b); return fold(b, text, full() ? 18 : 12, said.offsetWidth * (cls === 'yet' ? .48 : .74)); };
 const across = (b, x, lo, hi) => { const w = b.offsetWidth / $('#scene').offsetWidth * 50; b.style.left = Math.min(hi - w, Math.max(lo + w, x)) + '%'; };
 function lay(lines) {
   const all = lines.map(([who, , text]) => make(who, text, 'yet')); stack();
@@ -81,7 +85,7 @@ async function speak(who, b) {
   const text = b.textContent; b.className = ''; tail(b, who); G.talk(who); S.talk(who, text.length); if (Math.random() < .5 && doubt < 3) S.laugh(1); await wait(650 + text.length * 48); G.talk(-1); clear();
 }
 // 내 말에 붙는 한마디는 얼굴 아래 빈 탁자에 띄운다. re는 그 사람 쪽에, low는 가운데 검게
-function bubble(who, text, cls) { said.querySelectorAll('.re,.low').forEach((b) => b.remove()); const b = make(who, text, cls); b.style.top = '61%'; if (cls === 're') { across(b, who > 2 ? 72 : 28, 3, 97); tail(b, who, true); } else b.style.left = '50%'; return b; }
+function bubble(who, text, cls) { said.querySelectorAll('.re,.low').forEach((b) => b.remove()); const b = make(who, text, cls); b.style.top = '61%'; if (cls === 're') { full() ? across(b, who > 2 ? 99 : 1, -30, 130) : across(b, who > 2 ? 72 : 28, 3, 97); tail(b, who, true); } else b.style.left = '50%'; return b; }
 // 짧은 폰에서는 아래 글자와 겹치는 만큼만 올린다
 const lift = (b, e) => { const y = e.getBoundingClientRect(), at = said.getBoundingClientRect(), d = at.top + b.offsetTop + b.offsetHeight + 6 - y.top; if (d > 0 && y.left < at.left + b.offsetLeft + b.offsetWidth / 2 + 4) b.style.top = b.offsetTop - d + 'px'; };
 const TURN = [3, 1, 4, 2, 0, 5]; // 고개가 돌아오는 순서
@@ -126,7 +130,7 @@ async function help(r, ks) {
 const letters = (t) => [...t].map((c) => `<i>${h(c)}</i>`).join(''), slot = (r, note) => `<p class="typed wait" aria-label="${h(r.q)}"></p>${note ? '<p class="think wait"></p>' : ''}`, fill = (r, note) => { fold($('.typed', panel), r.q, 13, inside(), letters); if (note) fold($('.think', panel), note, 15, inside(), pen); };
 // 내 말은 내 입으로 하듯 한 글자씩 나온다
 async function mine(text, r, note) {
-  panel.innerHTML = `<div id="mine" aria-label="${h(text)}"></div>${slot(r, note)}`; fold($('#mine'), text, note && stage.offsetHeight < stage.offsetWidth * 1.9 ? 16 : 13, inside(), letters); fill(r, note); /* 연습은 속말까지 있어 짧은 폰에서는 되도록 한 줄 */ const all = [...$('#mine').querySelectorAll('i')]; S.me();
+  panel.innerHTML = `<div id="mine" aria-label="${h(text)}"></div>${slot(r, note)}`; fold($('#mine'), text, full() ? 24 : note && stage.offsetHeight < stage.offsetWidth * 1.9 ? 16 : 13, inside(), letters); fill(r, note); /* 연습은 속말까지 있어 짧은 폰에서는 되도록 한 줄 */ const all = [...$('#mine').querySelectorAll('i')]; S.me();
   for (let k = 0; k < all.length; k++) { all[k].className = 'on'; if (k % 5 === 3) S.syl(k + 1); await wait(all[k].textContent === ' ' ? 60 : 34); }
   await wait(text === '……' ? 350 : 300);
 }
@@ -166,7 +170,7 @@ async function place(k, word = '또 졸았다') { await blink(async () => { at('
 // 다 쳐다봤다. 여기 여섯은 전부 AI고, 사람은 나뿐이었다
 async function shown(slips, nth) {
   // 얼굴 그림이 다 준비된 뒤에 바꾼다. 먼저 바꾸면 그림 자리가 비어 글자가 위에 비친다
-  const p = PLACES[here], face = new Image(); face.alt = '여섯 사람이 얼굴을 들이밀고 나를 쳐다본다'; face.src = `pic/${p.key}-stare.webp`; await Promise.race([face.decode().catch(() => {}), wait(1500)]);
+  const p = PLACES[here], face = new Image(); face.alt = '여섯 사람이 얼굴을 들이밀고 나를 쳐다본다'; face.src = `pic/${p.key}-stare${full() ? '-wide' : ''}.webp`; await Promise.race([face.decode().catch(() => {}), wait(1500)]);
   at('caught'); S.slam(); const worst = slips.reduce((a, b) => (COST(b.r, b.k) >= COST(a.r, a.k) ? b : a)), { r, k } = worst;
   caught.innerHTML = `<div class="talk"><div class="word">너, 인간이지?</div><p class="nth late" style="animation-delay:.55s">${nth}번째 말에서 들킴</p><p class="ask late" style="animation-delay:.9s">${k < 0 ? '……' : `“${h(r.me[k])}”`}</p><div class="act late" style="animation-delay:1.5s"><button class="yel" id="send">친구도 앉혀 보기</button><div class="two"><button class="line" id="why">왜 들켰지?</button><button class="line" id="again">다시 하기</button></div><p class="src">${GEN(r.slug)}</p></div></div>`;
   caught.prepend(face); caught.hidden = false; { const e = $('.ask', caught); fold(e, e.textContent, 99, e.parentElement.clientWidth - 32); } stage.classList.add('shake'); setTimeout(() => stage.classList.remove('shake'), 320); const pk = here;
@@ -197,7 +201,8 @@ const MANY = ['아무도 안', '하나만 똑같이', '둘이 똑같이', '셋�
 const same = ({ name, hit }) => (!name ? '대답을 못 했다' : hit.length > 5 ? '여섯 AI가 다 똑같이 말했다' : `여섯 AI 중 ${MANY[hit.length]} 말했다`);
 function cry(hit, text) {
   const all = [...hit].map((c, n) => { const b = document.createElement('span'), room = said.offsetWidth * .47; b.className = 'cry'; b.textContent = text; b.dataset.who = c; b.style.animationDelay = n * 70 + 'ms'; said.append(b); if (b.offsetWidth > room) b.style.fontSize = parseFloat(getComputedStyle(b).fontSize) * room / b.offsetWidth + 'px'; return b; });
-  pile(all.filter((b) => b.dataset.who < 3)); pile(all.filter((b) => b.dataset.who > 2).reverse());
+  const both = () => Math.min(pile(all.filter((b) => b.dataset.who < 3)), pile(all.filter((b) => b.dataset.who > 2).reverse())), size = all.map((b) => parseFloat(getComputedStyle(b).fontSize));
+  both(); if (full()) for (const x of [1, .88, .76, .66]) { all.forEach((b, n) => (b.style.fontSize = size[n] * x + 'px')); if (both() >= 12 - $('#talks').offsetTop) break; } // 낮은 창에서는 맨 위가 안 잘리게 줄인다
   for (const b of all) { const who = +b.dataset.who, x = [16, 23, 33, 67, 77, 84][who]; who > 2 ? across(b, x, 50.6, 99) : across(b, x, 1, 49.4); tail(b, who); }
 }
 async function out(log) {
@@ -212,7 +217,7 @@ const been = (l) => { const ids = l.map((x) => x.id); store.set('seen', [...(sto
 async function play(one) {
   run++; S.wake(); S.quiet(); caught.hidden = true; $('#place').hidden = true; if (location.search && !one) history.replaceState(null, '', FAST > 1 ? '?빨리=' + FAST : location.pathname);
   const seen = store.get('seen') ?? [], slips = [], log = [], bag = { drop: true }; let streak = 0; doubt = 0; picks = [];
-  // 보낸 링크로 왔으면 친구가 들킨 얘기부터 앉는다
+  // 질문 모음에서 왔으면 그 얘기부터 앉는다
   const list = deal(R, Math.random, one ? [...seen, one.r.id] : seen); if (one) list.splice(0, 1, one.r);
   const from = one ? one.p : !seen.length ? 0 : (Math.random() * PLACES.length) | 0;
   try {
@@ -224,7 +229,6 @@ async function play(one) {
       [doubt, streak] = RULE.next(doubt, streak, c, n); if (k) slips.push({ r, k }); log.push({ r, text: did.text, name: did.key, place: here, hit: did.other ? r.lines.find((l) => l[1] === did.key)[5] : r.h[k] ?? '' }); // 두 번 이어서 잘 넘기면 한 사람이 고개를 돌린다
       await mine(did.text, r); store.set('done', 1); been(list.slice(0, n + 1));
       if (k === 0) await passed(r, did.other); else if (c === 1 && doubt < FULL) await meh(r, k); else await frozen(r, k);
-      if (one && n === 0) { toast(one.a > 0 && r.me[one.a] ? `친구는 “${r.me[one.a]}”라고 했다` : '친구는 여기서 말을 못 했다'); await wait(900); }
       if (doubt >= FULL) { count(n + 1); return await shown(slips, n + 1); }
     }
     count(0);
@@ -274,5 +278,5 @@ async function begin() {
 }
 const start = (e) => { if (!e.target.closest('#opt')) begin(); };
 const P = new URLSearchParams(location.search), sent = R.find((r) => r.id === +P.get('r'));
-if (sent) { const p = PLACES[+P.get('p')] ? +P.get('p') : 0; enter(p); stage.classList.add('in', 'now'); stared(performance.now(), 4); $('.sub').innerHTML = `<b>친구가 ${PLACES[p].name}에서 들킨 자리입니다</b>`; go.textContent = '내가 앉아 보기'; go.onclick = () => play({ r: sent, a: +P.get('a'), p }); } else { enter(0); stage.addEventListener('click', start); if (P.get('r')) toast('이번 주에는 빠진 얘기예요. 새 자리에 앉으세요.'); }
+if (sent) { const p = PLACES[+P.get('p')] ? +P.get('p') : 0; enter(p); stage.classList.add('in', 'now'); stared(performance.now(), 4); go.textContent = '눈치껏 끼어들기'; go.onclick = () => play({ r: sent, p }); } else { enter(0); stage.addEventListener('click', start); if (P.get('r')) toast('이번 주에는 빠진 얘기예요. 새 자리에 앉으세요.'); }
 $('#snd').onclick = (e) => { const b = e.currentTarget, y = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', y); b.setAttribute('aria-label', y ? '소리 끄기' : '소리 켜기'); S.set(y); };

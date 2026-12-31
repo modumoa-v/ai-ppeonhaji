@@ -4,11 +4,11 @@ export const TIP = [[95, 560], [238, 705], [398, 728], [640, 705], [792, 715], [
 export const AT = [[23, 24.5], [28, 14.5], [31, 4.5], [69, 6.5], [73, 16.5], [77, 26.5]];
 const EYES = [[75, 694, 40, 38], [152, 730, 31, 33], [219, 803, 24, 21], [279, 821, 21, 19], [380, 795, 22, 16], [434, 807, 19, 14], [614, 796, 18, 15], [663, 779, 19, 16], [749, 831, 21, 19], [808, 810, 23, 20], [892, 743, 32, 27], [975, 703, 37, 31]];
 export const PLACES = [
-  { key: 'room', ask: '“막내 씨는요?”', name: '월요일 회의', eyes: EYES },
-  { key: 'interview', ask: '“지원자님은요?”', name: '최종 면접', eyes: EYES },
-  { key: 'family', ask: '“우리 새 식구는요?”', name: '상견례', eyes: EYES },
-  { key: 'live', ask: '“게스트분은요?”', name: '생방송', eyes: EYES },
-  { key: 'alien', ask: '“지구 대표는요?”', name: '지구 대표 회의', eyes: EYES },
+  { key: 'room', ask: '막내도 한마디 해 봐', name: '월요일 회의', eyes: EYES },
+  { key: 'interview', ask: '지원자님 생각은요?', name: '최종 면접', eyes: EYES },
+  { key: 'family', ask: '새 식구도 한마디 해 봐', name: '상견례', eyes: EYES },
+  { key: 'live', ask: '게스트분도 한 말씀 하시죠', name: '생방송', eyes: EYES },
+  { key: 'alien', ask: '지구 대표도 한 말씀 하시죠', name: '지구 대표 회의', eyes: EYES },
 ];
 // 머리만 갈아 끼우는 자리(1024x1536). 세 그림의 몸과 배경은 꼭 겹친다
 export const HEADS = [

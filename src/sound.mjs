@@ -16,7 +16,7 @@ export const talk = (seat, n) => { const f = [208, 330, 185, 262, 370, 233][seat
 export const beat = () => { tone(62, .13, { v: .55, to: 42 }); tone(56, .15, { v: .4, to: 38, at: .17 }); navigator.vibrate?.(18); };
 export const me = () => { tone(190, .11, { type: 'triangle', v: .12, to: 230 }); tone(230, .16, { type: 'triangle', v: .12, to: 180, at: .1 }); };
 export const nod = () => { tone(150, .16, { type: 'triangle', v: .25, to: 120 }); tone(120, .3, { type: 'triangle', v: .25, to: 95, at: .16 }); };
-export const slam = () => { tone(110, .5, { type: 'triangle', v: .45, to: 34 }); tone(55, .8, { v: .55, to: 28 }); navigator.vibrate?.([70, 40, 120]); };
+export const slam = () => { tone(110, .5, { type: 'triangle', v: .56, to: 48 }); tone(55, .8, { v: .28, to: 28 }); tone(205, .34, { type: 'triangle', v: .22, to: 78 }); navigator.vibrate?.([70, 40, 120]); };
 // 하하: 짧은 소리를 내려가며 여러 번. 여러 사람이 겹친다
 export const laugh = (n = 3) => { for (let p = 0; p < n; p++) { const f = [170, 290, 135, 230, 330, 150][(Math.random() * 6) | 0], s = Math.random() * .25, k = 3 + ((Math.random() * 3) | 0); for (let q = 0; q < k; q++) tone(f * (1.12 - q * .05), .09, { type: 'triangle', v: .09, at: s + q * .13, to: f * (.9 - q * .04) }); } };
 // 한 사람만 작게 웃는다. 의심이 풀릴수록(v) 커진다

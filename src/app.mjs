@@ -89,12 +89,13 @@ const TURN = [3, 1, 4, 2, 0, 5]; // 고개가 돌아오는 순서
 let picks = []; const count = (end) => { const d = JSON.stringify({ end, picks }), any = picks.length; picks = []; try { if (any && FAST === 1 && !/^(localhost|127\.)/.test(location.hostname)) navigator.sendBeacon(new URL('pick', $('script[src*="app.js"]').src), d); } catch {} };
 addEventListener('pagehide', () => count(-1));
 // 한 자리. 고른 말 {k 번호, text}를 돌려준다. 못 고르면 k가 -1, 삼켜서 넘어가면 글자
+let fresh = true; // 「AI라면 뭐라고 할까?」는 처음 한 판에만 띄운다. 다시 하기부터는 안 보인다
 async function sit(r, n, first, bag) {
   reset(); at('play'); panel.innerHTML = ''; S.room(); S.laugh(3 - (doubt >> 1)); await wait(500);
   const heard = shuffle(r.lines, Math.random).slice(-HEAR[n]), last = store.get('last') ?? {};
   for (const [k, b] of lay(heard).entries()) await speak(heard[k][0], b);
   const left = hand(r, n, Math.random, heard, last[r.id]); store.set('last', { ...last, [r.id]: [...(last[r.id] ?? []), ...left.map((x) => x.key)].slice(-24) });
-  const k = await choose(r, left, first ? 0 : SECS[n], bag, true, !n); picks.push([r.id, left.map((x) => x.key), left.findIndex((x) => x.k === k.k), k.k === 0 ? 1 : 0, k.gone ? 1 : 0]); return k;
+  const k = await choose(r, left, first ? 0 : SECS[n], bag, true, !n && fresh); fresh = false; picks.push([r.id, left.map((x) => x.key), left.findIndex((x) => x.k === k.k), k.k === 0 ? 1 : 0, k.gone ? 1 : 0]); return k;
 }
 // 셋 중에 하나. "이 말은 안 할래"를 누르면 틀린 말 하나가 지워진다
 // 차례로 올라온다: 앞자리 사람이 나를 부르고(call), 첫 자리에서는 내 생각이 뜨고(hint), 그다음 고를 말. 재는 시간은 고를 말이 나온 때부터

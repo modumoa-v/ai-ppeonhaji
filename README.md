@@ -2,7 +2,7 @@
 
 AI 여섯이 떠드는 자리에 인간인 내가 끼어 앉았다. 무슨 얘기인지 아무도 안 알려 준다. 앞사람 말만 듣고 눈치껏 한마디 거든다. 수상한 말을 하면 다들 고개를 돌려 쳐다보고, 의심이 차면 "너, 인간이지?"로 끝난다. 한 판에 일곱 번, 1분 조금 넘게 걸린다.
 
-떠드는 사람들이 꺼내는 이름은 모두 [GenRank.com](https://www.genrank.com) API로 받은 그 AI의 실제 답이다. 대사는 사람이 지었다.
+떠드는 사람들이 꺼내는 이름은 모두 [GenRank.com](https://www.genrank.com) API로 받은 그 AI의 실제 답이다. 대사는 지어낸 것이다. 초안은 AI(Claude)가 쓰고 사람이 해 보며 고쳤다.
 
 ## 무엇으로 들키나
 
@@ -52,7 +52,7 @@ npm test
 
 ## 폴더
 
-- `data/`: 사람이 쓴 대사(`talk*.mjs`, `human.mjs`, `more.mjs`), 난이도(`level.json`)와 세어 놓은 결과(`rounds.json`)
+- `data/`: 지어낸 대사(`talk*.mjs`, `human.mjs`, `more.mjs`), 난이도(`level.json`)와 세어 놓은 결과(`rounds.json`)
 - `src/`: 화면
 - `tools/`: 받기, 세기, 질문별 쪽, 공유 그림 만들기
 - `tests/`: 규칙과 빌드 결과 확인

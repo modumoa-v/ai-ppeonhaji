@@ -34,7 +34,7 @@ let doubt = 0; const stare = () => G.all(0);
 // 제일 적은 줄 수로, 줄 길이가 고르게. "한|달"이나 "할|수"처럼 붙어 다니는 말 사이는 되도록 안 끊는다
 const CLING = /^(한|두|세|네|몇|첫|안|못|더|잘|꼭|좀|또|그|이|저|제|내|왜|막|딱)$/, HANG = /^(게|(수|거|건|걸|것|때|데|적|줄|번|달|잔|개|명|곳)(도|가|이|은|는|만|에|예요|죠|밖에)?|줘)[…?!.]*$/;
 // 줄이 끝나도 되는 말: 토씨나 이음말로 끝나는 낱말. "해외|직구", "오천|원", "갈|때"처럼 맨 이름씨나 꾸미는 말에서 끊으면 말이 갈라진다
-const REST = /(은|는|이|가|을|를|에|에선|에서|에게|한테|도|만|로|랑|와|과|의|면|면서|고|서|며|까지|부터|보다|마다|밖에|처럼|대로|지만|는데|은데|던데|니까|려고|다가|때|다들|게|히|이나|이라|라도|해도|봐도|줘도|[,!?.…])$/;
+const REST = /(은|는|이|가|을|를|에|에선|에서|에게|한테|도|만|로|랑|와|과|의|면|면서|고|서|며|까지|부터|보다|마다|밖에|처럼|대로|지만|는데|은데|던데|니까|려고|다가|때|다들|여기|게|히|이나|이라|라도|해도|봐도|줘도|[,!?.…])$/;
 function cut(ws, lim) {
   const last = ws.length - 1;
   for (let n = 1; ; n++) {
@@ -105,11 +105,11 @@ async function sit(r, n, first, bag) {
 // 차례로 올라온다: 앞자리 사람이 나를 부르고(call), 첫 자리에서는 내 생각이 뜨고(hint), 그다음 고를 말. 재는 시간은 고를 말이 나온 때부터
 async function choose(r, ks, secs, bag, call, hint) {
   const me = run, HINT = 'AI라면 뭐라고 할까?', who = r.id % 2 ? 5 : 0;
-  panel.innerHTML = `<h2 class="wait">${HINT}</h2><div id="picks" class="wait">${ks.map(({ k, text }) => `<button class="yel" data-k="${k}">${h(text)}</button>`).join('')}</div>${bag.drop ? '<button id="drop" class="wait">AI야 도와줘</button>' : ''}`;
+  panel.innerHTML = `<h2 class="wait">${HINT}</h2><div id="picks" class="wait">${ks.map(({ k, text }) => `<button class="yel" data-k="${k}">${h(text)}</button>`).join('')}</div>${'drop' in bag ? `<button id="drop" class="wait${bag.drop ? '' : ' used'}">AI야 도와줘</button>` : ''}`;
   const head = $('h2', panel);
   if (call) { const t = PLACES[here].ask; lift(bubble(who, t, 're'), head); G.talk(who); S.talk(who, t.length); await wait((hint ? 650 : 450) + t.length * 45); G.talk(-1); }
   if (hint) { head.className = 'up'; await wait(call ? 1100 : 500); }
-  $('#picks').className = ''; $('#drop')?.classList.remove('wait');
+  $('#picks').className = ''; $('#drop:not(.used)')?.classList.remove('wait'); // 쓴 뒤에도 자리는 비워 둔다. 없애면 짧은 폰에서 고를 말이 소리 단추까지 내려온다
   return new Promise((done, no) => {
     const T = []; let gone = false; const stop = (k) => { T.forEach(clearTimeout); panel.onclick = null; said.querySelector('.re')?.remove(); me === run ? done({ k: -1, text: '……', ...ks.find((x) => x.k === k), gone }) : no('그만'); };
     panel.onclick = (e) => { const b = e.target.closest('[data-k]:not(.gone)'); if (b) return stop(+b.dataset.k); const d = e.target.closest('#drop'); if (!d || gone) return; bag.drop = false; gone = true; T.forEach(clearTimeout); d.classList.add('wait'); help(r, ks).catch(() => {}); };
@@ -171,7 +171,7 @@ async function place(k, word = '또 졸았다') { await blink(async () => { at('
 async function shown(slips, nth) {
   // 얼굴 그림이 다 준비된 뒤에 바꾼다. 먼저 바꾸면 그림 자리가 비어 글자가 위에 비친다
   const p = PLACES[here], face = new Image(); face.alt = '여섯 사람이 얼굴을 들이밀고 나를 쳐다본다'; face.src = `pic/${p.key}-stare${full() ? '-wide' : ''}.webp`; await Promise.race([face.decode().catch(() => {}), wait(1500)]);
-  at('caught'); S.slam(); const worst = slips.reduce((a, b) => (COST(b.r, b.k) >= COST(a.r, a.k) ? b : a)), { r, k } = worst;
+  at('caught'); S.slam(); const { r, k } = slips.at(-1); // 방금 한 말
   caught.innerHTML = `<div class="talk"><div class="word">너, 인간이지?</div><p class="nth late" style="animation-delay:.55s">${nth}번째 말에서 들킴</p><p class="ask late" style="animation-delay:.9s">${k < 0 ? '……' : `“${h(r.me[k])}”`}</p><div class="act late" style="animation-delay:1.5s"><button class="yel" id="send">친구도 앉혀 보기</button><div class="two"><button class="line" id="why">왜 들켰지?</button><button class="line" id="again">다시 하기</button></div><p class="src">${GEN(r.slug)}</p></div></div>`;
   caught.prepend(face); caught.hidden = false; { const e = $('.ask', caught); fold(e, e.textContent, 99, e.parentElement.clientWidth - 32); } stage.classList.add('shake'); setTimeout(() => stage.classList.remove('shake'), 320); const pk = here;
   $('#send').onclick = () => send(r, k, nth); $('#again').onclick = () => play(); $('#why').onclick = () => why(slips);

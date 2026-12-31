@@ -59,8 +59,8 @@ const inside = () => { const c = getComputedStyle(panel); return Math.min(panel.
 // 말풍선: 왼쪽 사람은 왼쪽 줄, 오른쪽 사람은 오른쪽 줄. 첫마디가 얼굴 바로 위에 뜨고 다음 말은 그 위로 쌓인다
 // 사이는 꼬리가 들어갈 만큼 벌린다. 자리가 모자라면 글씨를 조금씩 줄인다. 한 말은 지우지 않는다
 const FLOOR = .336, WAYS = [1, .95, .9, .85, .8, .75, .7];
-// 아래에서부터 쌓고 제일 높은 자리를 돌려준다. low는 꼬리가 계속 남는 맨 아래 말, gap은 꼬리가 쓸 수 있는 틈(px)
-function pile(col) { let y = $('#scene').offsetHeight * FLOOR; col.forEach((b, k) => { const g = parseFloat(getComputedStyle(b).fontSize) * .95; b.style.top = (y -= b.offsetHeight) + 'px'; if (k) b.dataset.gap = g; else b.dataset.low = 1; y -= g; if (k === col.length - 1) y += g; }); return y; }
+// 아래에서부터 쌓고 제일 높은 자리를 돌려준다. gap은 꼬리가 쓸 수 있는 틈(px)
+function pile(col) { let y = $('#scene').offsetHeight * FLOOR; col.forEach((b, k) => { const g = parseFloat(getComputedStyle(b).fontSize) * .95; b.style.top = (y -= b.offsetHeight) + 'px'; if (k) b.dataset.gap = g; y -= g; if (k === col.length - 1) y += g; }); return y; }
 function stack() {
   const all = [...said.children], cols = [0, 1].map((c) => all.filter((b) => +b.dataset.side === c));
   for (const small of WAYS) { said.style.setProperty('--small', small); all.forEach((b) => b.fit(small)); if (Math.min(...cols.map(pile)) >= (full() ? 12 - $('#talks').offsetTop : 5)) return; }
@@ -73,7 +73,6 @@ function lay(lines) {
   all.forEach((b, k) => { const [x] = AT[lines[k][0]]; b.dataset.side > 0 ? across(b, x, 50.6, 99) : across(b, x, 1, 49.4); }); return all;
 }
 // 꼬리는 말한 사람 쪽으로 짧게 뻗기만 한다. 머리까지 이으면 바늘처럼 길어진다. 상자 테두리를 하얗게 덮고 옆선만 그어 한 덩어리로 보이게 한다
-const clear = () => said.querySelectorAll('span:not(.re,[data-low]) > .tip').forEach((e) => e.remove());
 function tail(b, who, up = false) {
   const box = $('#scene'), cs = getComputedStyle(b), fs = parseFloat(cs.fontSize), e = parseFloat(cs.borderLeftWidth), w = b.offsetWidth, hi = b.offsetHeight, r = parseFloat(cs.borderTopLeftRadius) + fs * .5;
   const to = TIP[who][0] / 1024 * box.offsetWidth - (parseFloat(b.style.left) / 100 * box.offsetWidth - w / 2), x = Math.max(r, Math.min(w - r, to)), far = up ? Infinity : TIP[who][1] / 1536 * box.offsetHeight - b.offsetTop - hi;
@@ -82,7 +81,7 @@ function tail(b, who, up = false) {
   b.insertAdjacentHTML('beforeend', `<svg class="tip" aria-hidden="true" style="left:${-e}px;top:${-e}px" width="${w}" height="${hi}"><path d="M${n(x - k)} ${y(-e)}${side}L${n(x + k)} ${y(-e)}" fill="#fff"/><path d="M${side.slice(1)}" fill="none" stroke="#0a0a0a" stroke-width="${e}" stroke-linejoin="round" stroke-linecap="round"/></svg>`);
 }
 async function speak(who, b) {
-  const text = b.textContent; b.className = ''; tail(b, who); G.talk(who); S.talk(who, text.length); if (Math.random() < .5 && doubt < 3) S.laugh(1); await wait(650 + text.length * 48); G.talk(-1); clear();
+  const text = b.textContent; b.className = ''; tail(b, who); G.talk(who); S.talk(who, text.length); if (Math.random() < .5 && doubt < 3) S.laugh(1); await wait(650 + text.length * 48); G.talk(-1); 
 }
 // 내 말에 붙는 한마디는 얼굴 아래 빈 탁자에 띄운다. re는 그 사람 쪽에, low는 가운데 검게
 function bubble(who, text, cls) { said.querySelectorAll('.re,.low').forEach((b) => b.remove()); const b = make(who, text, cls); b.style.top = '61%'; if (cls === 're') { full() ? across(b, who > 2 ? 99 : 1, -30, 130) : across(b, who > 2 ? 72 : 28, 3, 97); tail(b, who, true); } else b.style.left = '50%'; return b; }
@@ -149,7 +148,7 @@ async function passed(r, other) {
 const tap = () => new Promise((ok) => stage.addEventListener('pointerdown', ok, { once: true }));
 // 애매한 말: 웃음이 살짝 식고 한 사람이 쳐다본다
 async function meh(r, k) {
-  clear(); G.talk(-1); chill(.4); pace = 1; await wait(450); for (const [n, s] of TURN.slice(0, doubt).entries()) { if (n) await wait(680); S.turn(n); G.turn(s, FAST); }
+  G.talk(-1); chill(.4); pace = 1; await wait(450); for (const [n, s] of TURN.slice(0, doubt).entries()) { if (n) await wait(680); S.turn(n); G.turn(s, FAST); }
   vig.style.transition = 'opacity 1.5s'; vig.style.opacity = .25; pace = 1; await wait(800); const who = TURN[Math.max(0, doubt - 1)], re = k === 1 ? r.re[1] : any(SOFT);
   await tell(r, () => { bubble(who, re, 're'); S.talk(who, 3); }, re.length);
 }
@@ -158,7 +157,7 @@ let told = []; const odd = () => { const all = ODD[doubt < 3 ? 0 : doubt < 5 ? 1
 // 고개는 한 명씩 고른 박자로 돌아온다. 넷이 넘으면 마지막 사람만 한 박자 늦다
 async function frozen(r, k) {
   pace = 1; // 얼어붙는 순간은 서두르지 않는다
-  S.drop(); stage.classList.add('still'); clear(); G.talk(-1); G.hold(); chill(.62); await wait(k < 0 ? 400 : 800);
+  S.drop(); stage.classList.add('still'); G.talk(-1); G.hold(); chill(.62); await wait(k < 0 ? 400 : 800);
   cam.style.transition = 'transform 4.5s cubic-bezier(.3,0,.4,1)'; cam.style.transform = 'scale(1.07)'; // 얼굴만 다가온다
   vig.style.transition = 'opacity 3s'; vig.style.opacity = .85;
   const left = TURN.slice(0, doubt < FULL ? doubt : 6).filter((s) => !G.turned(s)); for (let n = 0; n < left.length; n++) { S.turn(n); G.turn(left[n], FAST); await wait(n === left.length - 2 && n > 1 ? 1150 : 760); }
@@ -264,7 +263,7 @@ async function practice() {
       if (k) { doubt = 2; await frozen(r, k); } else await passed(r);
       await think(note);
       if (!left.length) break;
-      stage.classList.remove('still'); cam.style.cssText = vig.style.cssText = said.style.cssText = ''; [...said.children].slice(3).forEach((b) => b.remove()); clear(); stare(); panel.innerHTML = ''; S.room();
+      stage.classList.remove('still'); cam.style.cssText = vig.style.cssText = said.style.cssText = ''; [...said.children].slice(3).forEach((b) => b.remove()); stare(); panel.innerHTML = ''; S.room();
       await think(k ? '이번엔 *AI가 할 법한 말*을 해 보자.' : '이번엔 *AI가 안 할 말*을 해 볼까?');
     }
     doubt = 0; reset(); panel.innerHTML = '<p class="think">자꾸 틀리면 <u>들킨다.</u><br>오래 고민해도 <u>의심받는다.</u><br>헷갈리면 <u>AI야 도와줘.</u></p><button class="yel" id="real">시작하기</button>'; $('#real').onclick = () => play();

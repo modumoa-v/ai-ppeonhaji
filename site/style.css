@@ -18,12 +18,12 @@ button{font:inherit;letter-spacing:inherit;color:inherit;border:0;background:non
 [data-at=first] #dusk{top:112cqw;background:linear-gradient(transparent,var(--ink) 37cqw)}
 #vig{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 38%,transparent 30%,#000 105%)}
 /* 머리 여섯 */
-#heads{position:absolute;left:0;width:100%;top:33.203%;height:27.344%}
-#heads i{position:absolute;inset:0;background-size:100% 300%;animation:ha var(--t) infinite alternate ease-in-out}
-#heads i[data-v="1"]{background-position:0 50%;animation:none}#heads i[data-v="2"]{background-position:0 100%;animation:none}
+#heads{position:absolute;left:0;width:100%;top:31.25%;height:29.297%}
+#heads i{position:absolute;inset:0;--v:0;background-size:100% 900%;background-position:0 calc((var(--l)*3 + var(--v))*12.5%);transform-origin:50% 96.2%;animation:ha var(--t) infinite alternate ease-in-out}
+#heads i[data-v="1"]{--v:1;animation:none}#heads i[data-v="2"]{--v:2;animation:none}
 #heads i.say{animation:say .16s infinite alternate ease-in-out!important}#heads i.hold{animation-play-state:paused}
 @keyframes ha{to{transform:scaleY(1.022)}}@keyframes say{to{transform:scaleY(1.035)}}
-.haha #cam{animation:haha .23s 3}@keyframes haha{50%{translate:0 -1.6%}}
+.haha #heads i{animation:haha .23s 3!important}@keyframes haha{50%{transform:scaleY(1.05)}}
 .still #scene,.still #talks{filter:saturate(.62) brightness(.93);transition:filter .5s}
 /* 말풍선 */
 #said span{position:absolute;translate:-50% 0;width:max-content;max-width:48%;padding:.4em .75em .44em;border:3px solid #0a0a0a;border-radius:1.5em;background:#fff;color:#0a0a0a;font-size:calc(clamp(14px,4.15cqw,24px)*var(--small,1));line-height:1.18;text-align:center;text-wrap:balance;transition:top .22s;animation:pop .2s cubic-bezier(.2,1.6,.5,1)}

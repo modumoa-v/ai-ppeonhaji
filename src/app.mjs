@@ -21,8 +21,8 @@ const SOFT = ['그 얘기는 처음 듣는데요…?', '어, 그건 아무도 �
 const any = (a) => a[Math.random() * a.length | 0];
 const at = (name) => (name ? (stage.dataset.at = name) : stage.dataset.at);
 let here = 0;
-const pics = (k) => ['', '-heads', '-stare'].map((x) => { const i = new Image(); i.src = `pic/${PLACES[k].key}${x}.webp`; return i; });
-async function enter(k) { here = k; const p = PLACES[k], [bg, hd] = pics(k); $('#bg').src = bg.src; G.seat($('#over'), p.eyes, $('#heads'), hd.src); if (PLACES[k + 1]) pics(k + 1); const ok = await Promise.all([bg, hd].map((i) => i.decode().then(() => true, () => false))); if (ok.includes(false)) oops(); }
+const pics = (k) => ['-wall', '-heads', '-stare'].map((x) => { const i = new Image(); i.src = `pic/${PLACES[k].key}${x}.webp`; return i; });
+async function enter(k) { here = k; const p = PLACES[k], [bg, hd] = pics(k); const sit = () => G.seat($('#over'), p.eyes, $('#heads'), hd.src), first = !$('#heads').firstChild; if (first) { if (k) $('#bg').src = bg.src; sit(); } if (PLACES[k + 1]) pics(k + 1); const ok = await Promise.all([bg, hd].map((i) => i.decode().then(() => true, () => false))); if (here !== k) return; $('#bg').src = bg.src; if (!first) sit(); if (ok.includes(false)) oops(); }
 // 그림이 안 오면 검은 화면으로 두지 않고 말해 준다
 function oops() { const o = $('#oops'); run++; o.hidden = false; $('button', o).onclick = () => location.reload(); }
 function reset() { said.replaceChildren(); said.style.cssText = ''; cam.style.cssText = ''; vig.style.cssText = ''; stage.classList.remove('still'); stare(); }

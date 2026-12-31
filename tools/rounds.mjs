@@ -32,7 +32,7 @@ for (const [, [q, t, says, mine, ok, meh, no, HS]] of TALK.entries()) {
   for (const H of ok3) { if (!H.line.includes(H.name) || H.line.length > 27) bad.push('사람 함정 말 ' + H.line); M.push({ ...H, hit: [] }); n.push(0); }
   if (WEEKLY && bad.length > before) continue;
   const was = OLD.rounds.find((o) => o.q === q), prev = !was ? undefined : OLD.week !== r.week ? was.n : was.prev;
-  out.push({ id: hash(r.slug), slug: r.slug, q, t, lines: L.map((l, k) => [seats[k], l.name, l.line, l.hit.length, LEVEL.know[t + '|' + l.name] ?? 3]), me: M.map((m) => m.line), pick: M.map((m) => m.name), n, d: M.map((m, k) => (k < 3 ? 0 : LEVEL.d[t + '|' + m.name] ?? m.d)), w: M.map((m) => LEVEL.know[t + '|' + m.name] ?? 3), re: [ok, meh, no], lv: LEVEL.lv[t] ?? 0, ...(prev && { prev }) });
+  out.push({ id: hash(r.slug), slug: r.slug, q, t, lines: L.map((l, k) => [seats[k], l.name, l.line, l.hit.length, LEVEL.know[t + '|' + l.name] ?? 3, l.hit.join('')]), h: M.slice(0, 2).map((m) => m.hit.join('')), me: M.map((m) => m.line), pick: M.map((m) => m.name), n, d: M.map((m, k) => (k < 3 ? 0 : LEVEL.d[t + '|' + m.name] ?? m.d)), w: M.map((m) => LEVEL.know[t + '|' + m.name] ?? 3), re: [ok, meh, no], lv: LEVEL.lv[t] ?? 0, ...(prev && { prev }) });
 }
 if (new Set(out.map((r) => r.id)).size !== out.length) bad.push('번호 겹침');
 const WEEK = [...T.values()].map((r) => r.week).sort().at(-1), left = TALK.filter(([q]) => T.get(q)?.week !== WEEK).length;

@@ -108,8 +108,8 @@ body.page{height:auto;overflow:auto;word-break:keep-all}html:has(.page){height:a
 .page h2{font-size:18px;margin-bottom:4px}.page nav a{display:block;padding:12px 0;border-top:1px solid #fff4;color:#fff;font-size:16px;text-decoration:none}.page .src{margin-top:22px;line-height:1.6}
 .page .lead{margin:-8px 0 18px;font-size:16px;line-height:1.45}
 .names{list-style:none;padding:0}.names a{display:block;padding:12px 0 13px;border-top:1px solid #fff4;color:#fff;text-decoration:none}.names small{display:block;font-size:14px;opacity:.8}.names b{font-size:27px;line-height:1.25;color:var(--yel)}
-.stick{position:sticky;bottom:calc(14px + env(safe-area-inset-bottom))}
-@media(min-width:900px){.page main:has(.names){max-width:1000px}.names{display:grid;grid-template-columns:1fr 1fr 1fr;column-gap:28px}.stick{max-width:420px;margin:18px auto}}
+.join{display:block;margin:18px 0 20px}
+@media(min-width:900px){.page main:has(.names){max-width:1000px}.names{display:grid;grid-template-columns:1fr 1fr 1fr;column-gap:28px}.join{max-width:420px}}
 .page:has(.names) .logo{max-width:1000px}
 /* 넓은 화면: 왼쪽은 만화 한 칸, 오른쪽은 내 차례 */
 @media(min-aspect-ratio:1/1) and (min-width:760px){

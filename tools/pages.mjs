@@ -36,7 +36,7 @@ export function pages() {
 <ul class="chat">${r.lines.map(([s, name, line], k) => `<li class="${k % 2 ? 'r' : 'l'}"><small>${AI[s]}의 답, ${h(name)}</small><span>${h(line)}</span></li>`).join('')}</ul>
 <div class="pair"><p><small>AI들 사이에서 웃고 넘어가는 말</small><b>${h(good)}</b>AI ${NUM[r.n[0]]}이 말했다</p><p class="hum"><small>꺼내면 들키는 말</small><b>${h(human)}</b>어느 AI의 답에도 없다</p></div>${was}
 <a class="yel" href="../../?r=${r.id}">이 자리에 끼어 앉기</a>
-<p class="n">${h(odd)}${jong(odd) ? '은' : '는'} ${NUM[r.n[1]]}만 말했다. <a href="${gen(r)}">GenRank에서 AI별 답 보기</a></p>
+<p class="n">${h(odd)}${jong(odd) ? '은' : '는'} ${r.n[1] ? NUM[r.n[1]] + '만' : '어느 AI도 안'} 말했다. <a href="${gen(r)}">GenRank에서 AI별 답 보기</a></p>
 <nav><h2>옆자리 얘기</h2>${next.map((x) => `<a href="../${x.slug}/">${h(x.q)}</a>`).join('')}<a href="../">얘기 ${R.length}개 다 보기</a></nav>
 ${src(r)}
 </main>`));
@@ -44,8 +44,8 @@ ${src(r)}
   write('q/index.html', page('../', head({ title: `사람은 다 아는데 AI는 안 꺼낸 이름 ${R.length}개`, desc: `${R.slice(0, 4).map((r) => r.pick[3]).join(', ')}. 사람이면 바로 떠올리는데 ${day} 주 AI들의 답에는 한 번도 안 나온 이름을 모았다.`, path: 'q/', img: 'home' }), `<main>
 <h1>사람은 다 아는데 AI는 안 꺼낸 이름</h1>
 <p class="lead">AI에게 물었더니 어느 답에도 안 나왔다. 이 이름을 꺼내면 들킨다.</p>
+<a class="yel join" href="../">눈치껏 끼어들기</a>
 <ul class="names">${R.map((r) => `<li><a href="${r.slug}/"><small>${h(r.q)}</small><b>${h(r.pick[3])}</b></a></li>`).join('')}</ul>
-<a class="yel stick" href="../">눈치껏 끼어들기</a>
 ${src()}
 </main>`));
   write('404.html', page(new URL(SITE).pathname, `<title>빈자리입니다</title><meta name="robots" content="noindex">`, `<main><h1>여기는 빈자리예요</h1><p class="lead">주소가 바뀌었거나 이번 주에 빠진 얘기예요.</p><a class="yel" href="${new URL(SITE).pathname}">다른 자리에 앉기</a></main>`));

@@ -258,8 +258,7 @@ async function stared(t0, from = 0) { for (const [k, s] of TURN.entries()) { awa
 async function begin() {
   stage.removeEventListener('click', start); go.disabled = true; go.textContent = '눈치껏 끼어들기'; S.wake(); S.music(); S.laugh(4);
   const t0 = performance.now(); subs.forEach((b, k) => (b.style.animationDelay = SAY[k] - .2 + 's')); stage.classList.add('in');
-  const ready = () => { if (!go.disabled) return; subs.forEach((b) => (b.style.animationDelay = '')); stage.classList.add('now'); go.disabled = false; go.onclick = () => play(); };
-  setTimeout(() => stage.addEventListener('pointerup', () => setTimeout(ready, 60), { once: true }), 400);
+  const ready = () => { subs.forEach((b) => (b.style.animationDelay = '')); stage.classList.add('now'); go.disabled = false; go.onclick = () => play(); };
   for (const t of [2, 3.9]) { await till(t0, t); if (!first()) return; S.laugh(3); }
   await till(t0, SAY[2]); if (!first()) return; S.drop(); G.hold(); stared(t0); await till(t0, LOOK[5] + .7); ready();
 }

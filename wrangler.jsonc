@@ -1,5 +1,9 @@
 {
   "name": "ai-ppeonhaji",
+  "main": "worker/pick.mjs",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./dist", "not_found_handling": "404-page", "html_handling": "auto-trailing-slash" }
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": { "directory": "./dist", "binding": "ASSETS", "not_found_handling": "404-page", "html_handling": "auto-trailing-slash" },
+  "d1_databases": [{ "binding": "DB", "database_name": "mot-pick", "database_id": "87a7c361-be73-4b14-a1fc-0ecdbd076d67" }]
 }

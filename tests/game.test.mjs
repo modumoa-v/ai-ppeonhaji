@@ -13,3 +13,13 @@ test('같은 얘기는 여덟 판 안에 다시 안 나온다', () => { let seen
 test('말 셋은 언제나 맞는 말 하나에 틀린 말 둘이고, 들은 말은 다시 안 나온다', () => { for (const r of R) for (let n = 0; n < 7; n++) { const heard = r.lines.slice(-RULE.hear[n]), a = hand(r, n, Math.random, heard); assert.equal(a.length, 3); assert.equal(a.filter((x) => RULE.cost(r, x.k) === 0).length, 1, r.q); assert.equal(new Set(a.map((x) => x.text)).size, 3); assert.ok(a.every((x) => x.text && !heard.some((l) => l[2] === x.text)), r.q); } });
 test('조금씩만 빨라진다: 뒤로 갈수록 빠르되 처음 정한 속도의 80%보다 짧아지지 않는다', () => { for (let n = 1; n < 7; n++) assert.ok(RULE.pace(n) < RULE.pace(n - 1) && RULE.pace(n) >= .8); });
 test('뒤쪽에서는 한 번 틀려도 안 끝나고 두 번 틀리면 들킨다', () => { for (const r of R.filter((x) => x.lv === 2)) for (let k = 3; k < r.me.length; k++) { const c = RULE.cost(r, k, 4), one = RULE.next(0, 4, c, 4); assert.ok(one[0] < RULE.full, r.q); assert.equal(RULE.next(...one, RULE.cost(r, k, 5), 5)[0], RULE.full, r.q); } });
+
+test('뒤쪽 자리에서 틀린 말 둘이 다 더 유명한 일은 드물다', async () => {
+  const { hand } = await import('../src/deal.mjs'), { rounds } = JSON.parse((await import('node:fs')).readFileSync(new URL('../data/rounds.json', import.meta.url)));
+  let all = 0, bad = 0;
+  for (const r of rounds.filter((r) => r.lv > 0)) for (let t = 0; t < 40; t++) {
+    const three = hand(r, 3 + (t % 4), Math.random, r.lines.slice(-3)), good = three.find((x) => x.k === 0);
+    all++; if (three.filter((x) => x.k && r.w[x.k] > (good.w)).length > 1) bad++;
+  }
+  assert.ok(bad / all < .05, `${bad}/${all}`);
+});

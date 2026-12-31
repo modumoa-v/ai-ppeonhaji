@@ -27,5 +27,10 @@ export function hand(r, n, f, heard = [], used = []) {
   const hard = n >= RULE.late ? 1 : 0;
   const goods = shuffle([{ k: 0, text: r.me[0], key: r.pick[0], w: r.w[0] }, ...r.lines.filter((l) => l[3] >= 3 && !heard.includes(l)).map((l) => ({ k: 0, text: l[2], key: l[1], w: l[4], other: true }))], f).sort((a, b) => times(a.key) - times(b.key) + hard * (a.w - b.w));
   const far = (k) => times(r.pick[k]) * 1.5 + Math.abs(r.d[k] - RULE.want[n]) - hard * r.w[k] * .7, hum = shuffle(r.me.map((_, k) => k).slice(3), f).sort((a, b) => far(a) - far(b));
+  // 억울하지 않게: 뒤쪽이라도 맞는 말보다 더 알려진 사람 말은 하나까지만 넣는다. 다 더 알려졌으면 맞는 말을 더 알려진 것으로 바꾼다
+  if (hard) {
+    const low = Math.min(...hum.map((k) => r.w[k])), g = goods.findIndex((x) => x.w >= low); if (g > 0) goods.unshift(...goods.splice(g, 1));
+    if (r.w[hum[0]] > goods[0].w) { const j = hum.findIndex((k) => r.w[k] <= goods[0].w); if (j > 1) hum.splice(1, 0, ...hum.splice(j, 1)); }
+  }
   return shuffle([goods[0], ...(n ? [...hum, 1] : [2, ...hum]).slice(0, 2).map((k) => ({ k, text: r.me[k], key: r.pick[k] }))], f);
 }

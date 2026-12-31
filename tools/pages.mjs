@@ -5,11 +5,11 @@ const { week, rounds: R } = JSON.parse(fs.readFileSync('data/rounds.json')), day
 export const SITE = process.env.SITE ?? 'https://yong-anchangsal.deck-0513906f.workers.dev/mot/', OPEN = process.env.OPEN === '1';
 const h = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const NUM = ['없음', '한 곳', '두 곳', '세 곳', '네 곳', '다섯 곳', '여섯 곳'], gen = (r) => `https://www.genrank.com/ko-kr/q/${r.slug}`;
-export const head = ({ title, desc, path, img }) => `${OPEN ? '' : '<meta name="robots" content="noindex">\n'}<title>${h(title)}</title>
+export const head = ({ title, desc, say = desc, path, img }) => `${OPEN ? '' : '<meta name="robots" content="noindex">\n'}<title>${h(title)}</title>
 <meta name="description" content="${h(desc)}">
 <link rel="canonical" href="${SITE}${path}">
 <meta property="og:type" content="website"><meta property="og:locale" content="ko_KR"><meta property="og:site_name" content="AI 하는 말 뻔하지">
-<meta property="og:title" content="${h(title)}"><meta property="og:description" content="${h(desc)}"><meta property="og:url" content="${SITE}${path}">
+<meta property="og:title" content="${h(title)}"><meta property="og:description" content="${h(say)}"><meta property="og:url" content="${SITE}${path}">
 <meta property="og:image" content="${SITE}og/${img}.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">`;
 const page = (up, meta, body) => `<!doctype html>
 <html lang="ko">
@@ -51,7 +51,7 @@ ${src()}
   write('404.html', page(new URL(SITE).pathname, `<title>빈자리입니다</title><meta name="robots" content="noindex">`, `<main><h1>여기는 빈자리예요</h1><p class="lead">주소가 바뀌었거나 이번 주에 빠진 얘기예요.</p><a class="yel" href="${new URL(SITE).pathname}">다른 자리에 앉기</a></main>`));
   fs.writeFileSync('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['', 'q/', ...R.map((r) => `q/${r.slug}/`)].map((p) => `<url><loc>${SITE}${p}</loc><lastmod>${week}</lastmod></url>`).join('\n')}\n</urlset>\n`);
   fs.writeFileSync('dist/robots.txt', `User-agent: *\nAllow: /\nSitemap: ${SITE}sitemap.xml\n`);
-  const f = 'dist/index.html', ld = head({ title: 'AI 하는 말 뻔하지', desc: 'AI 여섯이 떠드는 자리에 끼어 앉았다. 인간은 나뿐이다. 말 한마디 잘못하면 다들 고개를 돌려 쳐다본다.', path: '', img: 'home' });
+  const f = 'dist/index.html', ld = head({ title: 'AI 하는 말 뻔하지', desc: 'AI 여섯이 떠드는 자리에 끼어 앉았다. 인간은 나뿐이다. 말 한마디 잘못하면 다들 고개를 돌려 쳐다본다.', say: 'AI 사이에서 인간인 거 들키면 끝', path: '', img: 'home' });
   fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace(/<title>[\s\S]*?<meta name="description"[^>]*>\n/, '').replace('<!--head-->', () => ld).replace('<!--count-->', R.length));
   return R.length;
 }

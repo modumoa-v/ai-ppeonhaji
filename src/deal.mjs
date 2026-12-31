@@ -12,8 +12,8 @@ export const RULE = {
   // 의심: 틀린 만큼 쌓이고 뒤에서는 더 쌓인다. 두 번 이어서 잘 넘기면 하나 준다
   next: (doubt, streak, c, n) => { const s = c ? 0 : streak + 1; return [Math.min(full, Math.max(0, doubt + c + (c && n >= late ? 1 : 0) - (s && s % 2 === 0 ? 1 : 0))), s]; },
 };
-// 말 삼키기(한 판에 한 번): AI 답을 삼키면 옆 사람이 대신 말해 줘서 넘어간다. 다른 말을 삼키면 반은 그냥 흘러가고 반은 남은 둘 중에 다시 고른다
-export const swallow = (k, f = Math.random) => (k === 0 ? 'said' : f() < .5 ? 'again' : 'over');
+// "이 말은 안 할래"(한 판에 한 번): 틀린 말 둘 가운데 하나를 지워 준다. 맞는 말은 안 지운다
+export const drop = (ks, f = Math.random) => { const bad = ks.filter((x) => x.k); return bad[f() * bad.length | 0]; };
 export const shuffle = (a, f) => { a = [...a]; for (let k = a.length - 1; k > 0; k--) { const j = (f() * (k + 1)) | 0; [a[k], a[j]] = [a[j], a[k]]; } return a; };
 // 자리마다 맞는 난이도에서, 안 해 본 얘기부터, 다 해 봤으면 본 지 오래된 얘기부터 꺼낸다
 export function deal(R, f, skip = []) {

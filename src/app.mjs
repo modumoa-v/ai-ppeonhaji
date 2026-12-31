@@ -1,6 +1,6 @@
 import data from '../data/rounds.json';
 import { AT, PLACES, TIP } from './places.mjs';
-import { RULE, deal, hand, shuffle, swallow } from './deal.mjs';
+import { RULE, deal, hand, shuffle, drop } from './deal.mjs';
 import * as G from './gaze.mjs';
 import * as S from './sound.mjs';
 const $ = (s, r = document) => r.querySelector(s), R = data.rounds, stage = $('#stage'), panel = $('#panel'), said = $('#said'), cam = $('#cam'), vig = $('#vig'), lids = $('#lids'), caught = $('#caught');
@@ -95,30 +95,23 @@ async function sit(r, n, first, bag) {
   reset(); at('play'); panel.innerHTML = ''; S.room(); S.laugh(3 - (doubt >> 1)); await wait(500);
   const heard = shuffle(r.lines, Math.random).slice(-HEAR[n]), last = store.get('last') ?? {};
   for (const [k, b] of lay(heard).entries()) await speak(heard[k][0], b);
-  let left = hand(r, n, Math.random, heard, last[r.id]), call = true; const good = left.find((x) => !x.k); store.set('last', { ...last, [r.id]: [...(last[r.id] ?? []), ...left.map((x) => x.key)].slice(-24) });
-  for (;;) {
-    const k = await choose(r, left, first ? 0 : SECS[n], bag, call, !n && call); call = false; picks.push([r.id, left.map((x) => x.key), left.findIndex((x) => x.k === k.k), k.k === 0 ? 1 : 0, k.gulp ? 1 : 0]); if (!k.gulp) return k;
-    // 삼켰다
-    bag.gulp = false; left = left.filter((x) => x.k !== k.k); const how = swallow(k.k), who = r.id % 2 ? 1 : 4; panel.innerHTML = '<div id="mine" class="gulp"></div>'; fold($('#mine'), k.text, 10.5, inside()); S.gulp(); await wait(850);
-    if (how === 'said') { panel.innerHTML = ''; bubble(who, good.text, 're'); G.talk(who); S.talk(who, 5); await wait(1500); G.talk(-1); return 'said'; }
-    if (how === 'over') return 'over';
-    G.turn(who, FAST); S.turn(1); bubble(who, '방금 뭐라고 하려고 했어요?', 're'); await wait(1500);
-  }
+  const left = hand(r, n, Math.random, heard, last[r.id]); store.set('last', { ...last, [r.id]: [...(last[r.id] ?? []), ...left.map((x) => x.key)].slice(-24) });
+  const k = await choose(r, left, first ? 0 : SECS[n], bag, true, !n); picks.push([r.id, left.map((x) => x.key), left.findIndex((x) => x.k === k.k), k.k === 0 ? 1 : 0, k.gone ? 1 : 0]); return k;
 }
-// 셋(다시 고를 때는 둘) 중에 하나. 삼키기를 누르면 고른 말을 삼킨다
+// 셋 중에 하나. "이 말은 안 할래"를 누르면 틀린 말 하나가 지워진다
 // 차례로 올라온다: 앞자리 사람이 나를 부르고(call), 첫 자리에서는 내 생각이 뜨고(hint), 그다음 고를 말. 재는 시간은 고를 말이 나온 때부터
 async function choose(r, ks, secs, bag, call, hint) {
-  const me = run, HINT = 'AI라면 뭐라고 할까?', who = r.id % 2 ? 5 : 0; stage.classList.remove('gulping');
-  panel.innerHTML = `<h2 class="wait">${HINT}</h2><div id="picks" class="wait">${ks.map(({ k, text }) => `<button class="yel" data-k="${k}">${h(text)}</button>`).join('')}</div>${bag.gulp ? '<button id="gulp" class="wait" aria-pressed="false">말 하나 삼키기</button>' : ''}`;
+  const me = run, HINT = 'AI라면 뭐라고 할까?', who = r.id % 2 ? 5 : 0;
+  panel.innerHTML = `<h2 class="wait">${HINT}</h2><div id="picks" class="wait">${ks.map(({ k, text }) => `<button class="yel" data-k="${k}">${h(text)}</button>`).join('')}</div>${bag.drop ? '<button id="drop" class="wait">이 말은 안 할래</button>' : ''}`;
   const head = $('h2', panel);
   if (call) { const t = PLACES[here].ask; lift(bubble(who, t, 're'), head); G.talk(who); S.talk(who, t.length); await wait((hint ? 650 : 450) + t.length * 45); G.talk(-1); }
   if (hint) { head.className = 'up'; await wait(call ? 1100 : 500); }
-  $('#picks').className = ''; $('#gulp')?.classList.remove('wait');
+  $('#picks').className = ''; $('#drop')?.classList.remove('wait');
   return new Promise((done, no) => {
-    const T = []; let gulp = false; const stop = (k) => { T.forEach(clearTimeout); panel.onclick = null; stage.classList.remove('gulping'); said.querySelector('.re')?.remove(); me === run ? done({ k: -1, text: '……', ...ks.find((x) => x.k === k), gulp: gulp && k >= 0 }) : no('그만'); };
-    panel.onclick = (e) => { const b = e.target.closest('[data-k]'), g = e.target.closest('#gulp'); if (b) stop(+b.dataset.k); else if (g) { gulp = !gulp; stage.classList.toggle('gulping', gulp); g.setAttribute('aria-pressed', gulp); g.textContent = gulp ? '그냥 말하기' : '말 하나 삼키기'; head.textContent = gulp ? '어떤 말을 삼킬까?' : HINT; head.className = gulp || hint ? '' : 'wait'; } };
+    const T = []; let gone = false; const stop = (k) => { T.forEach(clearTimeout); panel.onclick = null; said.querySelector('.re')?.remove(); me === run ? done({ k: -1, text: '……', ...ks.find((x) => x.k === k), gone }) : no('그만'); };
+    panel.onclick = (e) => { const b = e.target.closest('[data-k]:not(.gone)'); if (b) return stop(+b.dataset.k); const d = e.target.closest('#drop'); if (!d || gone) return; bag.drop = false; gone = true; d.classList.add('wait'); S.gulp(); const x = $(`[data-k="${drop(ks).k}"]`, panel); x.classList.add('gone'); x.disabled = true; };
     // 늦을수록 웃던 고개가 하나씩 돌아온다
-    if (secs) { const ms = secs * 1000 / FAST; TURN.forEach((s, k) => T.push(setTimeout(() => { S.turn(k); G.turn(s, FAST); }, ms * (.45 + .5 * k / TURN.length)))); T.push(setTimeout(() => { gulp = false; stop(-1); }, ms)); }
+    if (secs) { const ms = secs * 1000 / FAST; TURN.forEach((s, k) => T.push(setTimeout(() => { S.turn(k); G.turn(s, FAST); }, ms * (.45 + .5 * k / TURN.length)))); T.push(setTimeout(() => stop(-1), ms)); }
   });
 }
 // 글자는 처음부터 다 깔아 두고 하나씩 보이게 한다. 뒤에 나올 문항(과 연습의 속말) 자리도 미리 잡아 둬서 먼저 뜬 말이 안 밀린다
@@ -143,8 +136,6 @@ async function passed(r, other) {
 }
 const tap = () => new Promise((ok) => stage.addEventListener('pointerdown', ok, { once: true }));
 // 애매한 말: 웃음이 살짝 식고 한 사람이 쳐다본다
-// 삼켜서 넘어간 자리: 들킨 것도 맞힌 것도 아니다
-async function slid(r, how) { stare(); S.laugh(3); panel.innerHTML = `<p class="ask">${how === 'said' ? '옆에서 먼저 말해 줬다' : '얘기가 그냥 흘러갔다'}</p>${slot(r)}`; fill(r); await wait(500); await tell(r); }
 async function meh(r, k) {
   clear(); G.talk(-1); chill(.4); pace = 1; await wait(450); for (const [n, s] of TURN.slice(0, doubt).entries()) { if (n) await wait(680); S.turn(n); G.turn(s, FAST); }
   vig.style.transition = 'opacity 1.5s'; vig.style.opacity = .25; pace = 1; await wait(800); const who = TURN[Math.max(0, doubt - 1)], re = k === 1 ? r.re[1] : any(SOFT);
@@ -171,7 +162,7 @@ async function shown(slips, nth, fresh) {
   at('caught'); S.slam(); const worst = slips.reduce((a, b) => (COST(b.r, b.k) >= COST(a.r, a.k) ? b : a)), { r, k } = worst;
   caught.innerHTML = `<div class="talk"><div class="word">너, 인간이지?</div><p class="nth late" style="animation-delay:.55s">${fresh ? '오늘의 자리, ' : ''}${nth}번째 말에서 들킴</p><p class="ask late" style="animation-delay:.9s">${k < 0 ? '……' : `“${h(r.me[k])}”`}</p><div class="act late" style="animation-delay:1.5s"><button class="yel" id="send">친구도 앉혀 보기</button><div class="two"><button class="line" id="why">왜 들켰지?</button><button class="line" id="again">다시 하기</button></div><p class="src">출처: <a href="https://www.genrank.com/ko-kr/q/${r.slug}" target="_blank" rel="noopener">GenRank.com</a></p></div></div>`;
   caught.prepend(face); caught.hidden = false; { const e = $('.ask', caught); fold(e, e.textContent, 99, e.parentElement.clientWidth - 32); } stage.classList.add('shake'); setTimeout(() => stage.classList.remove('shake'), 320); const pk = here;
-  $('#send').onclick = () => send(r, k, pk, nth, fresh); $('#again').onclick = () => play(); $('#why').onclick = () => why(slips);
+  $('#send').onclick = () => send(r, k, nth, fresh); $('#again').onclick = () => play(); $('#why').onclick = () => why(slips);
 }
 // 끝난 뒤에만 까닭을 보여 준다: 틀린 자리마다 내가 꺼낸 이름과 AI가 꺼낸 이름, 몇 곳이 말했는지만 나란히
 const NUM = ['없음', '한', '두', '세', '네', '다섯', '여섯'];
@@ -181,7 +172,8 @@ function why(slips) {
   d.showModal(); d.scrollTop = 0; d.onclick = (e) => { if (e.target === d || e.target.closest('.line')) d.close(); };
 }
 const toast = (t) => { const e = $('#toast'); e.textContent = t; e.className = 'on'; setTimeout(() => (e.className = ''), 1800); };
-const send = (r, k, pk, nth, fresh) => give(`AI 여섯 사이에 끼었다가 ${fresh ? '오늘의 자리 ' : ''}${nth}번째 말에서 들켰다.${k < 0 ? ' 대답을 못 했다.' : ` “${r.me[k]}”`} 너는?`, new URL(`q/${r.slug}/?a=${k}&p=${pk}`, location.origin + location.pathname).href);
+const HOME = location.origin + location.pathname; // 보내는 주소는 늘 대문. 질문 쪽을 보내면 미리보기에 답이 다 보인다
+const send = (r, k, nth, fresh) => give(`AI 여섯 사이에 끼었다가 ${fresh ? '오늘의 자리 ' : ''}${nth}번째 말에서 들켰다.${k < 0 ? ' 대답을 못 했다.' : ` “${r.me[k]}”`} 너는?`, HOME);
 async function give(text, url) { try { if (navigator.share) return await navigator.share({ text, url }); await navigator.clipboard.writeText(`${text}\n${url}`); toast('복사했어요. 친구한테 붙여 넣으세요.'); } catch (e) { if (e.name !== 'AbortError') toast('복사가 안 됐어요.'); } }
 // 끝까지 버티면 내가 한 말을 카드로 넘겨 본다. 넘기면 그 말을 했던 자리로 바뀌고, 똑같이 말한 AI가 머리 위로 외친다
 const MANY = ['아무도 안', '하나만 똑같이', '둘이 똑같이', '셋이 똑같이', '넷이 똑같이', '다섯이 똑같이'];
@@ -195,7 +187,7 @@ async function out(log) {
   at('end'); doubt = 0; reset(); S.music(); S.laugh(6);
   panel.innerHTML = `<p class="ask">끝까지 안 들켰다</p><div class="hist" tabindex="0" role="group" aria-label="내가 한 말">${log.map((l) => `<article><small>${h(l.r.q)}</small><p>${h(l.text)}</p><b>${same(l)}</b></article>`).join('')}</div><div class="dots" aria-hidden="true">${'<i></i>'.repeat(log.length)}</div><button class="yel" id="send">친구도 앉혀 보기</button><button class="quiet" id="again">다시 하기</button><p class="src">출처: <a target="_blank" rel="noopener">GenRank.com</a>, ${data.week.replaceAll('-', '.')} 주</p>`;
   for (const e of panel.querySelectorAll('.hist p,.hist small')) fold(e, e.textContent, 99, e.parentElement.clientWidth - 20);
-  $('#again').onclick = () => play(); $('#send').onclick = () => give('AI 여섯 사이에서 인간인 거 끝까지 안 들켰다. AI 하는 말 뻔하지.', location.origin + location.pathname);
+  $('#again').onclick = () => play(); $('#send').onclick = () => give('AI 여섯 사이에서 인간인 거 끝까지 안 들켰다. AI 하는 말 뻔하지.', HOME);
   const hist = $('.hist'), cards = [...hist.children], dots = [...$('.dots').children], step = () => (cards[1]?.offsetLeft ?? 1) - cards[0].offsetLeft || 1, idx = () => Math.max(0, Math.min(log.length - 1, Math.round(hist.scrollLeft / step()))), to = (i) => hist.scrollTo({ left: i * step(), behavior: 'smooth' });
   let now = -1, t; const mark = () => dots.forEach((d, i) => (d.className = i === idx() ? 'on' : '')), show = async () => {
     const i = idx(), l = log[i]; if (i === now || !hist.isConnected) return; now = i; said.replaceChildren(); $('.src a').href = 'https://www.genrank.com/ko-kr/q/' + l.r.slug;
@@ -209,7 +201,7 @@ async function out(log) {
 const been = (l) => { const ids = l.map((x) => x.id); store.set('seen', [...(store.get('seen') ?? []).filter((x) => !ids.includes(x)), ...ids]); };
 async function play(one) {
   run++; S.wake(); S.quiet(); caught.hidden = true; $('#place').hidden = true; if (location.search && !one) history.replaceState(null, '', FAST > 1 ? '?빨리=' + FAST : location.pathname);
-  const day = today(), fresh = store.get('day') !== day, seen = store.get('seen') ?? [], slips = [], log = [], bag = { gulp: true }; let streak = 0; doubt = 0; picks = [];
+  const day = today(), fresh = store.get('day') !== day, seen = store.get('seen') ?? [], slips = [], log = [], bag = { drop: true }; let streak = 0; doubt = 0; picks = [];
   // 보낸 링크로 왔으면 친구가 들킨 얘기부터 앉는다
   const list = deal(R, fresh && !one ? rng(day) : Math.random, one ? [...seen, one.r.id] : seen); if (one) list.splice(0, 1, one.r); store.set('day', day);
   const from = one ? one.p : fresh ? 0 : (Math.random() * PLACES.length) | 0;
@@ -218,7 +210,6 @@ async function play(one) {
       const pk = (from + (n >> 1)) % PLACES.length, r = list[n]; pace = RULE.pace(n);
       if (n === 0) { await place(pk, '깜빡 졸았다'); } else if (!(n % 2)) await place(pk);
       const did = await sit(r, n, n === 0 && (!store.get('done') || !!one), bag);
-      if (typeof did === 'string') { been(list.slice(0, n + 1)); await slid(r, did); continue; }
       const k = did.k, c = COST(r, k, n);
       [doubt, streak] = RULE.next(doubt, streak, c, n); if (k) slips.push({ r, k }); log.push({ r, text: did.text, name: did.key, place: here, hit: did.other ? r.lines.find((l) => l[1] === did.key)[5] : r.h[k] ?? '' }); // 두 번 이어서 잘 넘기면 한 사람이 고개를 돌린다
       await mine(did.text, r); store.set('done', 1); been(list.slice(0, n + 1));
@@ -251,11 +242,11 @@ async function practice() {
       stage.classList.remove('still'); cam.style.cssText = vig.style.cssText = said.style.cssText = ''; [...said.children].slice(3).forEach((b) => b.remove()); clear(); stare(); panel.innerHTML = ''; S.room();
       await think(k ? '이번엔 *AI가 할 만한 말*로.' : '*사람 티*를 내면 어떻게 될까.');
     }
-    doubt = 0; reset(); panel.innerHTML = '<p class="think"><u>티가 쌓이면</u> 들킨다.<br><u>대답이 늦어도</u> 쳐다본다.<br>곤란한 말 하나는 <u>삼킬 수 있다.</u></p><button class="yel" id="real">이제 진짜로</button>'; $('#real').onclick = () => play();
+    doubt = 0; reset(); panel.innerHTML = '<p class="think"><u>티가 쌓이면</u> 들킨다.<br><u>대답이 늦어도</u> 쳐다본다.<br><u>들킬 말 하나</u>는 지울 수 있다.</p><button class="yel" id="real">이제 진짜로</button>'; $('#real').onclick = () => play();
   } catch (e) { if (e !== '그만') throw e; }
 }
 $('#try').onclick = practice;
-if (FAST > 1) window.probe = { cry, lift, PLACES, speak, tail, fold, inside, letters, ODD, SOFT, SAME, bubble, reset, R, lay, mine, passed, meh, frozen, slid, at, pen, NUM, think, doubt: (v) => (doubt = v), go: () => { run++; } }; // 점검용
+if (FAST > 1) window.probe = { cry, lift, PLACES, speak, tail, fold, inside, letters, ODD, SOFT, SAME, bubble, reset, R, lay, mine, passed, meh, frozen, at, pen, NUM, think, doubt: (v) => (doubt = v), go: () => { run++; } }; // 점검용
 // 첫 화면: 누르면 노래와 웃음이 나오면서 두 마디가 천천히 날아온다. 셋째 마디에 다 멈추고, 뭐지 싶을 때 한 사람씩 이쪽을 본다.
 // 한참 쳐다보다가, 먼저 본 사람부터 한 명씩 의심을 거두고 다시 웃는다. SAY는 대사가 멈추는 때, LOOK은 눈이 마주치는 때, BACK은 고개를 거두는 때(초)
 const SAY = [1.3, 3.3, 5.4], LOOK = [6.7, 7.4, 8, 8.5, 8.95, 10], BACK = [12.6, 13.4, 14.1, 14.7, 15.2, 17];

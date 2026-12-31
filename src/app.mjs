@@ -223,6 +223,7 @@ async function play(one) {
 }
 // 연습 한 번: 설명 대신 쉬운 자리에서 티를 한 번 내 보고 한 번 넘겨 본다. 속으로 하는 말만 짧게 붙는다
 // *낱말*에는 형광펜이 그어진다
+const eun = (w) => { const c = w.charCodeAt(w.length - 1) - 0xac00; return w + (c >= 0 && c < 11172 && c % 28 ? '은' : '는'); };
 const pen = (t) => h(t).replace(/\*(.+?)\*/g, '<u>$1</u>');
 async function think(text) { const kept = $('.think.wait'); if (kept) kept.classList.remove('wait'); else { $('.think')?.remove(); const p = document.createElement('p'); p.className = 'think'; panel.append(p); fold(p, text, 15, inside(), pen); } await wait(350); await Promise.race([wait(1000 + text.length * 70), tap()]); }
 async function practice() {
@@ -233,16 +234,16 @@ async function practice() {
     for (const [k, b] of lay(r.lines.slice(0, 3)).entries()) await speak(r.lines[k][0], b);
     // 무엇을 듣고 알아챘는지: 들은 이름에 줄이 그어진다
     r.lines.slice(0, 3).forEach(([, name, line], k) => { const b = said.children[k]; if (line.includes(name)) { for (const l of b.children) l.innerHTML = l.innerHTML.replace(h(name), (x) => `<u>${x}</u>`); b.style.setProperty('--d', k * .28 + 's'); } });
-    await wait(1000); await think(`*${r.t}* 얘기네.`); let call = true;
+    await wait(1000); await think(`아, *${r.t}* 얘기구나.`); let call = true;
     while (left.length) {
-      const { k, text } = await choose(r, left, 0, {}, call, true); call = false; left = left.filter((x) => x.k !== k); const note = k ? `${r.pick[k]}? *아무도 안 꺼낸* 이름이다. 사람인 게 티 났다.` : `${r.pick[0]}! *AI ${NUM[r.n[0]]} 곳*이 꺼낸 이름이다. 안 들켰다.`; await mine(text, r, note);
+      const { k, text } = await choose(r, left, 0, {}, call, true); call = false; left = left.filter((x) => x.k !== k); const note = k ? `${eun(r.pick[k])} *AI가 안 하는 말*이구나. 다들 쳐다본다.` : `${eun(r.pick[0])} *AI들이 ${r.n[0] > 5 ? '다' : '자주'} 하는 말*이구나. 자연스러웠다.`; await mine(text, r, note);
       if (k) { doubt = 2; await frozen(r, k); } else await passed(r);
       await think(note);
       if (!left.length) break;
       stage.classList.remove('still'); cam.style.cssText = vig.style.cssText = said.style.cssText = ''; [...said.children].slice(3).forEach((b) => b.remove()); clear(); stare(); panel.innerHTML = ''; S.room();
-      await think(k ? '이번엔 *AI가 할 만한 말*로.' : '*사람 티*를 내면 어떻게 될까.');
+      await think(k ? '이번엔 *AI가 할 법한 말*을 해 보자.' : '이번엔 *AI가 안 할 말*을 해 볼까?');
     }
-    doubt = 0; reset(); panel.innerHTML = '<p class="think"><u>티가 쌓이면</u> 들킨다.<br><u>대답이 늦어도</u> 쳐다본다.<br><u>들킬 말 하나</u>는 지울 수 있다.</p><button class="yel" id="real">이제 진짜로</button>'; $('#real').onclick = () => play();
+    doubt = 0; reset(); panel.innerHTML = '<p class="think">자꾸 틀리면 <u>들킨다.</u><br>오래 고민해도 <u>의심받는다.</u><br>헷갈리면 <u>이 말은 안 할래.</u></p><button class="yel" id="real">시작하기</button>'; $('#real').onclick = () => play();
   } catch (e) { if (e !== '그만') throw e; }
 }
 $('#try').onclick = practice;

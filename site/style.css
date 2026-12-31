@@ -3,6 +3,8 @@
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 :root{--ink:#04191c;--yel:#ffee00}
 html,body{height:100%;background:var(--ink)}
+/* 하다가 글자나 그림이 잡히지 않게. 질문 쪽은 열어 둔다 */
+body:not(.page){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}body:not(.page) img{-webkit-user-drag:none}
 body{font-family:H,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-weight:900;color:#fff;overflow:hidden;word-break:keep-all;letter-spacing:-.03em}
 button{font:inherit;letter-spacing:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
 #stage{position:relative;height:100dvh;max-width:calc(100dvh*.56);min-width:min(100vw,320px);margin:auto;overflow:hidden;background:var(--ink)}

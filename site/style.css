@@ -56,6 +56,13 @@ h1 img{width:72cqw;height:auto;animation:pop .35s cubic-bezier(.2,1.5,.5,1)}
 .typed i{visibility:hidden;font-style:normal}#panel i.on{visibility:visible}#panel .wait,#panel .wait u{visibility:hidden;animation:none}
 .typed .cur{box-shadow:.12em 0 var(--yel);animation:cur .8s steps(2) infinite}@keyframes cur{50%{box-shadow:.12em 0 transparent}}
 .fact{font-size:clamp(15px,4.3cqw,21px)}
+/* AI야 도와줘: 지운 말 자리에 질문과 AI의 답이 뜬다 */
+#picks.help{align-items:center;align-content:end;gap:clamp(6px,1.4dvh,12px)}#picks.help .typed{min-height:0;max-width:none;justify-self:end;padding:.5em .9em .55em;font-size:clamp(16px,4.6cqw,24px)}
+.ans{justify-self:start;display:flex;align-items:center;gap:.4em;visibility:hidden;font-size:clamp(20px,6cqw,30px);line-height:1.2}.ans b{display:grid;place-content:center;width:1.9em;height:1.9em;border-radius:50%;background:var(--yel);color:#0a0a0a;font-size:.72em}
+.ans span{padding:.28em .8em .36em;border-radius:1.2em;background:#fff;color:#0a0a0a}.ans.dots,.ans.say{visibility:visible;animation:pop .2s cubic-bezier(.2,1.6,.5,1)}
+.ans.dots span{position:relative;color:transparent;max-width:3.4em;max-height:1.9em;overflow:hidden;white-space:nowrap}.ans.dots span:after{content:"…";position:absolute;inset:0;display:grid;place-content:center;color:#0a0a0a;animation:blink .35s infinite alternate}
+.ans.say span{animation:pop .26s cubic-bezier(.2,1.8,.5,1)}
+#picks .lit{animation:lit .5s 3 alternate ease-in-out!important}@keyframes lit{to{scale:1.04;box-shadow:0 0 0 5px #fff}}
 /* 들킴 */
 #caught{position:absolute;inset:0;background:var(--ink);display:flex;flex-direction:column;overflow:hidden}
 #caught[hidden]{display:none}

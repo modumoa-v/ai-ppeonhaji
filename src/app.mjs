@@ -1,6 +1,6 @@
 import data from '../data/rounds.json';
 import { AI, AT, PLACES, TIP } from './places.mjs';
-import { RULE, deal, hand, shuffle, drop } from './deal.mjs';
+import { RULE, deal, hand, shuffle } from './deal.mjs';
 import * as G from './gaze.mjs';
 import * as S from './sound.mjs';
 const $ = (s, r = document) => r.querySelector(s), R = data.rounds, stage = $('#stage'), panel = $('#panel'), said = $('#said'), cam = $('#cam'), vig = $('#vig'), lids = $('#lids'), caught = $('#caught');
@@ -97,21 +97,30 @@ async function sit(r, n, first, bag) {
   const left = hand(r, n, Math.random, heard, last[r.id]); store.set('last', { ...last, [r.id]: [...(last[r.id] ?? []), ...left.map((x) => x.key)].slice(-24) });
   const k = await choose(r, left, first ? 0 : SECS[n], bag, true, !n && fresh); fresh = false; picks.push([r.id, left.map((x) => x.key), left.findIndex((x) => x.k === k.k), k.k === 0 ? 1 : 0, k.gone ? 1 : 0]); return k;
 }
-// 셋 중에 하나. "이 말은 안 할래"를 누르면 틀린 말 하나가 지워진다
+// 셋 중에 하나. "AI야 도와줘"(한 판에 한 번)를 누르면 틀린 말 둘이 지워지고, 원래 질문과 AI의 답이 그 자리에 뜬다
 // 차례로 올라온다: 앞자리 사람이 나를 부르고(call), 첫 자리에서는 내 생각이 뜨고(hint), 그다음 고를 말. 재는 시간은 고를 말이 나온 때부터
 async function choose(r, ks, secs, bag, call, hint) {
   const me = run, HINT = 'AI라면 뭐라고 할까?', who = r.id % 2 ? 5 : 0;
-  panel.innerHTML = `<h2 class="wait">${HINT}</h2><div id="picks" class="wait">${ks.map(({ k, text }) => `<button class="yel" data-k="${k}">${h(text)}</button>`).join('')}</div>${bag.drop ? '<button id="drop" class="wait">이 말은 안 할래</button>' : ''}`;
+  panel.innerHTML = `<h2 class="wait">${HINT}</h2><div id="picks" class="wait">${ks.map(({ k, text }) => `<button class="yel" data-k="${k}">${h(text)}</button>`).join('')}</div>${bag.drop ? '<button id="drop" class="wait">AI야 도와줘</button>' : ''}`;
   const head = $('h2', panel);
   if (call) { const t = PLACES[here].ask; lift(bubble(who, t, 're'), head); G.talk(who); S.talk(who, t.length); await wait((hint ? 650 : 450) + t.length * 45); G.talk(-1); }
   if (hint) { head.className = 'up'; await wait(call ? 1100 : 500); }
   $('#picks').className = ''; $('#drop')?.classList.remove('wait');
   return new Promise((done, no) => {
     const T = []; let gone = false; const stop = (k) => { T.forEach(clearTimeout); panel.onclick = null; said.querySelector('.re')?.remove(); me === run ? done({ k: -1, text: '……', ...ks.find((x) => x.k === k), gone }) : no('그만'); };
-    panel.onclick = (e) => { const b = e.target.closest('[data-k]:not(.gone)'); if (b) return stop(+b.dataset.k); const d = e.target.closest('#drop'); if (!d || gone) return; bag.drop = false; gone = true; d.classList.add('wait'); S.gulp(); const x = $(`[data-k="${drop(ks).k}"]`, panel); x.classList.add('gone'); x.disabled = true; };
+    panel.onclick = (e) => { const b = e.target.closest('[data-k]:not(.gone)'); if (b) return stop(+b.dataset.k); const d = e.target.closest('#drop'); if (!d || gone) return; bag.drop = false; gone = true; T.forEach(clearTimeout); d.classList.add('wait'); help(r, ks).catch(() => {}); };
     // 늦을수록 웃던 고개가 하나씩 돌아온다
     if (secs) { const ms = secs * 1000 / FAST; TURN.forEach((s, k) => T.push(setTimeout(() => { S.turn(k); G.turn(s, FAST); }, ms * (.45 + .5 * k / TURN.length)))); T.push(setTimeout(() => stop(-1), ms)); }
   });
+}
+async function help(r, ks) {
+  const me = run, box = $('#picks'), good = ks.find((x) => !x.k), btn = $('[data-k="0"]', box), on = () => me === run && btn.isConnected; box.style.minHeight = box.offsetHeight + 'px'; S.gulp();
+  for (const b of box.children) if (b !== btn) { b.disabled = true; b.classList.add('gone'); }
+  await wait(520); if (!on()) return; const was = btn.getBoundingClientRect(); [...box.children].forEach((b) => b !== btn && b.remove()); box.classList.add('help');
+  btn.insertAdjacentHTML('beforebegin', `<p class="typed" aria-label="${h(r.q)}"></p><p class="ans"><b>AI</b><span>${h(good.key)}</span></p>`); const q = $('.typed', box), a = $('.ans', box); fold(q, r.q, 16, box.clientWidth * (getComputedStyle(box).gridTemplateColumns.includes(' ') ? .28 : .8), letters);
+  const now = btn.getBoundingClientRect(); btn.style.animation = 'none'; btn.animate([{ transform: `translate(${was.left - now.left}px,${was.top - now.top}px)` }, { transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.3,1.2,.5,1)' }); await wait(260);
+  for (const i of q.querySelectorAll('i')) { if (!on()) return; i.className = 'on'; await wait(32); }
+  await wait(250); a.classList.add('dots'); await wait(850); if (!on()) return; a.className = 'ans say'; S.talk(3, 4); await wait(260); btn.style.animation = ''; btn.classList.add('lit');
 }
 // 글자는 처음부터 다 깔아 두고 하나씩 보이게 한다. 뒤에 나올 문항(과 연습의 속말) 자리도 미리 잡아 둬서 먼저 뜬 말이 안 밀린다
 const letters = (t) => [...t].map((c) => `<i>${h(c)}</i>`).join(''), slot = (r, note) => `<p class="typed wait" aria-label="${h(r.q)}"></p>${note ? '<p class="think wait"></p>' : ''}`, fill = (r, note) => { fold($('.typed', panel), r.q, 13, inside(), letters); if (note) fold($('.think', panel), note, 15, inside(), pen); };
@@ -244,7 +253,7 @@ async function practice() {
       stage.classList.remove('still'); cam.style.cssText = vig.style.cssText = said.style.cssText = ''; [...said.children].slice(3).forEach((b) => b.remove()); clear(); stare(); panel.innerHTML = ''; S.room();
       await think(k ? '이번엔 *AI가 할 법한 말*을 해 보자.' : '이번엔 *AI가 안 할 말*을 해 볼까?');
     }
-    doubt = 0; reset(); panel.innerHTML = '<p class="think">자꾸 틀리면 <u>들킨다.</u><br>오래 고민해도 <u>의심받는다.</u><br>헷갈리면 <u>이 말은 안 할래.</u></p><button class="yel" id="real">시작하기</button>'; $('#real').onclick = () => play();
+    doubt = 0; reset(); panel.innerHTML = '<p class="think">자꾸 틀리면 <u>들킨다.</u><br>오래 고민해도 <u>의심받는다.</u><br>헷갈리면 <u>AI야 도와줘.</u></p><button class="yel" id="real">시작하기</button>'; $('#real').onclick = () => play();
   } catch (e) { if (e !== '그만') throw e; }
 }
 $('#try').onclick = practice;

@@ -20,11 +20,20 @@ const any = (a) => a[Math.random() * a.length | 0];
 const at = (name) => (name ? (stage.dataset.at = name) : stage.dataset.at);
 let here = 0;
 // 넓은 화면에서는 좌우로 더 그린 그림을 쓴다. 폰은 이 그림들을 내려받지 않는다
-const WIDE = matchMedia('(min-aspect-ratio:1/1) and (min-width:760px)'), full = () => WIDE.matches, load = (k, x) => { const i = new Image(); i.src = `pic/${PLACES[k].key}${x}.webp`; return i; };
-const pics = (k) => (full() ? ['-wide', '-heads', '-side', '-stare-wide'] : ['-wall', '-heads', '-stare']).map((x) => load(k, x));
+const WIDE = matchMedia('(min-aspect-ratio:1/1) and (min-width:760px)'), full = () => WIDE.matches, kept = {}, load = (k, x) => (kept[k + x] ??= Object.assign(new Image(), { onerror: () => delete kept[k + x], src: `pic/${PLACES[k].key}${x}.webp` })), came = (i) => i.decode().then(() => true, () => false);
+// 그림은 쓸 차례대로 받는다: 첫 화면, 머리, 곧 앉을 자리, 그다음에 노려보는 얼굴. 한 번 받은 것은 들고 있는다
+const base = (k) => (full() ? ['-wide', '-heads', '-side'] : ['-wall', '-heads']).map((x) => load(k, x)), face = (k) => load(k, full() ? '-stare-wide' : '-stare'), lot = () => (Math.random() * PLACES.length) | 0;
+let next = store.get('seen')?.length ? lot() : 0, line = 0; // next: 다음 판을 시작할 자리
+async function soon(k, f = here) { const me = ++line; await Promise.all(base(k).map(came)); if (me === line) face(f); }
 WIDE.addEventListener('change', () => { enter(here); const f = $('#caught img'); if (f) f.src = `pic/${PLACES[here].key}-stare${full() ? '-wide' : ''}.webp`; });
 const wall = (src) => { const g = $('#bg'); g.src = src; g.parentElement.querySelector('source')?.remove(); };
-async function enter(k) { here = k; const p = PLACES[k], wide = full(), [bg, hd, sd] = pics(k), need = wide ? [bg, hd, sd] : [bg, hd]; const sit = () => { G.seat($('#over'), p.eyes, $('#heads'), hd.src); stage.style.setProperty('--side', wide ? `url(${sd.src})` : 'none'); }, first = !$('#heads').firstChild; if (first) { if (k) wall(bg.src); sit(); } if (PLACES[k + 1]) pics(k + 1); const ok = await Promise.all(need.map((i) => i.decode().then(() => true, () => false))); if (here !== k || wide !== full()) return; wall(bg.src); if (!first) sit(); if (ok.includes(false)) oops(); }
+async function enter(k) {
+  here = k; const p = PLACES[k], wide = full(), first = !$('#heads').firstChild, seat = (src) => G.seat($('#over'), p.eyes, $('#heads'), src);
+  if (first) { seat(''); if (k) wall(base(k)[0].src); else await came($('#bg')); if (here !== k || wide !== full()) return; }
+  const need = base(k), ok = await Promise.all(need.map(came)); if (here !== k || wide !== full()) return;
+  if (first) G.dress(need[1].src); else seat(need[1].src); stage.style.setProperty('--side', wide ? `url(${need[2].src})` : 'none'); wall(need[0].src);
+  if (ok.includes(false)) return oops(); if (at() === 'first') soon(next, next); else soon((k + 1) % PLACES.length);
+}
 // 그림이 안 오면 검은 화면으로 두지 않고 말해 준다
 function oops() { const o = $('#oops'); run++; o.hidden = false; $('button', o).onclick = () => location.reload(); }
 function reset() { said.replaceChildren(); said.style.cssText = ''; cam.style.cssText = ''; vig.style.cssText = ''; stage.classList.remove('still'); stare(); }
@@ -170,7 +179,7 @@ async function place(k, word = '또 졸았다') { await blink(async () => { at('
 async function shown(slips, nth) {
   // 얼굴 그림이 다 준비된 뒤에 바꾼다. 먼저 바꾸면 그림 자리가 비어 글자가 위에 비친다
   const p = PLACES[here], face = new Image(); face.alt = '여섯 사람이 얼굴을 들이밀고 나를 쳐다본다'; face.src = `pic/${p.key}-stare${full() ? '-wide' : ''}.webp`; await Promise.race([face.decode().catch(() => {}), wait(1500)]);
-  at('caught'); S.slam(); const { r, k } = slips.at(-1); // 방금 한 말
+  at('caught'); S.slam(); soon(next); const { r, k } = slips.at(-1); // 방금 한 말
   caught.innerHTML = `<div class="talk"><div class="word">너, 인간이지?</div><p class="nth late" style="animation-delay:.55s">${nth}번째 말에서 들킴</p><p class="ask late" style="animation-delay:.9s">${k < 0 ? '……' : `“${h(r.me[k])}”`}</p><div class="act late" style="animation-delay:1.5s"><button class="yel" id="send">친구도 앉혀 보기</button><div class="two"><button class="line" id="why">왜 들켰지?</button><button class="line" id="again">다시 하기</button></div><p class="src">${GEN(r.slug)}<a class="made" href="#made">만든 이야기</a></p></div></div>`;
   caught.prepend(face); caught.hidden = false; { const e = $('.ask', caught); fold(e, e.textContent, 99, e.parentElement.clientWidth - 32); } stage.classList.add('shake'); setTimeout(() => stage.classList.remove('shake'), 320); const pk = here;
   $('#send').onclick = () => send(r, k, nth); $('#again').onclick = () => play(); $('#why').onclick = () => why(slips);
@@ -215,7 +224,7 @@ function cry(hit, text) {
   for (const b of all) { const who = +b.dataset.who, x = [16, 23, 33, 67, 77, 84][who]; who > 2 ? across(b, x, 50.6, 99) : across(b, x, 1, 49.4); tail(b, who); }
 }
 async function out(log) {
-  at('end'); doubt = 0; reset(); S.music(); S.laugh(6);
+  at('end'); doubt = 0; base(next); reset(); S.music(); S.laugh(6);
   panel.innerHTML = `<p class="ask">끝까지 안 들켰다</p><div class="hist" tabindex="0" role="group" aria-label="내가 한 말">${log.map((l) => `<article><small>${h(l.r.q)}</small><p>${h(l.text)}</p><b>${same(l)}</b></article>`).join('')}</div><div class="dots" aria-hidden="true">${'<i></i>'.repeat(log.length)}</div><button class="yel" id="send">친구도 앉혀 보기</button><button class="quiet" id="again">다시 하기</button><p class="src">출처: <a target="_blank" rel="noopener">GenRank.com</a>, ${data.week.replaceAll('-', '.')} 주<a class="made" href="#made">만든 이야기</a></p>`;
   for (const e of panel.querySelectorAll('.hist p,.hist small')) fold(e, e.textContent, 99, e.parentElement.clientWidth - 20);
   $('#again').onclick = () => play(); $('#send').onclick = () => give('AI 여섯 사이에서 인간인 거 끝까지 안 들켰다. AI 하는 말 뻔하지.', HOME);
@@ -228,7 +237,7 @@ async function play(one) {
   const seen = store.get('seen') ?? [], slips = [], log = [], bag = { drop: true }; let streak = 0; doubt = 0; picks = [];
   // 질문 모음에서 왔으면 그 얘기부터 앉는다
   const list = deal(R, Math.random, one ? [...seen, one.r.id] : seen); if (one) list.splice(0, 1, one.r);
-  const from = one ? one.p : !seen.length ? 0 : (Math.random() * PLACES.length) | 0;
+  const from = one ? one.p : next; next = lot();
   try {
     for (let n = 0; n < list.length; n++) {
       const pk = (from + (n >> 1)) % PLACES.length, r = list[n]; pace = RULE.pace(n);

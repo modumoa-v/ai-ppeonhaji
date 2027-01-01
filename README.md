@@ -1,6 +1,8 @@
 # AI 하는 말 뻔하지
 
-AI 여섯이 떠드는 자리에 인간인 내가 끼어 앉았다. 무슨 얘기인지 아무도 안 알려 준다. 앞사람 말만 듣고 눈치껏 한마디 거든다. 수상한 말을 하면 다들 고개를 돌려 쳐다보고, 의심이 차면 "너, 인간이지?"로 끝난다. 한 판에 일곱 번, 1분 조금 넘게 걸린다.
+AI 여섯이 떠드는 자리에 인간인 내가 끼어 앉았다. 무슨 얘기인지 아무도 안 알려 준다. 앞사람 말만 듣고 눈치껏 한마디 거든다. 수상한 말을 하면 다들 고개를 돌려 쳐다보고, 의심이 차면 "너, 인간이지?"로 끝난다. 한 판에 일곱 번, 2분 안팎이다.
+
+해 보기: https://ai-ppeonhaji.deck-0513906f.workers.dev/
 
 떠드는 사람들이 꺼내는 이름은 모두 [GenRank.com](https://www.genrank.com) API로 받은 그 AI의 실제 답이다. 대사는 지어낸 것이다. 초안은 AI(Claude)가 쓰고 사람이 해 보며 고쳤다.
 
@@ -8,7 +10,7 @@ AI 여섯이 떠드는 자리에 인간인 내가 끼어 앉았다. 무슨 얘�
 
 | 내가 꺼낸 이름 | AI 여섯 가운데 | 의심 |
 |---|---|---|
-| 뻔한 이름 | 세 곳 넘게 말함 | 안 쌓임. 두 번 이어지면 하나 줄어듦 |
+| 뻔한 이름 | 셋 이상 말함 | 안 쌓임. 두 번 이어지면 하나 줄어듦 |
 | 애매한 이름 | 한 곳만 말했거나 아무도 안 말함 | 1 |
 | 사람이나 할 소리 | 사람은 바로 떠올리는데 답 이름에도 본문에도 없음 | 2. 아주 그럴듯한 이름은 세 번째까지 1 |
 | 헛다리 | 얘기를 잘못 알아들음 | 2 |
@@ -34,6 +36,17 @@ npm test
 
 키는 환경 변수로만 받는다. 브라우저는 GenRank를 부르지 않고, 받은 답 원문은 저장소에 올리지 않는다.
 
+## 올리기
+
+Cloudflare Workers에 올린다. 화면은 모두 미리 만든 파일이고, `worker/pick.mjs`만 서버에서 돈다.
+
+```
+SITE=https://내주소/ OPEN=1 npm run build
+npx wrangler deploy
+```
+
+`worker/pick.mjs`는 한 판이 끝날 때 어떤 말을 골랐는지만 D1에 한 줄 적는다. 너무 어렵거나 억울한 얘기를 찾는 데 쓴다. 이름, IP, 기기 정보는 남기지 않고, 저장이 안 돼도 게임은 그대로 이어진다. 자기 계정에 올릴 때는 `npx wrangler d1 create mot-pick`으로 표를 담을 곳을 만들어 나온 번호를 `wrangler.jsonc`에 적고, `worker/pick.sql`을 한 번 돌린다.
+
 ## 쓴 GenRank API
 
 | 경로 | 쓰는 곳 |
@@ -41,7 +54,7 @@ npm test
 | `GET /api/v2/runs` | 가장 최근에 다 잰 주 찾기 |
 | `GET /api/v2/questions/{slug}/results` | 질문 137개에 AI 여섯이 한 답. 이름과 본문을 함께 보고 몇 곳이 말했는지 센다 |
 
-`.github/workflows/week.yml`이 날마다 새 주를 확인한다. 새 주에 규칙과 안 맞게 된 얘기는 그 주만 빠지고, 답이 덜 모였으면 화면을 그대로 둔다.
+`.github/workflows/week.yml`이 날마다 새 주를 확인한다. 새 주에 규칙과 안 맞게 된 얘기는 그 주만 빠지고, 답이 덜 모였으면 화면을 그대로 둔다. 저장소 비밀 값 `GENRANK_API_KEY`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`와 변수 `SITE`가 있어야 돈다.
 
 ## 말 셋과 난이도
 
@@ -53,8 +66,9 @@ npm test
 ## 폴더
 
 - `data/`: 지어낸 대사(`talk*.mjs`, `human.mjs`, `more.mjs`), 난이도(`level.json`)와 세어 놓은 결과(`rounds.json`)
-- `src/`: 화면
-- `tools/`: 받기, 세기, 질문별 쪽, 공유 그림 만들기
+- `src/`: 화면. `app.mjs` 진행, `deal.mjs` 규칙, `gaze.mjs` 고개, `sound.mjs` 소리
+- `worker/`: 고른 말을 이름 없이 적는 서버
+- `tools/`: 받기(`week.mjs`), 세기(`table.mjs`, `rounds.mjs`), 질문별 쪽(`pages.mjs`), 그림과 글꼴 만들기. 그림을 다시 만들 때만 `npm install sharp`가 더 필요하다
 - `tests/`: 규칙과 빌드 결과 확인
 
 많이 말한 이름이 더 좋거나 더 팔린다는 뜻은 아니다. 출처: GenRank.com

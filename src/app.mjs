@@ -297,4 +297,5 @@ async function begin() {
 const start = (e) => { if (!e.target.closest('#opt')) begin(); };
 const P = new URLSearchParams(location.search), sent = R.find((r) => r.id === +P.get('r'));
 if (sent) { const p = PLACES[+P.get('p')] ? +P.get('p') : 0; enter(p); stage.classList.add('in', 'now'); stared(performance.now(), 4); go.textContent = '눈치껏 끼어들기'; go.onclick = () => play({ r: sent, p }); } else { enter(0); stage.addEventListener('click', start); if (P.get('r')) toast('이번 주에는 빠진 얘기예요. 새 자리에 앉으세요.'); }
+$('#bg').decode().catch(() => {}).then(() => setTimeout(() => (window.requestIdleCallback ?? setTimeout)(S.warm), 500));
 $('#snd').onclick = (e) => { const b = e.currentTarget, y = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', y); b.setAttribute('aria-label', y ? '소리 끄기' : '소리 켜기'); S.set(y); };

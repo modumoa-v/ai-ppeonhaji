@@ -1,6 +1,6 @@
 // 그림에서 비워 둔 흰 눈의 자리를 찾는다. node tools/eyes.mjs 그림.png
-import { createRequire } from 'node:module';
-const sharp = createRequire(new URL('../../app/package.json', import.meta.url))('sharp');
+import fs from 'node:fs'; import { createRequire } from 'node:module';
+const sharp = createRequire(new URL(fs.existsSync('node_modules/sharp') ? '../package.json' : '../../app/package.json', import.meta.url))('sharp');
 const { data, info } = await sharp(process.argv[2]).removeAlpha().raw().toBuffer({ resolveWithObject: true }), W = info.width, H = info.height, seen = new Uint8Array(W * H), out = [];
 const white = (i) => data[i * 3] > 226 && data[i * 3 + 1] > 226 && data[i * 3 + 2] > 226;
 for (let s = 0; s < W * H; s++) { if (seen[s] || !white(s)) continue; const st = [s]; seen[s] = 1; let n = 0, x0 = W, x1 = 0, y0 = H, y1 = 0, sx = 0, sy = 0;

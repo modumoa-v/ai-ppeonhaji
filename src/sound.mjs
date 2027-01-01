@@ -1,14 +1,15 @@
 // 소리는 전부 그 자리에서 만든다
 let c, on = true, out, hum;
-export const wake = () => { try {
+// 소리 장치를 켜는 데 길게는 1초 가까이 걸려서, 누르기 전 한가할 때 미리 켜 둔다. 소리는 누른 뒤(wake)에만 난다
+export const warm = () => { try {
   if (!c) {
     c = new AudioContext({ latencyHint: .1 }); // 바쁜 기기에서도 안 끊기게 조금 미리 만들어 둔다
     out = c.createGain(); out.gain.value = 2; // 여럿이 겹쳐도 깨지지 않게 줄이고, 거친 윗소리를 깎고, 튀는 곳을 눌러 준다
     const high = c.createBiquadFilter(), low = c.createBiquadFilter(), press = c.createDynamicsCompressor(); low.type = 'lowpass'; low.frequency.value = 4500; press.threshold.value = -5; press.knee.value = 6; press.ratio.value = 14; press.attack.value = .012; press.release.value = .3; high.type = 'highpass'; high.frequency.value = 80; // 작은 스피커를 떨게만 하는 너무 낮은 음은 덜어 낸다
     out.connect(high).connect(low).connect(press).connect(c.destination);
   }
-  return c.resume();
 } catch {} };
+export const wake = () => { warm(); try { return c.resume(); } catch {} };
 export const set = (v) => { on = v; if (out) out.gain.value = v ? 2 : 0; if (hum) hum.way.gain.value = v ? 1 : 0; };
 const tone = (f, d, { type = 'sine', v = .2, to = f, at = 0, via = out, rise = .014 } = {}) => { if (!c || !on) return; const t = c.currentTime + .03 + at, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, to), t + d); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + rise); g.gain.exponentialRampToValueAtTime(.0001, t + d); g.gain.linearRampToValueAtTime(0, t + d + .015); o.connect(g).connect(via ?? out); o.start(t); o.stop(t + d + .02); };
 // 말소리: 폰 스피커가 부드럽게 낼 수 있는 높이로, 둥글게 이어서 웅얼거린다

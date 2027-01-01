@@ -170,6 +170,7 @@ body.page{height:auto;overflow:auto;word-break:keep-all}html:has(.page){height:a
 @media(max-height:720px) and (max-aspect-ratio:1/1){#caught:has(.why) .talk{margin-top:calc(-17% - 10dvh)}#caught:has(.why) h2{margin-bottom:2px;font-size:20px;text-shadow:0 0 3px #04191c,0 0 6px #04191c,0 0 12px #04191c}.why article{padding:9px 8px}.why div{margin:7px 0}.why span{gap:3px}#caught:has(.why) .act{gap:3px}#caught:has(.why) .yel{min-height:44px!important}#caught .quiet{min-height:32px!important}}
 #caught .src{font-size:clamp(11px,3.4cqw,12.5px);white-space:nowrap}
 #panel:has(#real){padding-bottom:calc(46px + env(safe-area-inset-bottom))}
+.deck{display:contents}.deck>button{display:none}
 /* 넓은 화면: 폰 화면 그대로, 그림만 좌우로 넓다. 말풍선과 고를 말은 그림 위에 얹는다 */
 @media(min-aspect-ratio:1/1) and (min-width:760px){
 #stage{--w:max(95dvh,53.7vw);--off:calc(var(--w)*.1465 + max(0px,var(--w)*1.05 - 100dvh)*.62);--x:calc(50% - var(--w)/2);max-width:none;background:var(--wall,#a0dcd4)}
@@ -178,7 +179,7 @@ body.page{height:auto;overflow:auto;word-break:keep-all}html:has(.page){height:a
 #bg{inset:auto;left:calc(var(--w)*-444/1024);top:calc(var(--w)*.1465);width:calc(var(--w)*1912/1024);height:auto;max-width:none}
 /* 앞 두 사람의 뒷머리와 어깨는 원래 그림 밖이라 따로 붙인다(raw/wide) */
 #heads i:nth-child(3){clip-path:inset(0 50% 0 -18%)!important}#heads i:nth-child(6){clip-path:inset(0 -18% 0 50%)!important}
-#heads i:nth-child(3n):before{content:"";position:absolute;top:0;left:calc(-100%*180/1024);width:calc(100%*183/1024);height:100%;background:var(--side) 0 calc(var(--v)*50%)/200% 300%}#heads i:nth-child(6):before{left:calc(100%*1021/1024);background-position-x:100%}
+#heads i:nth-child(3n):before{content:"";position:absolute;top:0;left:calc(-100%*180/1024);width:calc(100%*220/1024);height:100%;background:var(--side) 0 calc(var(--v)*50%)/200% 300%}#heads i:nth-child(6):before{left:calc(100%*1021/1024);background-position-x:100%}
 #dusk,[data-at=first] #dusk{inset:auto 0 0;height:0;background:none}
 #panel,[data-at=first] #panel{inset:auto 0 0;margin:auto;width:min(96vw,128dvh);min-height:0;padding:0 0 2.6dvh;align-content:end;gap:1.3dvh;container-type:inline-size}
 #panel:has(#real){padding-bottom:2.6dvh}
@@ -207,6 +208,7 @@ h1{inset:auto 0 calc(100% + 0px);position:fixed;inset:3dvh 0 auto}h1 img{width:4
 #stage[data-at=end] .src{-webkit-text-stroke:.24em #0a0a0a;paint-order:stroke fill;opacity:1}
 #caught:has(.why) .talk,#stage[data-at=end] #panel{width:min(92vw,104dvh)}#caught .why{max-width:none;width:100%;align-self:stretch}.hist{width:100%;margin:0;padding:0}.hist article{min-height:0;padding:1.5dvh 10px}
 #stage[data-at=end] #panel{grid-template-columns:1fr 1fr;gap:1.1dvh 1.4dvh;padding-bottom:1.8dvh}#stage[data-at=end] #panel>:not(button){grid-column:1/-1}
+.deck{display:block;position:relative;width:100%}#stage[data-at] #panel .deck>button:not([hidden]),#stage[data-at] #caught .deck>button:not([hidden]){display:grid;place-content:center;position:absolute;z-index:2;top:50%;translate:0 -50%;width:clamp(40px,6dvh,58px)!important;height:clamp(40px,6dvh,58px);min-height:0!important;padding:0;border:0!important;border-radius:99px!important;background:#0a0a0a;color:#fff;cursor:pointer}.deck .prev{left:1.6%}.deck .next{right:1.6%}.deck svg{width:clamp(20px,3dvh,30px)}.deck .hist article{padding-inline:clamp(56px,9dvh,86px)}.dots i{cursor:pointer}
 .dots i{background:#fff;box-shadow:0 0 0 2px #0a0a0a}.dots i.on{background:var(--yel);box-shadow:0 0 0 2px #0a0a0a}
 #caught:has(.why) .act{grid-template-columns:1fr 1fr}
 #caught .act .quiet,#stage[data-at=end] #panel button{justify-self:stretch;width:100%;min-height:clamp(48px,7.6dvh,74px)!important;border:4px solid #0a0a0a!important;border-radius:16px;font-size:clamp(18px,3dvh,29px)!important;text-decoration:none!important}

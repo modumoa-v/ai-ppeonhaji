@@ -11,5 +11,5 @@ export function tell(rows, word) {
   for (const [, , names] of rows) for (const n of new Set(names.map(show))) many.set(n, (many.get(n) ?? 0) + 1);
   let line = null;
   for (const [ai, text] of rows) for (const s of text.split(/\n+|(?<=[.!?])\s+/).map((x) => x.replace(/\s+/g, ' ').trim())) if (has(norm(s)) && s.length >= 12 && s.length <= 70 && /[요다죠][.!]?$/.test(s) && !/[|#]/.test(s) && (!line || s.length < line[1].length)) line = [ai, s];
-  return { n: who.length, who, line, top: [...many].filter(([n]) => !has(norm(n)) && !ws.some((w) => w.includes(norm(n)))).sort((a, b) => b[1] - a[1]).slice(0, 3) };
+  return { n: who.length, who, line, top: [...many].filter(([n]) => norm(n) !== norm(word) && !has(norm(n)) && !ws.some((w) => w.includes(norm(n)))).sort((a, b) => b[1] - a[1]).slice(0, 3) };
 }

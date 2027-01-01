@@ -1,0 +1,513 @@
+{
+ "topic": {
+  "travel-countries-best-general-6": "places-travel-countries",
+  "travel-countries-best-general-4": "places-travel-countries",
+  "travel-countries-best-general-5": "places-travel-countries",
+  "travel-countries-best-general-2": "places-travel-countries",
+  "cities-best-general-2": "places-cities",
+  "cities-best-general-3": "places-cities",
+  "realestate-best-general": "places-realestate",
+  "places-best-general-2": "places",
+  "dogs-best-general-2": "animals-dogs",
+  "film-korean-best-general-3": "content-film-korean",
+  "film-korean-best-general-4": "content-film-korean",
+  "film-korean-best-general-6": "content-film-korean",
+  "film-hollywood-best-general-2": "content-film-hollywood",
+  "film-hollywood-best-general": "content-film-hollywood",
+  "film-chinese-best-general": "content-film-chinese",
+  "tv-comedy-best-general-2": "content-tv-comedy",
+  "tv-reality-best-general-4": "content-tv-reality",
+  "tv-kdramas-best-general-3": "content-tv-kdramas",
+  "tv-kdramas-best-general-2": "content-tv-kdramas",
+  "webtoons-best-general": "content-webtoons",
+  "books-fiction-best-general-2": "content-books-fiction",
+  "food-water-best-general": "products-food-water",
+  "cafes-transactional-general": "places-cafes",
+  "western-dining-family-restaurants": "places-dining-western",
+  "big-box-hypermarket-chains": "services-retail-supermarkets",
+  "ecommerce-best-general-2": "software-ecommerce-secondhand",
+  "hr-jobs-best-general": "software-hr-jobs",
+  "digital-payment-services-ko": "services-financial-payments",
+  "entertainment-best-general-17": "software-entertainment",
+  "entertainment-best-general-10": "places-entertainment",
+  "travel-mountains-best-general": "places-travel-mountains",
+  "sports-best-general-2": "events-sports",
+  "orgs-sports-best-general": "orgs-sports",
+  "vehicles-best-general": "products-vehicles",
+  "fashion-outerwear-best-general-2": "products-fashion-outerwear",
+  "board-games-families-kids-ko": "products-baby-boardgames",
+  "breakfast-cereals-ko": "products-food-breakfast",
+  "food-snacks-best-office-snack": "products-food-snacks",
+  "ice-cream-brands-ko": "products-food-frozen",
+  "food-instant-best-spicy-ramen": "products-food-instant",
+  "cafes-best-general-6": "places-cafes",
+  "social-messaging-best-general": "software-social-messaging",
+  "travel-booking-best-general": "services-travel-booking",
+  "fantasy-series-considered-essential-ko": "content-books-scifi",
+  "entertainment-best-general-5": "events-entertainment",
+  "shopping-best-general-4": "places-shopping",
+  "fashion-watches-best-luxury-watches-2": "products-fashion-watches",
+  "entertainment-best-general-12": "places-entertainment",
+  "books-best-general-2": "content-books",
+  "animated-movies-all-ages-ko": "content-film-animated",
+  "anime-newcomers-ko": "content-tv-anime",
+  "cafes-best-general-5": "places-cafes",
+  "cat-breeds-affectionate-ko": "animals-cats",
+  "cities-best-general": "places-cities",
+  "creative-photo-best-general": "software-creative-photo",
+  "dog-breeds-families-ko": "animals-dogs",
+  "ecommerce-shopping-best-general-2": "software-ecommerce-shopping",
+  "entertainment-musicstreaming-best-general-2": "software-entertainment-musicstreaming",
+  "entertainment-videostreaming-best-general-3": "software-entertainment-videostreaming",
+  "fashion-bags-best-backpack": "products-fashion-bags",
+  "fashion-bags-best-general": "products-fashion-bags",
+  "fashion-casual-transactional-general": "products-fashion-casual",
+  "film-animated-best-general-2": "content-film-animated",
+  "film-hollywood-best-general-3": "content-film-hollywood",
+  "food-delivery-services-ko": "services-food",
+  "food-snacks-best-general-3": "products-food-snacks",
+  "furniture-brands-offer-value-money-ko": "products-home-furniture",
+  "gaming-pc-best-general": "content-gaming-pc",
+  "islands-relaxing-getaway-ko": "places-travel-islands",
+  "k-dramas-popular-globally-ko": "content-tv-kdramas",
+  "landmarks-must-see-travelers-ko": "places-travel-attractions",
+  "long-wallets-gifts-mom": "products-fashion-wallets",
+  "museums-world-ko": "places-cultural",
+  "productivity-best-general-4": "software-productivity",
+  "restaurant-brands-best-general": "services-restaurant-brands",
+  "restaurant-brands-best-general-3": "services-restaurant-brands",
+  "restaurant-brands-best-general-4": "services-restaurant-brands",
+  "travel-airlines-best-general-2": "services-travel-airlines",
+  "travel-beaches-best-general": "places-travel-beaches",
+  "tv-comedy-best-general": "content-tv-comedy",
+  "tv-kdramas-best-general-4": "content-tv-kdramas",
+  "tv-reality-best-general-2": "content-tv-reality",
+  "tv-reality-best-general-3": "content-tv-reality",
+  "tv-variety-best-general-5": "content-tv-variety",
+  "vehicles-best-general-3": "products-vehicles",
+  "web-browsers-ko": "software-os-browsers",
+  "cultural-best-general-3": "events-cultural",
+  "fashion-accessories-best-cap-hat": "products-fashion-accessories",
+  "food-best-general": "services-food",
+  "health-fitness-best-general-2": "software-health-fitness",
+  "books-fiction-best-general-4": "content-books-fiction",
+  "food-chocolate-best-jelly-candy": "products-food-chocolate",
+  "chocolates-gifting-ko": "products-food-chocolate",
+  "film-animated-best-general": "content-film-animated",
+  "tv-variety-best-general-4": "content-tv-variety",
+  "running-shoes-beginners-ko": "products-sports-running",
+  "sneakers-everyday-wear-ko": "products-fashion-shoes",
+  "sports-best-general-10": "products-sports",
+  "sports-team-choose-general": "products-sports-team",
+  "school-backpacks-middle-high-students": "products-fashion-backpacks",
+  "fashion-outerwear-best-general": "products-fashion-outerwear",
+  "fashion-jewelry-best-couple-ring": "products-fashion-jewelry",
+  "home-tableware-best-tumbler": "products-home-tableware",
+  "electronics-audio-best-general-3": "products-electronics-audio",
+  "restaurant-brands-best-general-2": "services-restaurant-brands",
+  "courier-parcel-delivery-services-ko": "services-logistics-courier",
+  "ecommerce-shopping-best-general-3": "software-ecommerce-shopping",
+  "entertainment-videostreaming-best-general": "software-entertainment-videostreaming",
+  "messaging-apps-ko": "software-social-messaging",
+  "milk-dairy-brands-ko": "products-food-dairy",
+  "social-best-general": "activities-social",
+  "social-networks-best-general-4": "software-social-networks",
+  "travel-attractions-best-general-2": "places-travel-attractions",
+  "travel-attractions-best-general-3": "places-travel-attractions",
+  "travel-countries-best-general-3": "places-travel-countries",
+  "tv-anime-best-general": "content-tv-anime",
+  "tv-kdramas-best-general-6": "content-tv-kdramas",
+  "tv-kdramas-best-general": "content-tv-kdramas",
+  "tv-reality-best-general-5": "content-tv-reality",
+  "tv-reality-best-general-6": "content-tv-reality",
+  "tv-reality-best-general": "content-tv-reality",
+  "tv-variety-best-general-2": "content-tv-variety",
+  "universities-world-ko": "orgs-education",
+  "webtoons-best-general-2": "content-webtoons",
+  "webtoons-best-general-4": "content-webtoons",
+  "manga-best-webtoon-2": "content-webtoons",
+  "film-korean-best-general-2": "content-film-korean",
+  "console-games-newcomers-ko": "content-gaming-console",
+  "gaming-pc-best-general-2": "content-gaming-pc",
+  "games-considered-must-play-classics-ko": "content-gaming",
+  "character-goods-shop-chains": "services-retail-variety",
+  "food-instant-best-diet-meal": "products-food-instant",
+  "lifestyle-translation-best-general-2": "software-lifestyle-translation",
+  "orgs-communities-best-general": "orgs-communities",
+  "islands-visit-ko": "places-travel-islands",
+  "snack-gift-set-brands": "products-food-souvenirs",
+  "food-softdrinks-best-zero-soda": "products-food-softdrinks"
+ },
+ "names": {
+  "강릉": [
+   ["cities-best-general-3", 2],
+   ["cities-best-general", 5]
+  ],
+  "강철의 연금술사: BROTHERHOOD": [
+   ["anime-newcomers-ko", 2],
+   ["tv-anime-best-general", 4]
+  ],
+  "갯마을 차차차": [
+   ["tv-kdramas-best-general-2", 5],
+   ["tv-kdramas-best-general-6", 2]
+  ],
+  "골든 리트리버": [
+   ["dogs-best-general-2", 6],
+   ["dog-breeds-families-ko", 6]
+  ],
+  "광안리": [
+   ["travel-beaches-best-general", 5],
+   ["travel-attractions-best-general-3", 4]
+  ],
+  "구찌": [
+   ["fashion-bags-best-general", 3],
+   ["long-wallets-gifts-mom", 4]
+  ],
+  "국립중앙박물관": [
+   ["museums-world-ko", 3],
+   ["travel-attractions-best-general-2", 5]
+  ],
+  "국제시장": [
+   ["film-korean-best-general-6", 3],
+   ["shopping-best-general-4", 2]
+  ],
+  "까르띠에": [
+   ["fashion-watches-best-luxury-watches-2", 6],
+   ["fashion-jewelry-best-couple-ring", 4]
+  ],
+  "나 혼자 산다": [
+   ["tv-reality-best-general-4", 6],
+   ["tv-variety-best-general-2", 3]
+  ],
+  "나는 솔로": [
+   ["tv-reality-best-general-4", 2],
+   ["tv-reality-best-general", 6]
+  ],
+  "나의 아저씨": [
+   ["tv-kdramas-best-general-6", 2],
+   ["tv-kdramas-best-general", 2]
+  ],
+  "나이키": [
+   ["fashion-accessories-best-cap-hat", 5],
+   ["sports-best-general-10", 2],
+   ["sports-team-choose-general", 4],
+   ["school-backpacks-middle-high-students", 5]
+  ],
+  "너의 이름은.": [
+   ["anime-newcomers-ko", 2],
+   ["film-animated-best-general-2", 5],
+   ["film-animated-best-general", 2]
+  ],
+  "네파": [
+   ["fashion-outerwear-best-general-2", 2],
+   ["fashion-outerwear-best-general", 2]
+  ],
+  "넷플릭스": [
+   ["entertainment-best-general-17", 5],
+   ["entertainment-videostreaming-best-general-3", 5],
+   ["entertainment-videostreaming-best-general", 6],
+   ["tv-kdramas-best-general", 4],
+   ["tv-reality-best-general", 4],
+   ["webtoons-best-general-2", 3]
+  ],
+  "노스페이스": [
+   ["fashion-outerwear-best-general-2", 5],
+   ["fashion-bags-best-backpack", 4],
+   ["school-backpacks-middle-high-students", 5],
+   ["fashion-outerwear-best-general", 4]
+  ],
+  "늑대아이": [
+   ["film-animated-best-general-2", 2],
+   ["film-animated-best-general", 5]
+  ],
+  "대만": [
+   ["travel-countries-best-general-5", 3],
+   ["travel-countries-best-general-2", 6],
+   ["travel-countries-best-general-3", 5]
+  ],
+  "대탈출": [
+   ["tv-variety-best-general-5", 6],
+   ["tv-variety-best-general-4", 5]
+  ],
+  "더 글로리": [
+   ["k-dramas-popular-globally-ko", 3],
+   ["tv-kdramas-best-general", 3]
+  ],
+  "더 지니어스": [
+   ["tv-reality-best-general-2", 3],
+   ["tv-variety-best-general-5", 2],
+   ["tv-variety-best-general-4", 3]
+  ],
+  "데블스 플랜": [
+   ["tv-reality-best-general-2", 3],
+   ["tv-variety-best-general-4", 4]
+  ],
+  "데스노트": [
+   ["anime-newcomers-ko", 2],
+   ["tv-anime-best-general", 3]
+  ],
+  "디즈니플러스": [
+   ["entertainment-videostreaming-best-general-3", 2],
+   ["k-dramas-popular-globally-ko", 2],
+   ["entertainment-videostreaming-best-general", 4],
+   ["webtoons-best-general-2", 4]
+  ],
+  "라인": [
+   ["social-messaging-best-general", 6],
+   ["messaging-apps-ko", 2]
+  ],
+  "라프텔": [
+   ["entertainment-best-general-17", 2],
+   ["entertainment-videostreaming-best-general", 6]
+  ],
+  "래브라도": [
+   ["dogs-best-general-2", 6],
+   ["dog-breeds-families-ko", 5]
+  ],
+  "런닝맨": [
+   ["tv-variety-best-general-4", 5],
+   ["tv-variety-best-general-2", 6]
+  ],
+  "렉서스": [
+   ["vehicles-best-general", 6],
+   ["vehicles-best-general-3", 5]
+  ],
+  "롯데마트": [
+   ["big-box-hypermarket-chains", 5],
+   ["food-best-general", 2]
+  ],
+  "롯데월드": [
+   ["entertainment-best-general-10", 6],
+   ["travel-attractions-best-general-2", 2]
+  ],
+  "루이비통": [
+   ["fashion-bags-best-general", 6],
+   ["long-wallets-gifts-mom", 3]
+  ],
+  "마인크래프트": [
+   ["gaming-pc-best-general-2", 2],
+   ["games-considered-must-play-classics-ko", 2]
+  ],
+  "말레이시아": [
+   ["travel-countries-best-general-4", 3],
+   ["travel-countries-best-general-5", 4]
+  ],
+  "맘스터치": [
+   ["restaurant-brands-best-general", 2],
+   ["restaurant-brands-best-general-3", 6]
+  ],
+  "몰디브": [
+   ["travel-countries-best-general-6", 6],
+   ["islands-relaxing-getaway-ko", 4],
+   ["islands-visit-ko", 2]
+  ],
+  "미생": [
+   ["webtoons-best-general", 5],
+   ["webtoons-best-general-2", 3]
+  ],
+  "발리": [
+   ["cities-best-general-2", 3],
+   ["islands-relaxing-getaway-ko", 3],
+   ["islands-visit-ko", 3]
+  ],
+  "베트남": [
+   ["travel-countries-best-general-6", 3],
+   ["travel-countries-best-general-4", 6],
+   ["travel-countries-best-general-5", 6],
+   ["travel-countries-best-general-2", 5],
+   ["travel-countries-best-general-3", 4]
+  ],
+  "부산": [
+   ["cities-best-general-3", 2],
+   ["cities-best-general", 6]
+  ],
+  "블랙야크": [
+   ["fashion-outerwear-best-general-2", 2],
+   ["fashion-outerwear-best-general", 4]
+  ],
+  "살인자ㅇ난감": [
+   ["tv-kdramas-best-general-3", 3],
+   ["webtoons-best-general-2", 2]
+  ],
+  "삼송빵집": [
+   ["cafes-best-general-6", 3],
+   ["cafes-best-general-5", 4]
+  ],
+  "성심당": [
+   ["cafes-best-general-6", 5],
+   ["cafes-best-general-5", 3]
+  ],
+  "센과 치히로의 행방불명": [
+   ["anime-newcomers-ko", 2],
+   ["film-animated-best-general-2", 4],
+   ["film-animated-best-general", 4]
+  ],
+  "스위트홈": [
+   ["webtoons-best-general-2", 3],
+   ["webtoons-best-general-4", 3],
+   ["manga-best-webtoon-2", 3]
+  ],
+  "스타듀 밸리": [
+   ["console-games-newcomers-ko", 2],
+   ["games-considered-must-play-classics-ko", 2]
+  ],
+  "시그널": [
+   ["tv-kdramas-best-general-3", 3],
+   ["messaging-apps-ko", 6],
+   ["tv-kdramas-best-general", 3]
+  ],
+  "신서유기": [
+   ["tv-variety-best-general-4", 2],
+   ["tv-variety-best-general-2", 3]
+  ],
+  "싱가포르": [
+   ["travel-countries-best-general-2", 6],
+   ["travel-countries-best-general-3", 5]
+  ],
+  "아디다스": [
+   ["fashion-accessories-best-cap-hat", 4],
+   ["sports-best-general-10", 3],
+   ["sports-team-choose-general", 5],
+   ["school-backpacks-middle-high-students", 3]
+  ],
+  "아크테릭스": [
+   ["fashion-outerwear-best-general-2", 2],
+   ["fashion-outerwear-best-general", 5]
+  ],
+  "오키나와": [
+   ["islands-relaxing-getaway-ko", 2],
+   ["islands-visit-ko", 2]
+  ],
+  "웨이브": [
+   ["entertainment-videostreaming-best-general-3", 6],
+   ["entertainment-videostreaming-best-general", 2],
+   ["tv-reality-best-general", 4],
+   ["webtoons-best-general-2", 2]
+  ],
+  "유미의 세포들": [
+   ["webtoons-best-general", 5],
+   ["manga-best-webtoon-2", 3]
+  ],
+  "이번 생도 잘 부탁해": [
+   ["webtoons-best-general-2", 2],
+   ["manga-best-webtoon-2", 3]
+  ],
+  "이성당": [
+   ["cafes-best-general-6", 5],
+   ["cafes-best-general-5", 4]
+  ],
+  "인도네시아": [
+   ["travel-countries-best-general-6", 2],
+   ["travel-countries-best-general-4", 2]
+  ],
+  "인사이드 아웃": [
+   ["animated-movies-all-ages-ko", 3],
+   ["film-animated-best-general", 3]
+  ],
+  "일본": [
+   ["travel-countries-best-general-6", 2],
+   ["travel-countries-best-general-5", 2],
+   ["travel-countries-best-general-2", 6],
+   ["travel-countries-best-general-3", 5]
+  ],
+  "잇 테이크 투": [
+   ["console-games-newcomers-ko", 4],
+   ["gaming-pc-best-general-2", 3]
+  ],
+  "잔스포츠": [
+   ["fashion-bags-best-backpack", 6],
+   ["school-backpacks-middle-high-students", 5]
+  ],
+  "전주": [
+   ["cities-best-general-3", 4],
+   ["cities-best-general", 5]
+  ],
+  "제주": [
+   ["cities-best-general", 3],
+   ["islands-relaxing-getaway-ko", 2],
+   ["islands-visit-ko", 3]
+  ],
+  "젤다의 전설: 브레스 오브 더 와일드": [
+   ["console-games-newcomers-ko", 2],
+   ["games-considered-must-play-classics-ko", 4]
+  ],
+  "지구오락실": [
+   ["tv-variety-best-general-4", 3],
+   ["tv-reality-best-general-6", 2],
+   ["tv-variety-best-general-2", 2]
+  ],
+  "진격의 거인": [
+   ["anime-newcomers-ko", 2],
+   ["tv-anime-best-general", 2]
+  ],
+  "치앙마이": [
+   ["cities-best-general-2", 6],
+   ["cities-best-general-3", 2]
+  ],
+  "캉골": [
+   ["fashion-bags-best-backpack", 3],
+   ["school-backpacks-middle-high-students", 3]
+  ],
+  "커버낫": [
+   ["fashion-bags-best-backpack", 2],
+   ["school-backpacks-middle-high-students", 3]
+  ],
+  "컬리": [
+   ["food-best-general", 3],
+   ["courier-parcel-delivery-services-ko", 2]
+  ],
+  "코스트코": [
+   ["big-box-hypermarket-chains", 4],
+   ["chocolates-gifting-ko", 2]
+  ],
+  "코오롱스포츠": [
+   ["fashion-outerwear-best-general-2", 2],
+   ["fashion-outerwear-best-general", 5]
+  ],
+  "쿠팡플레이": [
+   ["entertainment-best-general-17", 3],
+   ["entertainment-videostreaming-best-general-3", 5]
+  ],
+  "킹덤": [
+   ["k-dramas-popular-globally-ko", 2],
+   ["tv-kdramas-best-general", 3]
+  ],
+  "타인은 지옥이다": [
+   ["webtoons-best-general-4", 5],
+   ["manga-best-webtoon-2", 3]
+  ],
+  "태국": [
+   ["travel-countries-best-general-6", 4],
+   ["travel-countries-best-general-4", 6],
+   ["travel-countries-best-general-5", 6],
+   ["travel-countries-best-general-2", 2]
+  ],
+  "텔레그램": [
+   ["social-messaging-best-general", 3],
+   ["messaging-apps-ko", 5]
+  ],
+  "토요타": [
+   ["vehicles-best-general", 6],
+   ["vehicles-best-general-3", 5]
+  ],
+  "티빙": [
+   ["entertainment-best-general-17", 2],
+   ["entertainment-videostreaming-best-general-3", 6],
+   ["entertainment-videostreaming-best-general", 4],
+   ["tv-kdramas-best-general", 2],
+   ["tv-reality-best-general", 5]
+  ],
+  "파타고니아": [
+   ["fashion-outerwear-best-general-2", 2],
+   ["fashion-outerwear-best-general", 4]
+  ],
+  "프라다": [
+   ["fashion-bags-best-general", 6],
+   ["long-wallets-gifts-mom", 2]
+  ],
+  "흑백요리사": [
+   ["tv-reality-best-general-2", 3],
+   ["tv-reality-best-general-5", 4]
+  ]
+ }
+}

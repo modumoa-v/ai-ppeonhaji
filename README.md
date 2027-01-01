@@ -46,9 +46,17 @@ npm test
 
 키는 환경 변수로만 받는다. 브라우저는 GenRank를 부르지 않고, 받은 답 원문은 저장소에 올리지 않는다.
 
+## 안 될 때 화면에 나오는 말
+
+- 첫 화면이 늦게 열릴 때: 동그라미와 "AI인 척하는 중…"(`site/index.html`의 `#load`)
+- 이름을 찾는 동안: "AI들 답을 뒤지는 중……"(`src/app.mjs`). 8초가 넘으면 그만 기다린다.
+- 서버나 저장소가 안 될 때: 받아 둔 이름으로 대신 보고 "지금 답을 못 꺼내서, 받아 둔 이름으로만 봤어요."라고 적는다. 그 이름도 없으면 "지금은 답을 못 꺼냈어요."(`src/more.mjs`의 `local`, `verdict`)
+- 찾는 질문이 없을 때: "그 얘기는 아직 없어요. 다른 낱말로 찾아보세요."
+- GenRank API가 안 될 때: 저장해 둔 지난 답을 그대로 쓰고 그 주를 적는다. 한 시간 안에는 다시 부르지 않고, 하루 60번까지만 부른다(`worker/ask.mjs`의 `refresh`).
+
 ## 올리기
 
-Cloudflare Workers에 올린다. 화면은 모두 미리 만든 파일이고, `worker/pick.mjs`만 서버에서 돈다.
+Cloudflare Workers에 올린다. 화면은 모두 미리 만든 파일이고, 서버에서 도는 것은 `worker/ask.mjs`(이름 찾기)와 `worker/pick.mjs`(고른 말 적기) 둘이다.
 
 ```
 SITE=https://내주소/ OPEN=1 npm run build

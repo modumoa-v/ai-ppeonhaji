@@ -43,6 +43,7 @@ test('적은 이름을 실제 답에서 찾는다: 말한 곳, 실제 한 줄, �
   const { slim, tell } = await import('../api/said.mjs'), rows = slim(ANSWERS), a = tell(rows, '메가 커피'), b = tell(rows, '이디야');
   assert.deepEqual([a.n, a.who, a.line, a.top], [3, [0, 1, 2], [0, '메가커피가 가장 무난한 선택입니다.'], [['컴포즈커피', 1]]]);
   assert.deepEqual([b.n, b.line, b.top[0]], [0, null, ['메가커피', 3]]);
+  assert.deepEqual([tell(rows, '커피').loose, tell(rows, '무난한').loose, a.loose, b.loose], ['part', 'pass', undefined, undefined]); // 흔한 낱말은 이름으로 안 센다
 });
 test('서버: 이름을 찾아 주고, 이상한 요청은 돌려보내고, 저장소가 안 되면 안 된다고 한다', async () => {
   const { ask } = await import('../worker/ask.mjs'), { slim } = await import('../api/said.mjs'), DB = fakeDB({ 'cafe-x': { week: '2026-12-27', at: 0, body: JSON.stringify(slim(ANSWERS)) } });
@@ -55,5 +56,6 @@ test('서버: 새 주가 나오면 GenRank API를 다시 불러 바꿔 둔다', 
   const { refresh } = await import('../worker/ask.mjs'), rows = { '*': { week: '2027-01-03', at: Date.now() } }, was = globalThis.fetch, urls = [];
   globalThis.fetch = async (u) => { urls.push(String(u)); return new Response(JSON.stringify(ANSWERS), { headers: { 'content-type': 'application/json' } }); };
   try { await refresh({ DB: fakeDB(rows), GENRANK_API_KEY: 'x' }, 'cafe-x', { week: '2026-12-27' }); } finally { globalThis.fetch = was; }
-  assert.match(urls[0], /^https:\/\/www\.genrank\.com\/api\/v2\/questions\/cafe-x\/results\?.*week=2027-01-03/); assert.equal(rows['cafe-x'].week, '2027-01-03');
+  assert.match(urls[0], /^https:\/\/www\.genrank\.com\/api\/v2\/questions\/cafe-x\/results\?.*week=2027-01-03/); assert.equal(rows['cafe-x'].week, '2027-01-03'); assert.equal(rows['#'].body, '1');
+  rows['#'].body = '60'; rows['cafe-y'] = null; globalThis.fetch = async () => assert.fail('한도를 넘겨 불렀다'); try { await refresh({ DB: fakeDB(rows), GENRANK_API_KEY: 'x' }, 'cafe-y', { week: '2026-12-27' }); } finally { globalThis.fetch = was; }
 });

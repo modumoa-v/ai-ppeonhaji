@@ -6,6 +6,9 @@ import { TALK } from '../data/all.mjs';
 import { MORE } from '../data/more.mjs';
 import { AI } from '../src/places.mjs';
 import { quote } from './quote.mjs';
+import { count, slim } from '../api/said.mjs';
+// 이름은 같은데 다른 것(영화 괴물과 드라마 괴물처럼)은 이름 쪽을 안 만든다
+const SAME = new Set(['괴물', '롯데', '코코', '클라우스']);
 const LEVEL = JSON.parse(fs.readFileSync('data/level.json'));
 // 다른 AI 둘에게 '한국 20~40대가 얼마나 아나'를 물어 절반도 모른다고 한 이름은 안 쓴다
 const DIM = new Set(LEVEL.dim), dim = [];
@@ -45,4 +48,7 @@ fs.writeFileSync('data/rounds.json', `{"week":"${WEEK}","rounds":[\n` + out.map(
 // 줄여 부르는 이름(롤=리그 오브 레전드). 적은 이름을 답에서 찾을 때 쓴다(api/said.mjs)
 const alias = {}; for (const [, [, , says, mine]] of TALK.entries()) for (const x of [...says, ...mine]) { const [name, raw] = x.split('|')[0].split('='); if (raw) alias[norm2(name)] = [name, ...new Set([...(alias[norm2(name)] ?? []).slice(1), ...raw.split('/')])]; }
 fs.writeFileSync('data/alias.json', JSON.stringify(alias, null, 1) + '\n');
+// 분류 쪽(/t/)과 이름 쪽(/n/)에 쓸 자료. 이름은 두 질문 넘게, 질문마다 둘 넘는 AI가 꼽은 것만
+const at = new Map(), topic = {}; for (const r of out) { const d = JSON.parse(fs.readFileSync(FILE.get(r.slug))); topic[r.slug] = d.question.categories?.[0] ?? ''; for (const [n, c] of count(slim(d))) if (c > 1) at.set(n, [...(at.get(n) ?? []), [r.slug, c]]); }
+fs.writeFileSync('data/names.json', JSON.stringify({ topic, names: Object.fromEntries([...at].filter(([n, l]) => l.length > 1 && /[가-힣]/.test(n) && !SAME.has(n)).sort(([a], [b]) => a.localeCompare(b, 'ko'))) }, null, 1).replace(/\[\s+("[^"]+"),\s+(\d)\s+\]/g, '[$1, $2]') + '\n');
 console.log('얘기', out.length, '/', TALK.length); console.log(bad.join('\n')); if (dim.length) console.log('아는 이름이 모자라 뺀 얘기', dim.length, dim.join(', '));

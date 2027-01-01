@@ -2,7 +2,7 @@ import data from '../data/rounds.json';
 import { AI, AT, PLACES, TIP } from './places.mjs';
 import { RULE, deal, hand, shuffle } from './deal.mjs';
 import * as G from './gaze.mjs';
-import { find, local, question, row, today, verdict } from './more.mjs';
+import { find, local, question, row, src, today, verdict } from './more.mjs';
 import * as S from './sound.mjs';
 const $ = (s, r = document) => r.querySelector(s), R = data.rounds, stage = $('#stage'), panel = $('#panel'), said = $('#said'), cam = $('#cam'), vig = $('#vig'), lids = $('#lids'), caught = $('#caught');
 const h = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -325,7 +325,7 @@ if ($('#more')) {
   const sit = (r, label) => { you.innerHTML = question(r, data.week, label); const form = $('#ask'), told = $('#told'); let n = 0;
     form.onsubmit = async (e) => { e.preventDefault(); const word = form.elements.w.value.trim(), me = ++n; if (!word) return form.elements.w.focus(); form.elements.w.blur(); told.innerHTML = '<p class="wait2">AI들 답을 뒤지는 중……</p>'; let got, why;
       try { const a = await fetch(new URL('ask?' + new URLSearchParams({ q: r.slug, w: word }), home), { signal: AbortSignal.timeout(8000) }), b = await a.json(); if (a.ok) got = b; else if (a.status === 400) why = b.error; } catch {}
-      if (me !== n) return; got ??= why ? null : local(r, word); told.innerHTML = got ? verdict(r, word, got) : `<p class="wait2">${why ?? '지금은 답을 못 꺼냈어요. 잠시 뒤에 다시 말해 주세요.'}</p>`; const o = $('.other', told); if (o) o.onclick = (e) => { e.preventDefault(); smooth(f); w.focus({ preventScroll: true }); }; }; };
+      if (me !== n) return; got ??= why ? null : local(r, word); told.innerHTML = got ? verdict(r, word, got) : `<p class="wait2">${why ?? '지금은 답을 못 꺼냈어요. 잠시 뒤에 다시 말해 주세요.'}</p>`; if (got?.week) $('.src', you).outerHTML = src(r, got.week); const o = $('.other', told); if (o) o.onclick = (e) => { e.preventDefault(); smooth(f); w.focus({ preventScroll: true }); }; }; };
   const look = () => { const got = find(R, w.value); ul.innerHTML = !w.value.trim() ? plain : got.length ? got.slice(0, 8).map(row).join('') : '<li class="no">그 얘기는 아직 없어요. 다른 낱말로 찾아보세요.</li>'; };
   w.oninput = look; f.onsubmit = (e) => { e.preventDefault(); look(); }; ul.onclick = (e) => { const a = e.target.closest('[data-q]'); if (!a || e.ctrlKey || e.metaKey) return; e.preventDefault(); sit(R.find((r) => r.slug === a.dataset.q), '고른 질문'); smooth($('#more')); };
   $('#down').onclick = (e) => { e.preventDefault(); smooth($('#more')); }; sit(today(R));

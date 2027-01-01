@@ -1,0 +1,3 @@
+// GenRank 질문 분류(categories)를 사람 말로 묶는다. 위에서부터 먼저 맞는 것
+export const TOPICS = [['food', '먹는 얘기', /^(products-food|services-food|services-restaurant|places-cafes|places-dining)/], ['travel', '여행 얘기', /^(places-travel|places-cities|places-entertainment|services-travel)/], ['tv', '드라마와 예능 얘기', /^content-tv-(?!anime)/], ['film', '영화 얘기', /^content-film/], ['toon', '만화와 애니 얘기', /^content-(tv-anime|webtoons)/], ['book', '책 얘기', /^content-books/], ['play', '게임 얘기', /^(content-gaming|products-baby-boardgames)/], ['wear', '옷과 신발 얘기', /^products-(fashion|sports)/], ['app', '앱 얘기', /^(software|services-financial)/], ['life', '사는 얘기', /./]];
+export const topicOf = (c) => TOPICS.find(([, , re]) => re.test(c || 'x'));

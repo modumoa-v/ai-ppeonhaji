@@ -17,8 +17,8 @@ export async function refresh(env, slug, row) {
 export async function ask(req, env, ctx) {
   const p = new URL(req.url).searchParams, slug = p.get('q') ?? '', word = (p.get('w') ?? '').trim();
   if (req.method !== 'GET' || !/^[a-z0-9-]{3,80}$/.test(slug) || norm(word).length < 1 || word.length > 30) return json({ error: '이름을 하나 적어 주세요' }, 400);
-  let row; try { row = await get(env.DB, slug); } catch { return json({ error: '지금은 답을 못 꺼냈어요' }, 503); }
+  let row, top; try { [row, top] = await Promise.all([get(env.DB, slug), get(env.DB, '*')]); } catch { return json({ error: '지금은 답을 못 꺼냈어요' }, 503); }
   if (!row) return json({ error: '이번 주에 없는 질문이에요' }, 404);
   if (env.GENRANK_API_KEY) ctx.waitUntil(refresh(env, slug, row).catch(() => {}));
-  const got = tell(JSON.parse(row.body), word); return got ? json({ week: row.week, ...got }) : json({ error: '이름을 조금 더 길게 적어 주세요' }, 400);
+  const got = tell(JSON.parse(row.body), word); return got ? json({ week: row.week, ...(top?.week > row.week && { late: top.week }), ...got }) : json({ error: '이름을 조금 더 길게 적어 주세요' }, 400);
 }

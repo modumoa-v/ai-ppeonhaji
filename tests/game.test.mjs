@@ -29,9 +29,9 @@ test('왜 들켰지에 붙는 AI의 실제 한마디는 맞는 말에만, 카드
     assert.ok(ai >= 0 && ai < 6 && text.length <= 50 && !/[*`|]|\[\d/.test(text), text);
   }
 });
-test('첫 화면 아래 칸: 카드마다 그 질문의 GenRank 링크와 측정 주가 있고, 아무도 안 말했다는 이름은 정말 0곳이다', async () => {
+test('첫 화면 아래 칸: 줄마다 그 질문의 GenRank 링크와 측정 주가 있고, 아무도 안 말했다는 이름은 정말 0곳이다', async () => {
   const { more, sure, find } = await import('../src/more.mjs'), d = JSON.parse((await import('node:fs')).readFileSync(new URL('../data/rounds.json', import.meta.url)));
-  const html = more(d), cards = html.split('<article>').slice(1);
+  const html = more(d), cards = html.split('<ul class="rows">')[1].split('</ul>')[0].split('<li>').slice(1);
   assert.equal(cards.length, 3);
   for (const c of cards) assert.ok(/genrank\.com\/ko-kr\/q\/[a-z0-9-]+/.test(c) && c.includes(d.week.replaceAll('-', '.') + ' 주'));
   for (const r of sure(d.rounds)) assert.ok(r.n[0] === 6 && r.n[3] === 0, r.q);
@@ -49,6 +49,7 @@ test('서버: 이름을 찾아 주고, 이상한 요청은 돌려보내고, 저�
   const { ask } = await import('../worker/ask.mjs'), { slim } = await import('../api/said.mjs'), DB = fakeDB({ 'cafe-x': { week: '2026-12-27', at: 0, body: JSON.stringify(slim(ANSWERS)) } });
   const go = (q, env = { DB }) => ask(new Request('https://x.test/ask?' + new URLSearchParams(q)), env, { waitUntil() {} });
   const ok = await go({ q: 'cafe-x', w: '메가커피' }); assert.equal(ok.status, 200); assert.equal((await ok.json()).n, 3);
+  const late = await (await go({ q: 'cafe-x', w: '이디야' }, { DB: fakeDB({ 'cafe-x': { week: '2026-12-27', at: 0, body: JSON.stringify(slim(ANSWERS)) }, '*': { week: '2027-01-03', at: 0 } }) })).json(); assert.equal(late.late, '2027-01-03'); // 새 주 답을 못 받았으면 화면에 알린다
   for (const [q, s] of [[{ q: 'cafe-x', w: '' }, 400], [{ q: '../x', w: '커피집' }, 400], [{ q: 'no-such', w: '커피집' }, 404], [{ q: 'cafe-x', w: '가'.repeat(40) }, 400]]) assert.equal((await go(q)).status, s);
   assert.equal((await go({ q: 'cafe-x', w: '이디야' }, { DB: { prepare() { throw Error('x'); } } })).status, 503);
 });

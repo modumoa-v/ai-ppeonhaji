@@ -48,8 +48,8 @@ ${src(r)}
   // 분류마다 한 쪽
   for (const [k, t, l] of GROUP) write(`t/${k}/index.html`, page('../../', head({ title: `${t}, AI가 안 꺼낸 이름 ${l.length}개`, desc: `${l[0].q} ${l[0].pick[0]}${jong(l[0].pick[0]) ? '은' : '는'} AI ${NUM[l[0].n[0]]}이 말했고 ${l[0].pick[3]}${jong(l[0].pick[3]) ? '은' : '는'} 아무도 안 말했다. ${day} 주 ${t} ${l.length}개.`, path: `t/${k}/`, img: l[0].slug }), `<main>
 <h1>${t}</h1>
-<p class="lead">큰 글씨는 AI들이 많이 말한 이름, 작은 글씨는 아무도 안 꺼낸 이름.</p>
-<ul class="names two">${l.map((r) => `<li><a href="../../q/${r.slug}/"><small>${h(r.q)}</small><b>${h(r.pick[0])}</b><b class="hum">${h(r.pick[3])}</b></a></li>`).join('')}</ul>
+<p class="lead">사람은 아는데 어느 AI도 안 꺼낸 이름. ${day.replace(/ /g, '')}&nbsp;주에 잰 답이다.</p>
+<ul class="rows">${l.map((r) => `<li><a href="../../q/${r.slug}/"><small>${h(r.q)}</small><b>${h(r.pick[3])}</b><span>AI들은 ${h(r.pick[0])}</span></a><a class="gen" href="${gen(r)}" aria-label="${h(r.q)} GenRank.com에서 보기, ${day} 주">GenRank</a></li>`).join('')}</ul>
 <nav><h2>다른 얘기</h2>${GROUP.filter(([x]) => x !== k).map(([x, t]) => `<a href="../${x}/">${t}</a>`).join('')}</nav>
 ${src()}
 </main>`));
@@ -58,21 +58,22 @@ ${src()}
     write(`n/${path(n)}/index.html`, page('../../', head({ title: `${n}${e} AI는 언제 말할까`, desc: `${BY.get(s0).q} 물으면 AI ${NUM[c0]}이 ${n}${e} 말한다. ${day} 주에 ${n}${jong(n) ? '이' : '가'} 나온 질문 ${l.length}개.`, path: `n/${encodeURI(path(n))}/`, img: s0 }), `<main>
 <h1>${h(n)}</h1>
 <p class="lead">이렇게 물으면 AI들이 ${h(n)}${e} 꺼낸다.</p>
-<ul class="names">${top.map(([s, c]) => `<li><a href="../../q/${s}/"><small>${h(BY.get(s).q)}</small><b>AI ${NUM[c]}</b></a><a class="gen" href="${gen(BY.get(s))}">GenRank에서 보기</a></li>`).join('')}</ul>
+<ul class="rows">${top.map(([s, c]) => `<li><a href="../../q/${s}/"><small>${h(BY.get(s).q)}</small><b>AI ${NUM[c]}</b></a><a class="gen" href="${gen(BY.get(s))}" aria-label="${h(BY.get(s).q)} GenRank.com에서 보기, ${day} 주">GenRank</a></li>`).join('')}</ul>
 <a class="yel" href="../../?r=${BY.get(s0).id}">${h(n)} 얘기에 끼어 앉기</a>
 ${src()}
 </main>`)); }
   write('q/index.html', page('../', head({ title: `사람은 다 아는데 AI는 안 꺼낸 이름 ${R.length}개`, desc: `${R.slice(0, 4).map((r) => r.pick[3]).join(', ')}. 사람이면 바로 떠올리는데 ${day} 주 AI들의 답에는 한 번도 안 나온 이름을 모았다.`, path: 'q/', img: 'home' }), `<main>
 <h1>사람은 다 아는데 AI는 안 꺼낸 이름</h1>
-<p class="lead">AI에게 물었더니 어느 답에도 안 나왔다. 이 이름을 꺼내면 들킨다.</p>
+<p class="lead">${day} 주에 AI에게 물었더니 어느 답에도 안 나왔다. 이 이름을 꺼내면 들킨다.</p>
+<p class="topics">${GROUP.map(([k, t]) => `<a href="../t/${k}/">${k === 'food' ? '먹을 것' : k === 'life' ? '그 밖에' : t.replace(/ 얘기$/, '')}</a>`).join('')}</p>
 <a class="yel join" href="../">눈치껏 끼어들기</a>
-<ul class="names">${R.map((r) => `<li><a href="${r.slug}/"><small>${h(r.q)}</small><b>${h(r.pick[3])}</b></a></li>`).join('')}</ul>
+<ul class="rows">${R.map((r) => `<li><a href="${r.slug}/"><small>${h(r.q)}</small><b>${h(r.pick[3])}</b></a><a class="gen" href="${gen(r)}" aria-label="${h(r.q)} GenRank.com에서 보기, ${day} 주">GenRank</a></li>`).join('')}</ul>
 ${src()}
 </main>`));
   write('404.html', page(new URL(SITE).pathname, `<title>빈자리입니다</title><meta name="robots" content="noindex">`, `<main><h1>여기는 빈자리예요</h1><p class="lead">주소가 바뀌었거나 이번 주에 빠진 얘기예요.</p><a class="yel" href="${new URL(SITE).pathname}">다른 자리에 앉기</a></main>`));
   fs.writeFileSync('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['', 'q/', ...R.map((r) => `q/${r.slug}/`), ...GROUP.map(([k]) => `t/${k}/`), ...NAMES.map(([n]) => `n/${encodeURI(path(n))}/`)].map((p) => `<url><loc>${SITE}${p}</loc><lastmod>${week}</lastmod></url>`).join('\n')}\n</urlset>\n`);
   fs.writeFileSync('dist/robots.txt', `User-agent: *\nAllow: /\nSitemap: ${SITE}sitemap.xml\n`);
   const f = 'dist/index.html', ld = head({ title: 'AI 하는 말 뻔하지', desc: 'AI 여섯이 떠드는 자리에 끼어 앉았다. 인간은 나뿐이다. 말 한마디 잘못하면 다들 고개를 돌려 쳐다본다.', say: 'AI 사이에서 인간인 거 들키면 끝', path: '', img: 'home' });
-  fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace(/<title>[\s\S]*?<meta name="description"[^>]*>\n/, '').replace('<!--head-->', () => ld).replace('<!--more-->', () => more({ week, rounds: R, topics: GROUP })).replace('<!--week-->', `, ${day} 주`));
+  fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace(/<title>[\s\S]*?<meta name="description"[^>]*>\n/, '').replace('<!--head-->', () => ld).replace('<!--more-->', () => more({ week, rounds: R })).replace('<!--week-->', `, ${day} 주`));
   return R.length;
 }

@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import { TALK } from '../data/all.mjs';
 import { MORE } from '../data/more.mjs';
 import { AI } from '../src/places.mjs';
+import { quote } from './quote.mjs';
 const LEVEL = JSON.parse(fs.readFileSync('data/level.json'));
 // 다른 AI 둘에게 '한국 20~40대가 얼마나 아나'를 물어 절반도 모른다고 한 이름은 안 쓴다
 const DIM = new Set(LEVEL.dim), dim = [];
@@ -15,7 +16,7 @@ const FILE = new Map(fs.readdirSync('raw/latest').map((f) => [JSON.parse(fs.read
 const norm = (s) => s.toLowerCase().replace(/\(.*?\)/g, '').replace(/[^가-힣a-z0-9]/g, ''), hash = (s) => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return 1000 + (h % 89000); };
 for (const [, [q, t, says, mine, ok, meh, no, HS]] of TALK.entries()) {
   const r = T.get(q), before = bad.length; if (!r) { bad.push('없는 질문 ' + q); continue; }
-  const read = (x) => { const [k, line] = x.split('|'), [name, raw = name] = k.split('='); if (!line.includes(name)) bad.push(`말에 이름 없음 ${x}`); if (line.length > 27) bad.push('긴 말 ' + line); const hit = AI.map((a, s) => ((r.by[a] ?? []).some((n) => norm(n) === norm(raw) || raw.split('/').some((x) => norm(n) === norm(x) || (k.includes('=') && norm(n).startsWith(norm(x))))) ? s : -1)).filter((s) => s >= 0); return { name, line, hit }; };
+  const read = (x) => { const [k, line] = x.split('|'), [name, raw = name] = k.split('='); if (!line.includes(name)) bad.push(`말에 이름 없음 ${x}`); if (line.length > 27) bad.push('긴 말 ' + line); const hit = AI.map((a, s) => ((r.by[a] ?? []).some((n) => norm(n) === norm(raw) || raw.split('/').some((x) => norm(n) === norm(x) || (k.includes('=') && norm(n).startsWith(norm(x))))) ? s : -1)).filter((s) => s >= 0); return { name, line, hit, as: [name, ...raw.split('/')] }; };
   let L = says.map(read).filter((l) => !DIM.has(t + '|' + l.name)); const M = mine.map(read);
   if (L.length < 3 || DIM.has(t + '|' + M[0].name)) { dim.push(t); continue; }
   // 말한 사람 = 그 이름을 정말 말한 AI. 넷이 서로 다른 자리에 앉게 맞춘다
@@ -32,7 +33,9 @@ for (const [, [q, t, says, mine, ok, meh, no, HS]] of TALK.entries()) {
   for (const H of ok3) { if (!H.line.includes(H.name) || H.line.length > 27) bad.push('사람 함정 말 ' + H.line); M.push({ ...H, hit: [] }); n.push(0); }
   if (WEEKLY && bad.length > before) continue;
   const was = OLD.rounds.find((o) => o.q === q), prev = !was ? undefined : OLD.week !== r.week ? was.n : was.prev;
-  out.push({ id: hash(r.slug), slug: r.slug, q, t, lines: L.map((l, k) => [seats[k], l.name, l.line, l.hit.length, LEVEL.know[t + '|' + l.name] ?? 3, l.hit.join('')]), h: M.slice(0, 2).map((m) => m.hit.join('')), me: M.map((m) => m.line), pick: M.map((m) => m.name), n, d: M.map((m, k) => (k < 3 ? 0 : LEVEL.d[t + '|' + m.name] ?? m.d)), w: M.map((m) => LEVEL.know[t + '|' + m.name] ?? 3), re: [ok, meh, no], lv: LEVEL.lv[t] ?? 0, ...(prev && { prev }) });
+  // 맞는 말로 나올 수 있는 이름마다 AI가 실제로 한 말 한 줄(있을 때만)
+  const say = Object.fromEntries([M[0], ...L.filter((l) => l.hit.length > 2)].map((x) => [x.name, quote(d.responses, x.as)]).filter(([, v]) => v));
+  out.push({ id: hash(r.slug), slug: r.slug, q, t, lines: L.map((l, k) => [seats[k], l.name, l.line, l.hit.length, LEVEL.know[t + '|' + l.name] ?? 3, l.hit.join('')]), h: M.slice(0, 2).map((m) => m.hit.join('')), me: M.map((m) => m.line), pick: M.map((m) => m.name), n, d: M.map((m, k) => (k < 3 ? 0 : LEVEL.d[t + '|' + m.name] ?? m.d)), w: M.map((m) => LEVEL.know[t + '|' + m.name] ?? 3), re: [ok, meh, no], lv: LEVEL.lv[t] ?? 0, say, ...(prev && { prev }) });
 }
 if (new Set(out.map((r) => r.id)).size !== out.length) bad.push('번호 겹침');
 const WEEK = [...T.values()].map((r) => r.week).sort().at(-1), left = TALK.filter(([q]) => T.get(q)?.week !== WEEK).length;

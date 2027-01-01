@@ -171,6 +171,7 @@ body.page{height:auto;overflow:auto;word-break:keep-all}html:has(.page){height:a
 #caught .src{font-size:clamp(11px,3.4cqw,12.5px);white-space:nowrap}
 #panel:has(#real){padding-bottom:calc(46px + env(safe-area-inset-bottom))}
 .deck{display:contents}.deck>button{display:none}
+.why .real{justify-self:center;max-width:36em;color:#0a0a0a}.why em{font-style:normal;white-space:nowrap}.why .real i{white-space:nowrap;font-size:.92em;color:#4a5558}
 /* 넓은 화면: 폰 화면 그대로, 그림만 좌우로 넓다. 말풍선과 고를 말은 그림 위에 얹는다 */
 @media(min-aspect-ratio:1/1) and (min-width:760px){
 #stage{--w:max(95dvh,53.7vw);--off:calc(var(--w)*.1465 + max(0px,var(--w)*1.05 - 100dvh)*.62);--x:calc(50% - var(--w)/2);max-width:none;background:var(--wall,#a0dcd4)}

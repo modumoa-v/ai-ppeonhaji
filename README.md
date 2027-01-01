@@ -4,6 +4,8 @@ AI 여섯이 떠드는 자리에 인간인 내가 끼어 앉았다. 무슨 얘�
 
 해 보기: https://ai-ppeonhaji.deck-0513906f.workers.dev/
 
+끝나고 "왜 들켰지?"를 누르면 내가 한 말과 AI가 한 말이 나란히 나오고, AI가 실제로 한 답 한 줄이 그대로 붙는다.
+
 떠드는 사람들이 꺼내는 이름은 모두 [GenRank.com](https://www.genrank.com) API로 받은 그 AI의 실제 답이다. 대사는 지어낸 것이다. 초안은 AI(Claude)가 쓰고 사람이 해 보며 고쳤다.
 
 ## 무엇으로 들키나
@@ -66,6 +68,7 @@ npx wrangler deploy
 ## 폴더
 
 - `data/`: 지어낸 대사(`talk*.mjs`, `human.mjs`, `more.mjs`), 난이도(`level.json`)와 세어 놓은 결과(`rounds.json`)
+- `data/quote.json`: 실제 답에서 카드에 쓸 문장을 고를 때 뺄 것과 넣을 것. 고르는 기준은 `tools/quote.mjs`
 - `src/`: 화면. `app.mjs` 진행, `deal.mjs` 규칙, `gaze.mjs` 고개, `sound.mjs` 소리
 - `worker/`: 고른 말을 이름 없이 적는 서버
 - `tools/`: 받기(`week.mjs`), 세기(`table.mjs`, `rounds.mjs`), 질문별 쪽(`pages.mjs`), 그림과 글꼴 만들기. 그림을 다시 만들 때만 `npm install sharp`가 더 필요하다

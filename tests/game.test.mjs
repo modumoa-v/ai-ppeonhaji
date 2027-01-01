@@ -23,3 +23,9 @@ test('뒤쪽 자리에서 틀린 말 둘이 다 더 유명한 일은 드물다',
   }
   assert.ok(bad / all < .05, `${bad}/${all}`);
 });
+test('왜 들켰지에 붙는 AI의 실제 한마디는 맞는 말에만, 카드에 들어갈 길이로 붙는다', () => {
+  for (const r of R) for (const [name, [ai, text]] of Object.entries(r.say)) {
+    assert.ok(name === r.pick[0] || r.lines.some((l) => l[1] === name && l[3] > 2), `${r.q} / ${name}`);
+    assert.ok(ai >= 0 && ai < 6 && text.length <= 50 && !/[*`|]|\[\d/.test(text), text);
+  }
+});

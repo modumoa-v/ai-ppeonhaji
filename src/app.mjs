@@ -199,10 +199,12 @@ async function shown(slips, nth) {
 }
 // 끝난 뒤에만 까닭을 보여 준다: 노려보는 얼굴 밑에서 틀린 말 하나에 카드 한 장씩 넘긴다
 const SAID = ['아무도 안', '하나만', '둘이', '셋이', '넷이', '다섯이', '여섯이 다'], GEN = (slug) => `출처: <a href="https://www.genrank.com/ko-kr/q/${slug}" target="_blank" rel="noopener">GenRank.com</a>, ${data.week.replaceAll('-', '.')} 주`;
+// 그 이름을 꼽은 AI가 실제로 한 답 한 줄. 마땅한 문장이 없으면 지금처럼 AI 이름만 적는다
+const real = (x) => x && `<small class="real">${`“${x[1]}”`.split(' ').map((w) => `<em>${h(w)}</em>`).join(' ')} <i>${AI[x[0]]}</i></small>`;
 function why(slips) {
   const talk = $('.talk', caught), was = [...talk.childNodes], side = (c, who, name, n) => `<span class="${c}"><i>${who}</i><p>${h(name)}</p><b>${n}</b></span>`; was.forEach((e) => e.classList?.remove('late'));
-  talk.innerHTML = `<h2>왜 들켰지?</h2><div class="hist why" tabindex="0" role="group" aria-label="틀린 말">${slips.map(({ r, k, good: [name, many, who] }) => `<article><small>${h(r.q)}</small><div>${side('me', '내가 한 말', k < 0 ? '……' : r.pick[k], k < 0 ? '대답을 못 했다' : SAID[r.n[k]] + ' 말했다')}${side('ai', 'AI가 한 말', name, SAID[many] + ' 말했다')}</div>${who.length < 6 ? `<small>${[...who].map((c) => AI[c]).join(', ')}</small>` : ''}</article>`).join('')}</div>${slips.length > 1 ? `<div class="dots" aria-hidden="true">${'<i></i>'.repeat(slips.length)}</div>` : ''}<div class="act"><button class="yel">다시 하기</button><button class="quiet">돌아가기</button><p class="src"></p></div>`;
-  deck(talk, (i) => { $('.src', talk).innerHTML = GEN(slips[i].r.slug) + '. 대사는 지어낸 것'; });
+  talk.innerHTML = `<h2>왜 들켰지?</h2><div class="hist why" tabindex="0" role="group" aria-label="틀린 말">${slips.map(({ r, k, good: [name, many, who] }) => `<article><small>${h(r.q)}</small><div>${side('me', '내가 한 말', k < 0 ? '……' : r.pick[k], k < 0 ? '대답을 못 했다' : SAID[r.n[k]] + ' 말했다')}${side('ai', 'AI가 한 말', name, SAID[many] + ' 말했다')}</div>${real(r.say?.[name]) ?? (who.length < 6 ? `<small>${[...who].map((c) => AI[c]).join(', ')}</small>` : '')}</article>`).join('')}</div>${slips.length > 1 ? `<div class="dots" aria-hidden="true">${'<i></i>'.repeat(slips.length)}</div>` : ''}<div class="act"><button class="yel">다시 하기</button><button class="quiet">돌아가기</button><p class="src"></p></div>`;
+  deck(talk, (i) => { $('.src', talk).innerHTML = GEN(slips[i].r.slug) + '. 게임 속 대사는 지어낸 것'; });
   $('.yel', talk).onclick = () => play(); $('.quiet', talk).onclick = () => { talk.replaceChildren(...was); $('.ask', talk)?.fit?.(); };
 }
 // 카드를 옆으로 넘긴다. 멈춘 카드가 바뀔 때마다 on(차례)

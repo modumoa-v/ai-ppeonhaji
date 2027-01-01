@@ -29,3 +29,11 @@ test('왜 들켰지에 붙는 AI의 실제 한마디는 맞는 말에만, 카드
     assert.ok(ai >= 0 && ai < 6 && text.length <= 50 && !/[*`|]|\[\d/.test(text), text);
   }
 });
+test('첫 화면 아래 칸: 카드마다 그 질문의 GenRank 링크와 측정 주가 있고, 아무도 안 말했다는 이름은 정말 0곳이다', async () => {
+  const { more, sure, find } = await import('../src/more.mjs'), d = JSON.parse((await import('node:fs')).readFileSync(new URL('../data/rounds.json', import.meta.url)));
+  const html = more(d), cards = html.split('<article>').slice(1);
+  assert.equal(cards.length, 3);
+  for (const c of cards) assert.ok(/genrank\.com\/ko-kr\/q\/[a-z0-9-]+/.test(c) && c.includes(d.week.replaceAll('-', '.') + ' 주'));
+  for (const r of sure(d.rounds)) assert.ok(r.n[0] === 6 && r.n[3] === 0, r.q);
+  assert.ok(find(d.rounds, '커피').length && !find(d.rounds, '쿠쿠루').length);
+});

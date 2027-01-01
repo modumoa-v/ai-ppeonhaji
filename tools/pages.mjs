@@ -1,6 +1,7 @@
 // 질문마다 한 쪽, 모음 한 쪽, 404, 사이트맵을 dist/ 에 쓴다. 자바스크립트 없이도 다 읽힌다
 import fs from 'node:fs';
 import { AI } from '../src/places.mjs';
+import { more } from '../src/more.mjs';
 const { week, rounds: R } = JSON.parse(fs.readFileSync('data/rounds.json')), day = week.replaceAll('-', '.');
 export const SITE = process.env.SITE ?? 'https://yong-anchangsal.deck-0513906f.workers.dev/mot/', OPEN = process.env.OPEN === '1';
 const h = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -52,6 +53,6 @@ ${src()}
   fs.writeFileSync('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['', 'q/', ...R.map((r) => `q/${r.slug}/`)].map((p) => `<url><loc>${SITE}${p}</loc><lastmod>${week}</lastmod></url>`).join('\n')}\n</urlset>\n`);
   fs.writeFileSync('dist/robots.txt', `User-agent: *\nAllow: /\nSitemap: ${SITE}sitemap.xml\n`);
   const f = 'dist/index.html', ld = head({ title: 'AI 하는 말 뻔하지', desc: 'AI 여섯이 떠드는 자리에 끼어 앉았다. 인간은 나뿐이다. 말 한마디 잘못하면 다들 고개를 돌려 쳐다본다.', say: 'AI 사이에서 인간인 거 들키면 끝', path: '', img: 'home' });
-  fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace(/<title>[\s\S]*?<meta name="description"[^>]*>\n/, '').replace('<!--head-->', () => ld).replace('<!--count-->', R.length));
+  fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace(/<title>[\s\S]*?<meta name="description"[^>]*>\n/, '').replace('<!--head-->', () => ld).replace('<!--more-->', () => more({ week, rounds: R })).replace('<!--week-->', `, ${day} 주`));
   return R.length;
 }

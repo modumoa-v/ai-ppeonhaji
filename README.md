@@ -8,6 +8,13 @@ AI 여섯이 떠드는 자리에 인간인 내가 끼어 앉았다. 무슨 얘�
 
 떠드는 사람들이 꺼내는 이름은 모두 [GenRank.com](https://www.genrank.com) API로 받은 그 AI의 실제 답이다. 대사는 지어낸 것이다. 초안은 AI(Claude)가 쓰고 사람이 해 보며 고쳤다.
 
+## GenRank.com API를 쓰는 곳
+
+- 부르는 코드: [`api/genrank.mjs`](api/genrank.mjs). `GET /api/v2/runs`로 가장 최근에 다 잰 주를 찾고, `GET /api/v2/questions/{slug}/results`로 질문마다 AI 여섯의 답을 받는다.
+- 받아서 저장하기: [`tools/week.mjs`](tools/week.mjs). 순위가 한 주에 한 번 바뀌어서, 새 주가 끝났을 때만 다시 부른다.
+- 세어서 화면 자료로: [`tools/rounds.mjs`](tools/rounds.mjs) → `data/rounds.json`. 몇 곳이 말했는지와 실제 답 한 줄이 들어간다.
+- 보이는 곳: 게임 속 이름과 판정, "왜 들켰지?", 첫 화면 아래의 "사람은 다 아는데 AI는 안 꺼낸 이름"과 찾기([`src/more.mjs`](src/more.mjs)), 질문마다 한 쪽([`/q/`](https://ai-ppeonhaji.deck-0513906f.workers.dev/q/)). 모두 측정 주와 그 질문의 GenRank.com 링크가 붙는다.
+
 ## 무엇으로 들키나
 
 | 내가 꺼낸 이름 | AI 여섯 가운데 | 의심 |
@@ -69,7 +76,8 @@ npx wrangler deploy
 
 - `data/`: 지어낸 대사(`talk*.mjs`, `human.mjs`, `more.mjs`), 난이도(`level.json`)와 세어 놓은 결과(`rounds.json`)
 - `data/quote.json`: 실제 답에서 카드에 쓸 문장을 고를 때 뺄 것과 넣을 것. 고르는 기준은 `tools/quote.mjs`
-- `src/`: 화면. `app.mjs` 진행, `deal.mjs` 규칙, `gaze.mjs` 고개, `sound.mjs` 소리
+- `api/genrank.mjs`: GenRank.com API를 부르는 곳
+- `src/`: 화면. `more.mjs` 첫 화면 아래 칸, `app.mjs` 진행, `deal.mjs` 규칙, `gaze.mjs` 고개, `sound.mjs` 소리
 - `worker/`: 고른 말을 이름 없이 적는 서버
 - `tools/`: 받기(`week.mjs`), 세기(`table.mjs`, `rounds.mjs`), 질문별 쪽(`pages.mjs`), 그림과 글꼴 만들기. 그림을 다시 만들 때만 `npm install sharp`가 더 필요하다
 - `tests/`: 규칙과 빌드 결과 확인

@@ -2,6 +2,7 @@ import data from '../data/rounds.json';
 import { AI, AT, PLACES, TIP } from './places.mjs';
 import { RULE, deal, hand, shuffle } from './deal.mjs';
 import * as G from './gaze.mjs';
+import { card, find, row, sure, today } from './more.mjs';
 import * as S from './sound.mjs';
 const $ = (s, r = document) => r.querySelector(s), R = data.rounds, stage = $('#stage'), panel = $('#panel'), said = $('#said'), cam = $('#cam'), vig = $('#vig'), lids = $('#lids'), caught = $('#caught');
 const h = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -312,10 +313,14 @@ async function begin() {
   for (const t of [2, 3.9]) { await till(t0, t); if (!first()) return; S.laugh(3); }
   await till(t0, SAY[2]); if (!first()) return; S.drop(); G.hold(); stared(t0); await till(t0, LOOK[5] + .7); ready();
 }
-const start = (e) => { if (!e.target.closest('#opt')) begin(); };
+const start = (e) => { if (!e.target.closest('#opt, .src a')) begin(); };
 const P = new URLSearchParams(location.search), sent = R.find((r) => r.id === +P.get('r'));
 // 첫 그림과 제목이 다 온 뒤에 로딩 화면을 걷는다. PC 그림은 머리가 따로라 머리까지 기다린다. 그 전에 누른 것은 시작으로 치지 않는다
 const open = () => { const l = $('#load'); l.classList.add('off'); setTimeout(() => l.remove(), 300); };
 if (sent) { const p = PLACES[+P.get('p')] ? +P.get('p') : 0; enter(p).then(open); stage.classList.add('in', 'now'); stared(performance.now(), 4); go.textContent = '눈치껏 끼어들기'; go.onclick = () => play({ r: sent, p }); } else { const sat = enter(0); Promise.all([full() && sat, ...[$('#bg'), $('h1 img')].map(came)]).then(() => { open(); stage.addEventListener('click', start); }); if (P.get('r')) toast('이번 주에는 빠진 얘기예요. 새 자리에 앉으세요.'); }
 $('#bg').decode().catch(() => {}).then(() => setTimeout(() => (window.requestIdleCallback ?? setTimeout)(S.warm), 500));
+// 첫 화면 아래 칸: 첫 카드는 날마다 바뀌고, 낱말을 적으면 그 얘기를 찾아 준다
+{ const box = $('#more .cards'); if (box) { const r = today(R), same = [...box.children].slice(1).some((c) => c.innerHTML.includes(`q/${r.slug}/`)); box.firstElementChild.outerHTML = card(same ? sure(R).find((x) => !box.innerHTML.includes(`q/${x.slug}/`)) : r, data.week, '오늘의 뻔한 말');
+  const f = $('#find'), w = f.elements.w, ul = $('#found'), plain = ul.innerHTML, look = () => { const got = find(R, w.value); ul.innerHTML = !w.value.trim() ? plain : got.length ? got.slice(0, 8).map(row).join('') : '<li class="no">그 얘기는 아직 없어요. 다른 낱말로 찾아보세요.</li>'; };
+  w.oninput = look; f.onsubmit = (e) => { e.preventDefault(); look(); }; $('#down').onclick = (e) => { e.preventDefault(); $('#more').scrollIntoView({ behavior: 'smooth' }); }; } }
 $('#snd').onclick = (e) => { const b = e.currentTarget, y = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', y); b.setAttribute('aria-label', y ? '소리 끄기' : '소리 켜기'); S.set(y); };

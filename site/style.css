@@ -100,6 +100,8 @@ h1 img{width:72cqw;height:auto;animation:pop .35s cubic-bezier(.2,1.5,.5,1)}
 .more{font-family:T,H,sans-serif;font-weight:600;font-size:14px;color:#fff;opacity:.8;text-underline-offset:4px;padding:8px}
 .nth{font-size:clamp(15px,4.2cqw,20px);color:var(--yel)}
 #oops,.nojs{position:absolute;inset:0;z-index:9;display:grid;place-content:center;gap:18px;padding:24px;text-align:center;background:var(--ink);font-size:22px;line-height:1.4}
+#load{position:absolute;inset:0;z-index:8;display:grid;place-content:center;justify-items:center;gap:18px;background:var(--ink);font-size:clamp(20px,6cqw,26px);cursor:default;transition:opacity .25s}#load.off{opacity:0;pointer-events:none}
+#load i{width:54px;height:54px;border:7px solid #ffffff2e;border-top-color:var(--yel);border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{rotate:1turn}}#load b{animation:blink .6s infinite alternate}
 #oops[hidden]{display:none}.nojs{position:fixed;display:block;inset:auto 0 0}.nojs a{color:var(--yel)}
 /* 질문마다 있는 쪽 */
 body.page{height:auto;overflow:auto;word-break:keep-all}html:has(.page){height:auto}

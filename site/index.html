@@ -7,6 +7,8 @@
 <title>AI 하는 말 뻔하지</title>
 <meta name="description" content="AI 여섯이 떠드는 자리에 끼어 앉았다. 인간은 나뿐이다. 말 한마디 잘못하면 다들 고개를 돌려 쳐다본다.">
 <link rel="stylesheet" href="style.css">
+<link rel="preload" as="image" href="pic/room-heads.webp" media="(min-aspect-ratio:1/1) and (min-width:760px)">
+<link rel="preload" as="image" href="pic/room-side.webp" media="(min-aspect-ratio:1/1) and (min-width:760px)">
 <body>
 <main id="stage" data-at="first">
   <div id="cam"><div id="scene">
@@ -24,6 +26,7 @@
   </section>
   <section id="caught" hidden></section>
   <div id="place" hidden></div>
+  <div id="load" role="status"><i></i><p>AI인 척하는 중<b>…</b></p></div>
   <div id="oops" hidden><p>그림이 안 왔어요.<br>인터넷을 확인해 주세요.</p><button class="yel">다시 부르기</button></div>
   <div id="lids"><i></i><i></i></div>
   <nav id="opt"><button id="snd" aria-pressed="true" aria-label="소리"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9z"/><path class="wave" d="M15.5 8.6a5 5 0 0 1 0 6.8M18.2 5.8a9 9 0 0 1 0 12.4"/><path class="mute" d="M16 9.2l5.6 5.6m0-5.6L16 14.8"/></svg></button></nav>

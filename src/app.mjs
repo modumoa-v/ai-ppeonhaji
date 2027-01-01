@@ -314,6 +314,8 @@ async function begin() {
 }
 const start = (e) => { if (!e.target.closest('#opt')) begin(); };
 const P = new URLSearchParams(location.search), sent = R.find((r) => r.id === +P.get('r'));
-if (sent) { const p = PLACES[+P.get('p')] ? +P.get('p') : 0; enter(p); stage.classList.add('in', 'now'); stared(performance.now(), 4); go.textContent = '눈치껏 끼어들기'; go.onclick = () => play({ r: sent, p }); } else { enter(0); stage.addEventListener('click', start); if (P.get('r')) toast('이번 주에는 빠진 얘기예요. 새 자리에 앉으세요.'); }
+// 첫 그림과 제목이 다 온 뒤에 로딩 화면을 걷는다. PC 그림은 머리가 따로라 머리까지 기다린다. 그 전에 누른 것은 시작으로 치지 않는다
+const open = () => { const l = $('#load'); l.classList.add('off'); setTimeout(() => l.remove(), 300); };
+if (sent) { const p = PLACES[+P.get('p')] ? +P.get('p') : 0; enter(p).then(open); stage.classList.add('in', 'now'); stared(performance.now(), 4); go.textContent = '눈치껏 끼어들기'; go.onclick = () => play({ r: sent, p }); } else { const sat = enter(0); Promise.all([full() && sat, ...[$('#bg'), $('h1 img')].map(came)]).then(() => { open(); stage.addEventListener('click', start); }); if (P.get('r')) toast('이번 주에는 빠진 얘기예요. 새 자리에 앉으세요.'); }
 $('#bg').decode().catch(() => {}).then(() => setTimeout(() => (window.requestIdleCallback ?? setTimeout)(S.warm), 500));
 $('#snd').onclick = (e) => { const b = e.currentTarget, y = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', y); b.setAttribute('aria-label', y ? '소리 끄기' : '소리 켜기'); S.set(y); };

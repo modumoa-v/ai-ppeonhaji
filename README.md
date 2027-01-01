@@ -12,6 +12,7 @@ AI 여섯이 떠드는 자리에 인간인 내가 끼어 앉았다. 무슨 얘�
 
 - 부르는 코드: [`api/genrank.mjs`](api/genrank.mjs). `GET /api/v2/runs`로 가장 최근에 다 잰 주를 찾고, `GET /api/v2/questions/{slug}/results`로 질문마다 AI 여섯의 답을 받는다.
 - 받아서 저장하기: [`tools/week.mjs`](tools/week.mjs). 순위가 한 주에 한 번 바뀌어서, 새 주가 끝났을 때만 다시 부른다.
+- 누가 쓸 때마다: [`worker/ask.mjs`](worker/ask.mjs). 첫 화면 아래 "당신이라면 뭐라고 할래요?"에 이름을 적으면, API에서 받아 D1에 저장해 둔 답 본문을 뒤져 몇 곳이 그 말을 했는지 돌려준다. 하루에 한 번 `/runs`로 새 주를 확인하고, 새 주가 나온 질문은 `/results`를 다시 받아 바꿔 둔다. 적은 이름은 남기지 않는다.
 - 세어서 화면 자료로: [`tools/rounds.mjs`](tools/rounds.mjs) → `data/rounds.json`. 몇 곳이 말했는지와 실제 답 한 줄이 들어간다.
 - 보이는 곳: 게임 속 이름과 판정, "왜 들켰지?", 첫 화면 아래의 "사람은 다 아는데 AI는 안 꺼낸 이름"과 찾기([`src/more.mjs`](src/more.mjs)), 질문마다 한 쪽([`/q/`](https://ai-ppeonhaji.deck-0513906f.workers.dev/q/)). 모두 측정 주와 그 질문의 GenRank.com 링크가 붙는다.
 
@@ -54,7 +55,7 @@ SITE=https://내주소/ OPEN=1 npm run build
 npx wrangler deploy
 ```
 
-`worker/pick.mjs`는 한 판이 끝날 때 어떤 말을 골랐는지만 D1에 한 줄 적는다. 너무 어렵거나 억울한 얘기를 찾는 데 쓴다. 이름, IP, 기기 정보는 남기지 않고, 저장이 안 돼도 게임은 그대로 이어진다. 자기 계정에 올릴 때는 `npx wrangler d1 create mot-pick`으로 표를 담을 곳을 만들어 나온 번호를 `wrangler.jsonc`에 적고, `worker/pick.sql`을 한 번 돌린다.
+`worker/pick.mjs`는 한 판이 끝날 때 어떤 말을 골랐는지만 D1에 한 줄 적는다. 너무 어렵거나 억울한 얘기를 찾는 데 쓴다. 이름, IP, 기기 정보는 남기지 않고, 저장이 안 돼도 게임은 그대로 이어진다. 자기 계정에 올릴 때는 `npx wrangler d1 create mot-pick`으로 표를 담을 곳을 만들어 나온 번호를 `wrangler.jsonc`에 적고, `worker/tables.sql`을 한 번 돌린다. 받은 답을 D1에 넣을 때는 `node tools/store.mjs`로 만든 `raw/answers.sql`을 `npx wrangler d1 execute mot-pick --remote --file raw/answers.sql`로 돌리고, 서버가 새 주를 스스로 받게 하려면 `npx wrangler secret put GENRANK_API_KEY`로 키를 넣는다.
 
 ## 쓴 GenRank API
 
@@ -76,9 +77,9 @@ npx wrangler deploy
 
 - `data/`: 지어낸 대사(`talk*.mjs`, `human.mjs`, `more.mjs`), 난이도(`level.json`)와 세어 놓은 결과(`rounds.json`)
 - `data/quote.json`: 실제 답에서 카드에 쓸 문장을 고를 때 뺄 것과 넣을 것. 고르는 기준은 `tools/quote.mjs`
-- `api/genrank.mjs`: GenRank.com API를 부르는 곳
+- `api/`: `genrank.mjs` GenRank.com API를 부르는 곳, `said.mjs` 받은 답에서 이름 찾기
 - `src/`: 화면. `more.mjs` 첫 화면 아래 칸, `app.mjs` 진행, `deal.mjs` 규칙, `gaze.mjs` 고개, `sound.mjs` 소리
-- `worker/`: 고른 말을 이름 없이 적는 서버
+- `worker/`: 서버. `ask.mjs` 적은 이름을 실제 답에서 찾기, `pick.mjs` 고른 말을 이름 없이 적기
 - `tools/`: 받기(`week.mjs`), 세기(`table.mjs`, `rounds.mjs`), 질문별 쪽(`pages.mjs`), 그림과 글꼴 만들기. 그림을 다시 만들 때만 `npm install sharp`가 더 필요하다
 - `tests/`: 규칙과 빌드 결과 확인
 

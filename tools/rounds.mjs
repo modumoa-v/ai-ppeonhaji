@@ -42,4 +42,7 @@ const WEEK = [...T.values()].map((r) => r.week).sort().at(-1), left = TALK.filte
 if (WEEKLY && left > 12) { console.log(WEEK, '답이 아직', left, '개 모자랍니다. 화면은 그대로 둡니다.'); process.exit(0); }
 if (out.length < 70 || [0, 1, 2].some((v) => out.filter((r) => r.lv === v).length < 8)) { console.log('남은 얘기가 너무 적습니다', out.length, bad.join('\n')); process.exit(1); }
 fs.writeFileSync('data/rounds.json', `{"week":"${WEEK}","rounds":[\n` + out.map((r) => JSON.stringify(r)).join(',\n') + '\n]}\n');
+// 줄여 부르는 이름(롤=리그 오브 레전드). 적은 이름을 답에서 찾을 때 쓴다(api/said.mjs)
+const alias = {}; for (const [, [, , says, mine]] of TALK.entries()) for (const x of [...says, ...mine]) { const [name, raw] = x.split('|')[0].split('='); if (raw) alias[norm2(name)] = [name, ...new Set([...(alias[norm2(name)] ?? []).slice(1), ...raw.split('/')])]; }
+fs.writeFileSync('data/alias.json', JSON.stringify(alias, null, 1) + '\n');
 console.log('얘기', out.length, '/', TALK.length); console.log(bad.join('\n')); if (dim.length) console.log('아는 이름이 모자라 뺀 얘기', dim.length, dim.join(', '));

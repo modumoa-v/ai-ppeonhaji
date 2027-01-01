@@ -2,7 +2,7 @@ import data from '../data/rounds.json';
 import { AI, AT, PLACES, TIP } from './places.mjs';
 import { RULE, deal, hand, shuffle } from './deal.mjs';
 import * as G from './gaze.mjs';
-import { card, find, row, sure, today } from './more.mjs';
+import { find, local, question, row, today, verdict } from './more.mjs';
 import * as S from './sound.mjs';
 const $ = (s, r = document) => r.querySelector(s), R = data.rounds, stage = $('#stage'), panel = $('#panel'), said = $('#said'), cam = $('#cam'), vig = $('#vig'), lids = $('#lids'), caught = $('#caught');
 const h = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -319,8 +319,15 @@ const P = new URLSearchParams(location.search), sent = R.find((r) => r.id === +P
 const open = () => { const l = $('#load'); l.classList.add('off'); setTimeout(() => l.remove(), 300); };
 if (sent) { const p = PLACES[+P.get('p')] ? +P.get('p') : 0; enter(p).then(open); stage.classList.add('in', 'now'); stared(performance.now(), 4); go.textContent = '눈치껏 끼어들기'; go.onclick = () => play({ r: sent, p }); } else { const sat = enter(0); Promise.all([full() && sat, ...[$('#bg'), $('h1 img')].map(came)]).then(() => { open(); stage.addEventListener('click', start); }); if (P.get('r')) toast('이번 주에는 빠진 얘기예요. 새 자리에 앉으세요.'); }
 $('#bg').decode().catch(() => {}).then(() => setTimeout(() => (window.requestIdleCallback ?? setTimeout)(S.warm), 500));
-// 첫 화면 아래 칸: 첫 카드는 날마다 바뀌고, 낱말을 적으면 그 얘기를 찾아 준다
-{ const box = $('#more .cards'); if (box) { const r = today(R), same = [...box.children].slice(1).some((c) => c.innerHTML.includes(`q/${r.slug}/`)); box.firstElementChild.outerHTML = card(same ? sure(R).find((x) => !box.innerHTML.includes(`q/${x.slug}/`)) : r, data.week, '오늘의 뻔한 말');
-  const f = $('#find'), w = f.elements.w, ul = $('#found'), plain = ul.innerHTML, look = () => { const got = find(R, w.value); ul.innerHTML = !w.value.trim() ? plain : got.length ? got.slice(0, 8).map(row).join('') : '<li class="no">그 얘기는 아직 없어요. 다른 낱말로 찾아보세요.</li>'; };
-  w.oninput = look; f.onsubmit = (e) => { e.preventDefault(); look(); }; $('#down').onclick = (e) => { e.preventDefault(); $('#more').scrollIntoView({ behavior: 'smooth' }); }; } }
+// 첫 화면 아래 칸: 오늘의 질문에 떠오르는 이름을 적으면 AI 여섯의 실제 답에서 찾아 준다. 낱말로 다른 질문을 고를 수 있다
+if ($('#more')) {
+  const you = $('#more .you'), f = $('#find'), w = f.elements.w, ul = $('#found'), plain = ul.innerHTML, home = new URL('.', $('script[src*="app.js"]').src), smooth = (e) => e.scrollIntoView({ behavior: 'smooth' });
+  const sit = (r, label) => { you.innerHTML = question(r, data.week, label); const form = $('#ask'), told = $('#told'); let n = 0;
+    form.onsubmit = async (e) => { e.preventDefault(); const word = form.elements.w.value.trim(), me = ++n; if (!word) return form.elements.w.focus(); form.elements.w.blur(); told.innerHTML = '<p class="wait2">AI들 답을 뒤지는 중……</p>'; let got, why;
+      try { const a = await fetch(new URL('ask?' + new URLSearchParams({ q: r.slug, w: word }), home), { signal: AbortSignal.timeout(8000) }), b = await a.json(); if (a.ok) got = b; else if (a.status === 400) why = b.error; } catch {}
+      if (me !== n) return; got ??= why ? null : local(r, word); told.innerHTML = got ? verdict(r, word, got) : `<p class="wait2">${why ?? '지금은 답을 못 꺼냈어요. 잠시 뒤에 다시 말해 주세요.'}</p>`; const o = $('.other', told); if (o) o.onclick = (e) => { e.preventDefault(); smooth(f); w.focus({ preventScroll: true }); }; }; };
+  const look = () => { const got = find(R, w.value); ul.innerHTML = !w.value.trim() ? plain : got.length ? got.slice(0, 8).map(row).join('') : '<li class="no">그 얘기는 아직 없어요. 다른 낱말로 찾아보세요.</li>'; };
+  w.oninput = look; f.onsubmit = (e) => { e.preventDefault(); look(); }; ul.onclick = (e) => { const a = e.target.closest('[data-q]'); if (!a || e.ctrlKey || e.metaKey) return; e.preventDefault(); sit(R.find((r) => r.slug === a.dataset.q), '고른 질문'); smooth($('#more')); };
+  $('#down').onclick = (e) => { e.preventDefault(); smooth($('#more')); }; sit(today(R));
+}
 $('#snd').onclick = (e) => { const b = e.currentTarget, y = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', y); b.setAttribute('aria-label', y ? '소리 끄기' : '소리 켜기'); S.set(y); };

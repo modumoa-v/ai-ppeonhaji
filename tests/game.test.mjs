@@ -37,3 +37,23 @@ test('첫 화면 아래 칸: 카드마다 그 질문의 GenRank 링크와 측정
   for (const r of sure(d.rounds)) assert.ok(r.n[0] === 6 && r.n[3] === 0, r.q);
   assert.ok(find(d.rounds, '커피').length && !find(d.rounds, '쿠쿠루').length);
 });
+const ANSWERS = { question: {}, responses: ['openai/a', 'anthropic/b', 'google/c', 'serpapi/google-ai-overview'].map((model_id, k) => ({ model_id, response_text: k < 3 ? '**메가커피**가 가장 무난한 선택입니다.[1]\n다른 줄' : '컴포즈커피를 추천해요.', entities: [{ role: 'answer', rank: 1, name: k < 3 ? '메가커피' : '컴포즈커피 (한국)' }] })) };
+const fakeDB = (rows) => ({ prepare: (sql) => ({ bind: (...v) => ({ first: async () => rows[v[0]] ?? null, run: async () => { rows[v[0]] = { week: v[1], at: v[2], body: v[3] }; } }) }) });
+test('적은 이름을 실제 답에서 찾는다: 말한 곳, 실제 한 줄, 다른 답', async () => {
+  const { slim, tell } = await import('../api/said.mjs'), rows = slim(ANSWERS), a = tell(rows, '메가 커피'), b = tell(rows, '이디야');
+  assert.deepEqual([a.n, a.who, a.line, a.top], [3, [0, 1, 2], [0, '메가커피가 가장 무난한 선택입니다.'], [['컴포즈커피', 1]]]);
+  assert.deepEqual([b.n, b.line, b.top[0]], [0, null, ['메가커피', 3]]);
+});
+test('서버: 이름을 찾아 주고, 이상한 요청은 돌려보내고, 저장소가 안 되면 안 된다고 한다', async () => {
+  const { ask } = await import('../worker/ask.mjs'), { slim } = await import('../api/said.mjs'), DB = fakeDB({ 'cafe-x': { week: '2026-12-27', at: 0, body: JSON.stringify(slim(ANSWERS)) } });
+  const go = (q, env = { DB }) => ask(new Request('https://x.test/ask?' + new URLSearchParams(q)), env, { waitUntil() {} });
+  const ok = await go({ q: 'cafe-x', w: '메가커피' }); assert.equal(ok.status, 200); assert.equal((await ok.json()).n, 3);
+  for (const [q, s] of [[{ q: 'cafe-x', w: '' }, 400], [{ q: '../x', w: '커피집' }, 400], [{ q: 'no-such', w: '커피집' }, 404], [{ q: 'cafe-x', w: '가'.repeat(40) }, 400]]) assert.equal((await go(q)).status, s);
+  assert.equal((await go({ q: 'cafe-x', w: '이디야' }, { DB: { prepare() { throw Error('x'); } } })).status, 503);
+});
+test('서버: 새 주가 나오면 GenRank API를 다시 불러 바꿔 둔다', async () => {
+  const { refresh } = await import('../worker/ask.mjs'), rows = { '*': { week: '2027-01-03', at: Date.now() } }, was = globalThis.fetch, urls = [];
+  globalThis.fetch = async (u) => { urls.push(String(u)); return new Response(JSON.stringify(ANSWERS), { headers: { 'content-type': 'application/json' } }); };
+  try { await refresh({ DB: fakeDB(rows), GENRANK_API_KEY: 'x' }, 'cafe-x', { week: '2026-12-27' }); } finally { globalThis.fetch = was; }
+  assert.match(urls[0], /^https:\/\/www\.genrank\.com\/api\/v2\/questions\/cafe-x\/results\?.*week=2027-01-03/); assert.equal(rows['cafe-x'].week, '2027-01-03');
+});

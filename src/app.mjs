@@ -98,7 +98,7 @@ async function sit(r, n, first, bag) {
   const heard = shuffle(r.lines, Math.random).slice(-HEAR[n]), last = store.get('last') ?? {};
   for (const [k, b] of lay(heard).entries()) await speak(heard[k][0], b);
   const left = hand(r, n, Math.random, heard, last[r.id]); store.set('last', { ...last, [r.id]: [...(last[r.id] ?? []), ...left.map((x) => x.key)].slice(-24) });
-  const k = await choose(r, left, first ? 0 : SECS[n], bag, true, !n && fresh); fresh = false; picks.push([r.id, left.map((x) => x.key), left.findIndex((x) => x.k === k.k), k.k === 0 ? 1 : 0, k.gone ? 1 : 0]); return k;
+  const k = await choose(r, left, first ? 0 : SECS[n], bag, true, !n && fresh); fresh = false; picks.push([r.id, left.map((x) => x.key), left.findIndex((x) => x.k === k.k), k.k === 0 ? 1 : 0, k.gone ? 1 : 0]); const g = left.find((x) => !x.k), l = g.other && r.lines.find((x) => x[1] === g.key); return { ...k, good: [g.key, l ? l[3] : r.n[0], l ? l[5] : r.h[0]] }; // good: 그 자리에 나온 맞는 말의 이름, 몇 곳, 어느 AI
 }
 // 셋 중에 하나. "AI야 도와줘"(한 판에 한 번)를 누르면 틀린 말 둘이 지워지고, 원래 질문과 AI의 답이 그 자리에 뜬다
 // 차례로 올라온다: 앞자리 사람이 나를 부르고(call), 첫 자리에서는 내 생각이 뜨고(hint), 그다음 고를 말. 재는 시간은 고를 말이 나온 때부터
@@ -179,7 +179,7 @@ async function shown(slips, nth) {
 const SAID = ['아무도 안', '하나만', '둘이', '셋이', '넷이', '다섯이', '여섯이 다'], GEN = (slug) => `출처: <a href="https://www.genrank.com/ko-kr/q/${slug}" target="_blank" rel="noopener">GenRank.com</a>, ${data.week.replaceAll('-', '.')} 주`;
 function why(slips) {
   const talk = $('.talk', caught), was = [...talk.childNodes], side = (c, who, name, n) => `<span class="${c}"><i>${who}</i><p>${h(name)}</p><b>${n}</b></span>`; was.forEach((e) => e.classList?.remove('late'));
-  talk.innerHTML = `<h2>왜 들켰지?</h2><div class="hist why" tabindex="0" role="group" aria-label="틀린 말">${slips.map(({ r, k }) => `<article><small>${h(r.q)}</small><div>${side('me', '내가 한 말', k < 0 ? '……' : r.pick[k], k < 0 ? '대답을 못 했다' : SAID[r.n[k]] + ' 말했다')}${side('ai', 'AI가 한 말', r.pick[0], SAID[r.n[0]] + ' 말했다')}</div>${r.h[0].length < 6 ? `<small>${[...r.h[0]].map((c) => AI[c]).join(', ')}</small>` : ''}</article>`).join('')}</div>${slips.length > 1 ? `<div class="dots" aria-hidden="true">${'<i></i>'.repeat(slips.length)}</div>` : ''}<div class="act"><button class="yel">다시 하기</button><button class="quiet">돌아가기</button><p class="src"></p></div>`;
+  talk.innerHTML = `<h2>왜 들켰지?</h2><div class="hist why" tabindex="0" role="group" aria-label="틀린 말">${slips.map(({ r, k, good: [name, many, who] }) => `<article><small>${h(r.q)}</small><div>${side('me', '내가 한 말', k < 0 ? '……' : r.pick[k], k < 0 ? '대답을 못 했다' : SAID[r.n[k]] + ' 말했다')}${side('ai', 'AI가 한 말', name, SAID[many] + ' 말했다')}</div>${who.length < 6 ? `<small>${[...who].map((c) => AI[c]).join(', ')}</small>` : ''}</article>`).join('')}</div>${slips.length > 1 ? `<div class="dots" aria-hidden="true">${'<i></i>'.repeat(slips.length)}</div>` : ''}<div class="act"><button class="yel">다시 하기</button><button class="quiet">돌아가기</button><p class="src"></p></div>`;
   deck(talk, (i) => { $('.src', talk).innerHTML = GEN(slips[i].r.slug) + '. 대사는 지어낸 것'; });
   $('.yel', talk).onclick = () => play(); $('.quiet', talk).onclick = () => talk.replaceChildren(...was);
 }
@@ -235,7 +235,7 @@ async function play(one) {
       if (n === 0) { await place(pk, '깜빡 졸았다'); } else if (!(n % 2)) await place(pk);
       const did = await sit(r, n, n === 0 && (!store.get('done') || !!one), bag);
       const k = did.k, c = COST(r, k, n);
-      [doubt, streak] = RULE.next(doubt, streak, c, n); if (k) slips.push({ r, k }); log.push({ r, text: did.text, name: did.key, place: here, hit: did.other ? r.lines.find((l) => l[1] === did.key)[5] : r.h[k] ?? '' }); // 두 번 이어서 잘 넘기면 한 사람이 고개를 돌린다
+      [doubt, streak] = RULE.next(doubt, streak, c, n); if (k) slips.push({ r, k, good: did.good }); log.push({ r, text: did.text, name: did.key, place: here, hit: did.other ? r.lines.find((l) => l[1] === did.key)[5] : r.h[k] ?? '' }); // 두 번 이어서 잘 넘기면 한 사람이 고개를 돌린다
       await mine(did.text, r); store.set('done', 1); been(list.slice(0, n + 1));
       if (k === 0) await passed(r, did.other); else if (c === 1 && doubt < FULL) await meh(r, k); else await frozen(r, k);
       if (doubt >= FULL) { count(n + 1); return await shown(slips, n + 1); }

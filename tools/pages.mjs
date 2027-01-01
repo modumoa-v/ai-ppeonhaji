@@ -36,7 +36,7 @@ export function pages() {
 <ul class="chat">${r.lines.map(([s, name, line], k) => `<li class="${k % 2 ? 'r' : 'l'}"><small>${AI[s]}의 답, ${h(name)}</small><span>${h(line)}</span></li>`).join('')}</ul>
 <div class="pair"><p><small>AI들 사이에서 웃고 넘어가는 말</small><b>${h(good)}</b>AI ${NUM[r.n[0]]}이 말했다</p><p class="hum"><small>꺼내면 들키는 말</small><b>${h(human)}</b>어느 AI의 답에도 없다</p></div>${was}
 <a class="yel" href="../../?r=${r.id}">이 자리에 끼어 앉기</a>
-<p class="n">${h(odd)}${jong(odd) ? '은' : '는'} ${r.n[1] ? NUM[r.n[1]] + '만' : '어느 AI도 안'} 말했다. <a href="${gen(r)}">GenRank에서 AI별 답 보기</a></p>
+<p class="n">${r.n[1] ? `${h(odd)}${jong(odd) ? '은' : '는'} ${NUM[r.n[1]]}만 말했다. ` : ''}<a href="${gen(r)}">GenRank에서 AI별 답 보기</a></p>
 <nav><h2>옆자리 얘기</h2>${next.map((x) => `<a href="../${x.slug}/">${h(x.q)}</a>`).join('')}<a href="../">얘기 ${R.length}개 다 보기</a></nav>
 ${src(r)}
 </main>`));
